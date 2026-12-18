@@ -69,7 +69,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!matchedUser) {
       return {
         ok: false,
-        error: 'Không tìm thấy tài khoản hội viên. Bạn có thể chọn nhanh Tài khoản mẫu Demo bên dưới.',
+        error: 'Không tìm thấy tài khoản hội viên. Bạn có thể đăng ký mới hoặc chuyển tài khoản trong DSM Studio.',
       };
     }
 

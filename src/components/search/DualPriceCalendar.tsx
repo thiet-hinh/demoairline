@@ -191,7 +191,7 @@ export const DualPriceCalendar: React.FC<DualPriceCalendarProps> = ({
 
   const card = (
     <div
-      className="w-full sm:w-[680px] sm:max-w-[92vw] rounded-t-[20px] sm:rounded-[16px] bg-white shadow-[0_12px_32px_rgba(0,0,0,0.16)] border border-[#e5e7eb] overflow-hidden max-h-[88vh] flex flex-col"
+      className="w-full sm:w-[660px] sm:max-w-[calc(100vw-32px)] lg:max-w-[calc(100vw-280px)] rounded-t-[20px] sm:rounded-[16px] bg-white shadow-[0_12px_32px_rgba(0,0,0,0.16)] border border-[#e5e7eb] overflow-hidden max-h-[88vh] flex flex-col"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="p-5 overflow-y-auto flex-1">
@@ -221,7 +221,8 @@ export const DualPriceCalendar: React.FC<DualPriceCalendarProps> = ({
   if (inline) {
     return (
       <div
-        className={`fixed inset-x-0 bottom-0 z-50 sm:absolute sm:inset-auto sm:bottom-auto ${anchorClassName}`}
+        onClick={onClose}
+        className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/25 p-0 sm:p-4 lg:bg-transparent lg:p-0 lg:block lg:inset-auto lg:bottom-auto ${anchorClassName}`}
       >
         {card}
       </div>

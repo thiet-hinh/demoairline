@@ -20,6 +20,10 @@ interface DemoControlContextValue {
   uxMode: UXMode;
   setUxMode: (mode: UXMode) => void;
   dsmLayout: DsmLayoutState;
+  isNewOptimizedVersion: boolean;
+  toggleOldNewVersion: (enableNew: boolean) => void;
+  simulatedSessionExpired: boolean;
+  setSimulatedSessionExpired: (expired: boolean) => void;
   applyDsmPreset: (presetId: Exclude<DsmPresetId, 'CUSTOM'>) => void;
   updatePlacement: <K extends keyof DsmPlacements>(key: K, value: DsmPlacements[K]) => void;
   moveHomepageSection: (id: HomepageSectionId, direction: 'UP' | 'DOWN') => void;
@@ -40,15 +44,25 @@ interface DemoControlContextValue {
 const DemoControlContext = createContext<DemoControlContextValue | null>(null);
 
 function normalizeDsmLayoutState(saved: DsmLayoutState): DsmLayoutState {
+  const mergedPlacements: DsmPlacements = {
+    ...DSM_PRESETS.VNA_CURRENT.placements,
+    ...(saved.placements || {}),
+  };
+
+  const validPreset =
+    saved.activePreset === 'VNA_CURRENT' ||
+    saved.activePreset === 'DSM_OPTIMIZED_NEW' ||
+    saved.activePreset === 'DSM_PROPOSAL_A' ||
+    saved.activePreset === 'DSM_PROPOSAL_B' ||
+    saved.activePreset === 'CUSTOM'
+      ? saved.activePreset
+      : 'VNA_CURRENT';
+
   const existing = Array.isArray(saved.homepageSections) ? [...saved.homepageSections] : [];
   const existingIds = new Set(existing.map((s) => s.id));
   const defaults = DSM_PRESETS.VNA_CURRENT.homepageSections;
 
   const missing = defaults.filter((d) => !existingIds.has(d.id));
-  if (missing.length === 0) {
-    return saved;
-  }
-
   for (const item of missing) {
     if (item.id === 'popular_flights') {
       const flashIdx = existing.findIndex((s) => s.id === 'flash_news');
@@ -64,6 +78,8 @@ function normalizeDsmLayoutState(saved: DsmLayoutState): DsmLayoutState {
 
   return {
     ...saved,
+    activePreset: validPreset,
+    placements: mergedPlacements,
     homepageSections: existing,
   };
 }
@@ -75,6 +91,7 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
       readStorage<DsmLayoutState>(STORAGE_KEYS.DSM_LAYOUT, DSM_PRESETS.VNA_CURRENT)
     )
   );
+  const [simulatedSessionExpired, setSimulatedSessionExpired] = useState(false);
   const [isDemoDrawerOpen, setDemoDrawerOpen] = useState(false);
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [loginReturnPath, setLoginReturnPath] = useState<string | null>(null);
@@ -85,6 +102,7 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
     writeStorage(STORAGE_KEYS.DSM_LAYOUT, next);
   };
 
+  const isNewOptimizedVersion = dsmLayout.activePreset !== 'VNA_CURRENT';
   const uxMode: UXMode = dsmLayout.placements.lotuSocietyInlineToggle ? 'ENHANCED' : 'ORIGINAL';
 
   const setUxMode = (mode: UXMode) => {
@@ -103,8 +121,13 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
     persistLayout({
       ...preset,
       sidebarCollapsed: dsmLayout.sidebarCollapsed,
+      placements: { ...preset.placements },
       homepageSections: preset.homepageSections.map((s) => ({ ...s })),
     });
+  };
+
+  const toggleOldNewVersion = (enableNew: boolean) => {
+    applyDsmPreset(enableNew ? 'DSM_OPTIMIZED_NEW' : 'VNA_CURRENT');
   };
 
   const updatePlacement = <K extends keyof DsmPlacements>(key: K, value: DsmPlacements[K]) => {
@@ -183,6 +206,10 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
         uxMode,
         setUxMode,
         dsmLayout,
+        isNewOptimizedVersion,
+        toggleOldNewVersion,
+        simulatedSessionExpired,
+        setSimulatedSessionExpired,
         applyDsmPreset,
         updatePlacement,
         moveHomepageSection,

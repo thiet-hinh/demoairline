@@ -144,13 +144,13 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
 
       {/* Sticky 78px #f4f9f5 Sabre VNDX SubHeader */}
       <div className="sticky top-0 z-30 bg-[#f4f9f5] border-b border-[#d6e4e0] shadow-xs">
-        <div className="max-w-[1248px] mx-auto pl-4 sm:pl-6 flex items-stretch justify-between min-h-[78px] relative">
+        <div className="max-w-[1248px] mx-auto pl-3 sm:pl-6 flex items-stretch justify-between min-h-[68px] sm:min-h-[78px] relative">
           {/* Left Trip Summary Strip */}
-          <div className="flex flex-wrap items-center gap-4 sm:gap-8 py-2.5 pr-4">
-            <div className="min-w-[155px]">
-              <div className="flex items-center gap-2 text-[16px] font-bold text-[#292929]">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-6 lg:gap-8 py-2 pr-2 sm:pr-4 min-w-0">
+            <div className="min-w-0 sm:min-w-[155px]">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-[14px] sm:text-[16px] font-bold text-[#292929]">
                 <span>{sc.originCode}</span>
-                <div className="flex flex-col items-center justify-center w-16 gap-0.5 text-[#292929]">
+                <div className="flex flex-col items-center justify-center w-8 sm:w-16 gap-0.5 text-[#292929]">
                   <div className="w-full flex items-center gap-0.5">
                     <span className="flex-1 border-t border-dotted border-slate-500" />
                     <Plane className="h-2.5 w-2.5" />
@@ -164,21 +164,21 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
                 </div>
                 <span>{sc.destinationCode}</span>
               </div>
-              <div className="flex items-center justify-between text-[11.5px] text-[#555555] gap-3">
+              <div className="hidden sm:flex items-center justify-between text-[11.5px] text-[#555555] gap-3">
                 <span>{origin?.city || sc.originCode}</span>
                 <span>{dest?.city || sc.destinationCode}</span>
               </div>
             </div>
 
-            <div className="border-l border-[#d6e4e0] pl-4">
-              <div className="text-[11px] text-[#555555]">Chuyến đi</div>
-              <div className="text-[13px] font-bold text-[#292929]">
+            <div className="border-l border-[#d6e4e0] pl-2.5 sm:pl-4">
+              <div className="text-[10px] sm:text-[11px] text-[#555555]">Chuyến đi</div>
+              <div className="text-[11.5px] sm:text-[13px] font-bold text-[#292929]">
                 {formatShortSubheaderDate(sc.departureDate)}
               </div>
             </div>
 
             {sc.tripType === 'ROUND_TRIP' && sc.returnDate && (
-              <div className="border-l border-[#d6e4e0] pl-4 hidden sm:block">
+              <div className="border-l border-[#d6e4e0] pl-4 hidden md:block">
                 <div className="text-[11px] text-[#555555]">Chuyến về</div>
                 <div className="text-[13px] font-bold text-[#292929]">
                   {formatShortSubheaderDate(sc.returnDate)}
@@ -186,18 +186,26 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
               </div>
             )}
 
-            <div className="border-l border-[#d6e4e0] pl-4">
-              <div className="text-[11px] text-[#555555]">Hành khách</div>
-              <div className="text-[13px] font-bold text-[#292929] flex items-center gap-1.5">
+            <div className="border-l border-[#d6e4e0] pl-2.5 sm:pl-4">
+              <div className="text-[10px] sm:text-[11px] text-[#555555]">Khách</div>
+              <div className="text-[11.5px] sm:text-[13px] font-bold text-[#292929] flex items-center gap-1.5">
                 <span>{totalPax}</span>
                 <Users className="h-3.5 w-3.5 text-[#292929]" />
                 {privilegeBadge && (
-                  <span className="rounded-full bg-[#e6eff2] text-[#005f6e] px-2 py-0.5 text-[10.5px] font-bold">
+                  <span className="hidden sm:inline-block rounded-full bg-[#e6eff2] text-[#005f6e] px-2 py-0.5 text-[10.5px] font-bold">
                     {privilegeBadge}
                   </span>
                 )}
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setModifyOpen((v) => !v)}
+              className="md:hidden text-[11px] font-bold text-[#005f6e] underline pl-1"
+            >
+              {modifyOpen ? 'Đóng' : 'Thay đổi'}
+            </button>
           </div>
 
           {/* Center Hanging Pill: Thay đổi */}
@@ -214,7 +222,7 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
-            className="bg-[#e6b441] hover:bg-[#d6a332] text-black px-5 sm:px-7 flex flex-col items-center justify-center gap-1 font-bold text-[12px] sm:text-[13px] shrink-0 transition min-w-[165px]"
+            className="bg-[#e6b441] hover:bg-[#d6a332] text-black px-2.5 sm:px-7 flex flex-col items-center justify-center gap-1 font-bold text-[10.5px] sm:text-[13px] shrink-0 transition min-w-[106px] sm:min-w-[165px]"
           >
             <img
               src={VNA_ASSETS.CART_SOLID_ICON}
@@ -225,7 +233,7 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
             <div className="text-center leading-tight">
               <div className="uppercase tracking-wide">THÔNG TIN ĐẶT CHỖ</div>
               {totals.grandTotalVND > 0 && (
-                <div className="text-[11px] font-extrabold text-[#003240] mt-0.5">
+                <div className="text-[10px] sm:text-[11px] font-extrabold text-[#003240] mt-0.5">
                   {Math.round(totals.grandTotalVND).toLocaleString('vi-VN')} VND
                 </div>
               )}

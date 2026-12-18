@@ -168,7 +168,8 @@ export const AirportPopover: React.FC<AirportPopoverProps> = ({
   if (inline) {
     return (
       <div
-        className={`fixed inset-x-0 bottom-0 z-50 sm:absolute sm:inset-auto sm:bottom-auto ${anchorClassName}`}
+        onClick={onClose}
+        className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/25 p-0 sm:p-4 lg:bg-transparent lg:p-0 lg:block lg:inset-auto lg:bottom-auto ${anchorClassName}`}
       >
         {card}
       </div>

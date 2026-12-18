@@ -1,14 +1,58 @@
 import React from 'react';
-import { AlertTriangle, ArrowRight, CheckCircle2, HeartHandshake } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { SENIOR_POLICY } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
 import { useBooking } from '../../contexts/BookingContext';
+import { useDemoControl } from '../../contexts/DemoControlContext';
+import { VnaSatisfactionFeedback } from '../../components/common/VnaSatisfactionFeedback';
+import { TopUtilityOverlay } from '../../components/layout/TopUtilityOverlay';
 import { MainLayout } from '../../layouts/MainLayout';
+
+const CABIN_CARDS = [
+  {
+    title: 'Trải nghiệm dịch vụ hạng Thương gia',
+    desc: 'Hạng Thương gia là dịch vụ cao cấp nhất của Vietnam Airlines, mang đến trải nghiệm bay đẳng cấp và tiện nghi vượt trội. Từ không gian riêng tư, ẩm thực tinh tế đến dịch vụ chăm sóc tận tâm, mọi hành trình đều được nâng tầm trọn vẹn.',
+    img: VNA_ASSETS.SENIOR_CABIN_BIZ,
+  },
+  {
+    title: 'Khám phá hạng Phổ thông đặc biệt',
+    desc: 'Hạng Phổ thông đặc biệt mang tới trải nghiệm thoải mái với ghế ngồi rộng rãi, giúp hành khách thoải mái tận hưởng hành trình với chi phí hợp lý.',
+    img: VNA_ASSETS.SENIOR_CABIN_PE,
+  },
+  {
+    title: 'Khám phá dịch vụ hạng Phổ thông',
+    desc: 'Với nhiều lựa chọn giá vé linh hoạt, hạng Phổ thông đáp ứng mọi nhu cầu của hành khách. Những chuyến đi giờ đây sẽ trở nên thoải mái và trọn vẹn hơn.',
+    img: VNA_ASSETS.SENIOR_CABIN_ECO,
+  },
+] as const;
+
+const LOTUSMILES_PRIVILEGES = [
+  {
+    title: 'Tài khoản Gia đình',
+    desc: 'Tài khoản Gia đình mang lại nhiều ưu đãi hấp dẫn như gom dặm thưởng của các thành viên, lấy thưởng cho gia đình và người thân, chuyển sang dặm/chuyến bay để nâng hạng thẻ cho chủ hộ.',
+    img: VNA_ASSETS.SENIOR_LM_FAMILY,
+    to: ROUTES.ACCOUNT_OVERVIEW,
+  },
+  {
+    title: 'Phòng khách Bông Sen & Ưu tiên sân bay',
+    desc: 'Quyền lợi sử dụng phòng khách Thương gia, ưu tiên xác nhận chỗ (theo hạng thẻ và tình trạng chuyến bay), ưu tiên làm thủ tục, thêm hành lý ký gửi và nhiều đặc quyền khác cho hội viên từ 60 tuổi.',
+    img: VNA_ASSETS.SENIOR_LM_LOUNGE,
+    to: ROUTES.ACCOUNT_OVERVIEW,
+  },
+  {
+    title: 'Cộng dặm & Giảm 20% điều kiện xét hạng',
+    desc: SENIOR_POLICY.lotusmilesBonusRule,
+    img: VNA_ASSETS.SENIOR_LM_UPGRADE,
+    to: ROUTES.REGISTER,
+  },
+] as const;
 
 export const SeniorOfferPage: React.FC = () => {
   const navigate = useNavigate();
   const { updateSearchCriteria } = useBooking();
+  const { pushToast } = useDemoControl();
 
   const handleBookForSenior = () => {
     updateSearchCriteria({
@@ -17,64 +61,256 @@ export const SeniorOfferPage: React.FC = () => {
       passengers: { ADULT: 0, SENIOR: 1, CHILD: 0, INFANT: 0 },
       useLotuSociety: false,
     });
-    navigate(ROUTES.BOOKING_FLIGHTS);
+    navigate(ROUTES.BOOKING_AVAILABILITY);
   };
 
   return (
     <MainLayout>
-      <section className="bg-gradient-to-r from-vna-900 via-vna-800 to-[#7c5809] text-white py-12 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-gold-500/20 border border-gold-400/50 px-3 py-1 text-xs font-bold text-gold-300">
-            <HeartHandshake className="h-4 w-4" />
-            <span>Chính sách Giá vé Đặc biệt • Hành khách từ 60 tuổi</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold">{SENIOR_POLICY.name}</h1>
-          <p className="text-sm sm:text-base text-vna-100 max-w-2xl">
-            Giảm trực tiếp <strong>15% giá vé</strong> trên các hành trình nội địa Việt Nam. Không cần đăng ký tài khoản LotuSociety trước.
-          </p>
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleBookForSenior}
-              className="inline-flex items-center gap-2 rounded-xl bg-gold-500 hover:bg-gold-600 px-6 py-3 text-sm font-extrabold text-vna-950 transition"
-            >
-              <span>Mua vé ưu đãi Người cao tuổi (-15%)</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </section>
+      <TopUtilityOverlay variant="inline" />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 vna-card-shadow space-y-4">
-          <h2 className="text-xl font-extrabold text-vna-900">Điều kiện &amp; Quyền lợi áp dụng</h2>
-          <ul className="space-y-2.5">
-            {SENIOR_POLICY.rules.map((r, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                <span>{r}</span>
-              </li>
-            ))}
-          </ul>
+      <div className="max-w-[1090px] mx-auto px-4 sm:px-8 pt-2 pb-14 space-y-12 text-[#292929]">
+        {/* Breadcrumb chuẩn 1:1 trang Giá vé cho người cao tuổi */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-[14px] text-[#656565] flex flex-wrap items-center gap-2"
+        >
+          <button type="button" onClick={() => navigate(ROUTES.HOME)} className="hover:text-[#006885]">
+            Trang chủ
+          </button>
+          <span>&gt;</span>
+          <button type="button" onClick={() => navigate(ROUTES.HOME)} className="hover:text-[#006885]">
+            Khám Phá
+          </button>
+          <span>&gt;</span>
+          <button
+            type="button"
+            onClick={() => navigate(ROUTES.LOTUSOCIETY_HUB)}
+            className="hover:text-[#006885]"
+          >
+            Ưu đãi
+          </button>
+          <span>&gt;</span>
+          <button
+            type="button"
+            onClick={() => navigate(ROUTES.BOOK_TICKETS)}
+            className="hover:text-[#006885]"
+          >
+            Giá Vé Đặc Biệt
+          </button>
+          <span>&gt;</span>
+          <span className="text-[#292929] font-medium">
+            Chính sách giảm giá áp dụng cho người cao tuổi
+          </span>
+        </nav>
 
-          <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-xs text-amber-950">
-            <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <div className="font-bold">Lưu ý quan trọng tại sân bay:</div>
-              <p>
-                Hành khách Người cao tuổi mua vé giảm giá trực tuyến cần làm thủ tục tại{' '}
-                <strong>quầy làm thủ tục sân bay</strong> (không hỗ trợ Online Check-in) và xuất trình CCCD/VNeID mức độ 2 hợp lệ. Vietnam Airlines có thể từ chối vận chuyển nếu vé mua sai đối tượng tuổi.
-              </p>
+        {/* Section 1: Chương trình đặc biệt dành cho người cao tuổi */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 space-y-4">
+            <div className="text-[13px] font-semibold uppercase tracking-wider text-[#006885]">
+              Giá Vé Đặc Biệt
+            </div>
+            <h1 className="text-[30px] sm:text-[38px] font-semibold text-[#292929] leading-[1.2]">
+              Chương trình đặc biệt dành cho người cao tuổi
+            </h1>
+            <p className="text-[15px] leading-[1.7] text-[#525252]">
+              Vietnam Airlines thấu hiểu rằng mỗi hành khách đều mong muốn trải nghiệm bay thoải mái và
+              trọn vẹn. Nhu cầu này càng trở nên quan trọng với hành khách cao tuổi.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleBookForSenior}
+                className="h-[46px] px-6 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center gap-2 transition"
+              >
+                <span>Đặt vé ưu đãi Người cao tuổi (-15%)</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.BOOK_TICKETS)}
+                className="h-[46px] px-5 rounded-[12px] border border-[#006885] bg-white hover:bg-[#f2f7f9] text-[14px] font-semibold text-[#006885] transition"
+              >
+                Mua vé tại vietnamairlines.com
+              </button>
             </div>
           </div>
-        </div>
 
-        <div className="rounded-2xl bg-vna-50 border border-vna-200 p-6">
-          <h3 className="text-base font-extrabold text-vna-900">
-            Đặc quyền dành cho Hội viên Lotusmiles ≥ 60 tuổi
-          </h3>
-          <p className="text-sm text-slate-700 mt-2">{SENIOR_POLICY.lotusmilesBonusRule}</p>
-        </div>
+          <div className="lg:col-span-6">
+            <div className="rounded-[16px] overflow-hidden border border-[#dbe6ea] bg-[#f2f7f9] shadow-2xs">
+              <img
+                src={VNA_ASSETS.SENIOR_HERO_IMG}
+                alt="Chương trình đặc biệt dành cho người cao tuổi Vietnam Airlines"
+                referrerPolicy="no-referrer"
+                className="w-full h-[260px] sm:h-[320px] object-cover"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Section 2: Lên kế hoạch cho một hành trình thuận lợi */}
+        <section className="rounded-[16px] bg-[#f2f7f9] border border-[#dbe6ea] p-6 sm:p-8 space-y-2">
+          <h2 className="text-[24px] font-semibold text-[#006885]">
+            Lên kế hoạch cho một hành trình thuận lợi
+          </h2>
+          <p className="text-[15px] text-[#292929] leading-[1.7]">
+            Vietnam Airlines mang đến những gợi ý hữu ích giúp hành khách người cao tuổi có thể chuẩn bị
+            lên kế hoạch và tận hưởng trải nghiệm bay một cách thoải mái.
+          </p>
+        </section>
+
+        {/* Section 3: Ưu đãi giá vé (-15% nội địa) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5">
+            <div className="rounded-[16px] overflow-hidden border border-[#dbe6ea] bg-white shadow-2xs">
+              <img
+                src={VNA_ASSETS.SENIOR_DISCOUNT_IMG}
+                alt="Ưu đãi giá vé cho hành khách từ 60 tuổi"
+                referrerPolicy="no-referrer"
+                className="w-full h-[240px] sm:h-[300px] object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-4">
+            <h2 className="text-[26px] font-semibold text-[#292929]">Ưu đãi giá vé</h2>
+            <p className="text-[15px] text-[#292929] leading-[1.65]">
+              Hành khách từ <strong>60 tuổi trở lên</strong> (tính từ ngày khởi hành chặng bay đầu tiên)
+              được hưởng ưu đãi trên các chuyến bay do Vietnam Airlines Group khai thác:
+            </p>
+            <ul className="list-disc pl-5 space-y-2 text-[14.5px] text-[#292929]">
+              <li>
+                <strong>Giảm 15% giá vé</strong> trên hành trình nội địa Việt Nam;
+              </li>
+              <li>
+                Áp dụng cho các nhóm giá <strong>Phổ thông linh hoạt</strong> (B, M),{' '}
+                <strong>Phổ thông tiêu chuẩn</strong> (S, H, K, L) và{' '}
+                <strong>Phổ thông tiết kiệm</strong> (Q, N, R, T — ngoại trừ hạng E và Phổ thông siêu
+                tiết kiệm).
+              </li>
+            </ul>
+
+            <p className="text-[14.5px] text-[#292929] leading-[1.65]">
+              Để mua vé ưu đãi, hành khách truy cập website Vietnam Airlines (chọn loại khách{' '}
+              <strong>&ldquo;Người cao tuổi (Từ 60 tuổi)&rdquo;</strong>) hoặc liên hệ các phòng vé
+              Vietnam Airlines. Không cần đăng ký tài khoản LotuSociety trước.
+            </p>
+
+            <div className="rounded-[12px] bg-white border border-[#cce1e7] p-5 space-y-2.5">
+              <h3 className="text-[15px] font-bold text-[#006885]">
+                Hành khách người cao tuổi mua vé ưu đãi lưu ý các thông tin sau:
+              </h3>
+              <ul className="list-disc pl-5 space-y-1.5 text-[14px] text-[#525252] leading-relaxed">
+                <li>
+                  Khi chọn loại hành khách là người cao tuổi từ 60 tuổi trở lên, hệ thống sẽ tự động hiển
+                  thị mức giá ưu đãi (-15% nội địa);
+                </li>
+                <li>
+                  Đối với các hành trình nội địa, hành khách làm thủ tục cho chuyến bay tại{' '}
+                  <strong>quầy làm thủ tục ở sân bay</strong> (không hỗ trợ Online Check-in để đối chiếu
+                  CCCD / VNeID mức 2);
+                </li>
+                <li>
+                  Vietnam Airlines có thể từ chối vận chuyển nếu vé mua không đúng chính sách áp dụng cho
+                  người cao tuổi;
+                </li>
+                <li>Không áp dụng đồng thời nhiều ưu đãi.</li>
+              </ul>
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={handleBookForSenior}
+                className="h-[44px] px-6 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center gap-2 transition"
+              >
+                <span>Tìm chuyến bay áp dụng giá Người cao tuổi ngay</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 4: Dịch vụ & Tiện nghi trên không (3 card chuẩn VNA) */}
+        <section className="space-y-5">
+          <h2 className="text-[26px] font-semibold text-[#292929]">
+            Dịch vụ &amp; Tiện nghi trên không
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {CABIN_CARDS.map((card) => (
+              <article
+                key={card.title}
+                className="rounded-[12px] border border-[#e5e7eb] bg-white overflow-hidden shadow-2xs flex flex-col"
+              >
+                <img
+                  src={card.img}
+                  alt={card.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-[180px] object-cover"
+                />
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <h3 className="text-[17px] font-semibold text-[#292929] leading-snug">
+                      {card.title}
+                    </h3>
+                    <p className="text-[13.5px] text-[#525252] leading-relaxed">{card.desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      pushToast({
+                        type: 'info',
+                        title: card.title,
+                        description: card.desc,
+                      })
+                    }
+                    className="self-start text-[13.5px] font-semibold text-[#006885] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Xem thêm</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Section 5: Khám phá đặc quyền của hội viên Bông Sen Vàng */}
+        <section className="space-y-5">
+          <h2 className="text-[26px] font-semibold text-[#292929]">
+            Khám phá đặc quyền của hội viên Bông Sen Vàng
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {LOTUSMILES_PRIVILEGES.map((item) => (
+              <article
+                key={item.title}
+                className="rounded-[12px] border border-[#e5e7eb] bg-white overflow-hidden shadow-2xs flex flex-col"
+              >
+                <img
+                  src={item.img}
+                  alt={item.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-[175px] object-cover"
+                />
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <h3 className="text-[16px] font-semibold text-[#006885]">{item.title}</h3>
+                    <p className="text-[13.5px] text-[#525252] leading-relaxed">{item.desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(item.to)}
+                    className="self-start text-[13.5px] font-semibold text-[#006885] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Tìm hiểu thêm</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <VnaSatisfactionFeedback />
       </div>
     </MainLayout>
   );

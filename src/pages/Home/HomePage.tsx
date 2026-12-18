@@ -1005,7 +1005,7 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Hero Banner tràn viền chuẩn 1:1 VNA */}
-      <section className="relative h-[600px] sm:h-[680px] lg:h-[746px] bg-[#003240] overflow-hidden text-white">
+      <section className="relative h-[460px] sm:h-[620px] lg:h-[746px] bg-[#003240] overflow-hidden text-white">
         <img
           src={currentSlide.imageUrl}
           alt={currentSlide.title}
@@ -1047,7 +1047,7 @@ export const HomePage: React.FC = () => {
         </div>
 
         {/* Nội dung chữ Hero góc phải chuẩn 1:1 VNA */}
-        <div className="relative z-10 max-w-[1340px] mx-auto h-full px-4 sm:px-8 lg:px-12 flex items-start justify-end pt-28 sm:pt-36 pb-36">
+        <div className="relative z-10 max-w-[1340px] mx-auto h-full px-4 sm:px-8 lg:px-12 flex items-start justify-end pt-14 sm:pt-28 lg:pt-36 pb-20 sm:pb-36">
           <div className="w-full max-w-[486px] text-left space-y-2.5">
             <div className="text-[14px] leading-[22px] font-normal tracking-wide uppercase text-[#f9f9f9]">
               {currentSlide.eyebrow}
@@ -1067,8 +1067,51 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* Khung Đặt Vé Nổi đè lên chân Hero Banner */}
-      <section className="max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 -mt-[140px] lg:-mt-[170px] relative z-30">
+      <section className="max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 -mt-[68px] sm:-mt-[125px] lg:-mt-[170px] relative z-30">
         <FlightSearchWidget />
+
+        {/* Bản Mới: Dải Quyền lợi chữ to dễ thấy + Nút Giữ suất 30s (ẩn hoàn toàn khi Bản Cũ) */}
+        {dsmLayout.placements.showHeroValueBanner && (
+          <div className="mt-4 rounded-[18px] bg-white border border-[#cce1e7] shadow-[0_6px_20px_rgba(0,104,133,0.1)] px-5 sm:px-7 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+              <div className="border-l-4 border-[#006885] pl-3">
+                <div className="text-[26px] font-extrabold text-[#006885] leading-none">-10%</div>
+                <div className="text-[12px] font-semibold text-[#292929] mt-1">
+                  Giá vé LotuStudents &amp; Youth
+                </div>
+              </div>
+              <div className="border-l-4 border-[#006885] pl-3">
+                <div className="text-[26px] font-extrabold text-[#006885] leading-none">+23kg</div>
+                <div className="text-[12px] font-semibold text-[#292929] mt-1">
+                  Tặng 01 kiện ký gửi (~400k)
+                </div>
+              </div>
+              <div className="border-l-4 border-[#dba410] pl-3">
+                <div className="text-[26px] font-extrabold text-[#c3820b] leading-none">0đ</div>
+                <div className="text-[12px] font-semibold text-[#292929] mt-1">
+                  Đổi vé lần 1 • Giá trị trọn gói 4 sao
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.REGISTER)}
+                className="h-[42px] px-5 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[13px] font-bold text-white transition"
+              >
+                Tạo tài khoản giữ suất (30s)
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.LOTUSOCIETY_HUB)}
+                className="h-[42px] px-4 rounded-[12px] border border-[#006885] text-[#006885] hover:bg-[#f2f7f9] text-[13px] font-semibold transition"
+              >
+                Xem đặc quyền
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Các phân khu trang chủ được render theo đúng thứ tự cấu hình của DSM Studio */}

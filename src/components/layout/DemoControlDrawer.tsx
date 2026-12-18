@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
+  Bell,
+  Bug,
   CheckCircle2,
   Clock,
   Eye,
@@ -10,6 +13,7 @@ import {
   RefreshCw,
   ShieldAlert,
   SlidersHorizontal,
+  Sparkles,
   UserCheck,
   UserX,
   X,
@@ -29,6 +33,10 @@ export const DemoControlDrawer: React.FC = () => {
     isDemoDrawerOpen,
     setDemoDrawerOpen,
     dsmLayout,
+    isNewOptimizedVersion,
+    toggleOldNewVersion,
+    simulatedSessionExpired,
+    setSimulatedSessionExpired,
     applyDsmPreset,
     updatePlacement,
     moveHomepageSection,
@@ -41,7 +49,7 @@ export const DemoControlDrawer: React.FC = () => {
 
   const navigate = useNavigate();
   const { updateSearchCriteria } = useBooking();
-  const [tab, setTab] = useState<'LAYOUT' | 'PERSONA' | 'VERIFY'>('LAYOUT');
+  const [tab, setTab] = useState<'COMPARE' | 'LAYOUT' | 'PERSONA' | 'VERIFY'>('COMPARE');
   const [hideFab, setHideFab] = useState(false);
 
   const currentAccount = currentUser
@@ -59,27 +67,52 @@ export const DemoControlDrawer: React.FC = () => {
 
   return (
     <>
-      {/* Nút nổi nhỏ gọn ở góc dưới phải — không phá bố cục 1:1 VNA */}
+      {/* Nút nổi nhỏ gọn ở góc dưới phải — tích 1 chạm đổi Bản Cũ / Bản Mới hoặc mở DSM Studio */}
       {!isDemoDrawerOpen && (
-        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5">
+        <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-50 flex items-center gap-1.5 max-w-[calc(100vw-24px)]">
           {!hideFab ? (
-            <div className="inline-flex items-center rounded-full bg-[#003240]/90 backdrop-blur-xs text-white shadow-xl border border-[#dba410]/60 overflow-hidden">
+            <div className="inline-flex items-center rounded-full bg-[#003240]/95 backdrop-blur-xs text-white shadow-xl border border-[#dba410]/60 overflow-hidden">
+              <label
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-bold cursor-pointer hover:bg-[#00485c] border-r border-white/15 select-none"
+                title="Tích để bật/tắt nhanh giữa Bản Cũ (1:1 VNA) và Bản Mới (Tối ưu)"
+              >
+                <input
+                  type="checkbox"
+                  checked={isNewOptimizedVersion}
+                  onChange={(e) => {
+                    toggleOldNewVersion(e.target.checked);
+                    pushToast({
+                      type: 'info',
+                      title: e.target.checked
+                        ? 'Đã bật: Bản Mới (Tối ưu Đăng ký & Mua vé)'
+                        : 'Đã chuyển về: Bản Cũ (1:1 VNA hiện tại)',
+                    });
+                  }}
+                  className="h-3.5 w-3.5 accent-[#dba410] cursor-pointer"
+                />
+                <span className={isNewOptimizedVersion ? 'text-[#f1c11e]' : 'text-white/90'}>
+                  Bản Mới
+                </span>
+              </label>
+
               <button
                 type="button"
                 onClick={() => setDemoDrawerOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold hover:bg-[#005066] transition"
-                title="Mở Bảng Tùy biến Bố cục & Demo DSM"
+                className="inline-flex items-center gap-2 px-3 py-2 text-xs font-bold hover:bg-[#005066] transition"
+                title="Mở Bảng Tùy biến Bố cục & So sánh Cũ/Mới"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#f1c11e]" />
                 <span>DSM Studio</span>
                 <span className="rounded bg-[#dba410] text-[#003240] px-1.5 py-0.5 text-[9px] font-extrabold">
                   {dsmLayout.activePreset === 'VNA_CURRENT'
-                    ? '1:1 VNA'
-                    : dsmLayout.activePreset === 'DSM_PROPOSAL_A'
-                      ? 'PA-A'
-                      : dsmLayout.activePreset === 'DSM_PROPOSAL_B'
-                        ? 'PA-B'
-                        : 'CUSTOM'}
+                    ? 'CŨ 1:1'
+                    : dsmLayout.activePreset === 'DSM_OPTIMIZED_NEW'
+                      ? 'MỚI'
+                      : dsmLayout.activePreset === 'DSM_PROPOSAL_A'
+                        ? 'PA-A'
+                        : dsmLayout.activePreset === 'DSM_PROPOSAL_B'
+                          ? 'PA-B'
+                          : 'CUSTOM'}
                 </span>
               </button>
               <button
@@ -133,12 +166,42 @@ export const DemoControlDrawer: React.FC = () => {
               </button>
             </div>
 
-            {/* 3 Tabs */}
-            <div className="grid grid-cols-3 bg-[#f2f7f9] border-b border-slate-200 text-xs font-bold">
+            {/* Hàng đầu: 1 Tích chuyển đổi tức thì Bản Cũ <-> Bản Mới */}
+            <label className="bg-[#fdf8e6] border-b border-[#ecd590] px-5 py-3 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-[#fcf3d4] transition">
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-[#003240] flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-[#c3820b] shrink-0" />
+                  <span>Xem Bản Mới (Tối ưu Đăng ký &amp; Mua vé)</span>
+                </div>
+                <div className="text-[11px] text-[#5c4814] mt-0.5">
+                  {isNewOptimizedVersion
+                    ? 'Đang bật Bản Mới — bỏ tích để đối chiếu ngay với Bản Cũ 1:1 VNA'
+                    : 'Đang xem Bản Cũ (1:1 VNA gốc) — tích để bật toàn bộ cải tiến'}
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={isNewOptimizedVersion}
+                onChange={(e) => {
+                  toggleOldNewVersion(e.target.checked);
+                  pushToast({
+                    type: 'info',
+                    title: e.target.checked
+                      ? 'Đã chuyển sang Bản Mới (Tối ưu DSM)'
+                      : 'Đã chuyển về Bản Cũ (1:1 VNA hiện tại)',
+                  });
+                }}
+                className="h-5 w-5 accent-[#006885] shrink-0 cursor-pointer"
+              />
+            </label>
+
+            {/* 4 Tabs */}
+            <div className="grid grid-cols-4 bg-[#f2f7f9] border-b border-slate-200 text-[11.5px] font-bold">
               {[
-                { key: 'LAYOUT' as const, label: 'Bố cục & Vị trí' },
-                { key: 'PERSONA' as const, label: 'Tài khoản mẫu' },
-                { key: 'VERIFY' as const, label: 'Duyệt hồ sơ' },
+                { key: 'COMPARE' as const, label: 'Cũ / Mới' },
+                { key: 'LAYOUT' as const, label: 'Bố cục' },
+                { key: 'PERSONA' as const, label: 'Tài khoản' },
+                { key: 'VERIFY' as const, label: 'Duyệt HS' },
               ].map((t) => (
                 <button
                   key={t.key}
@@ -156,6 +219,141 @@ export const DemoControlDrawer: React.FC = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              {/* TAB 0: SO SÁNH BẢN CŨ VS BẢN MỚI */}
+              {tab === 'COMPARE' && (
+                <div className="space-y-4">
+                  <div className="rounded-xl bg-[#f2f7f9] border border-[#cce1e7] p-3.5 space-y-1.5">
+                    <div className="text-xs font-extrabold text-[#005066]">
+                      Chế độ hiện tại:{' '}
+                      <span className="text-[#006885]">
+                        {isNewOptimizedVersion ? 'BẢN MỚI (Tối ưu DSM)' : 'BẢN CŨ (1:1 VNA hiện tại)'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      Dùng nút tích ở hàng trên cùng để bật/tắt tức thì giữa giao diện gốc VNA và luồng tối ưu giữ chân khách hàng trẻ, không thay đổi đột ngột nhận diện thương hiệu.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#005066]">
+                      6 Điểm tối ưu trọng tâm (Bấm để xem trực tiếp)
+                    </div>
+                    {[
+                      {
+                        title: '1. Quyền lợi chữ to & Đăng ký giữ suất 30s',
+                        oldDesc: 'Bản cũ: Ẩn trong menu Khám Phá -> LotuSociety.',
+                        newDesc: 'Bản mới: Hiển thị rõ -10%, +23kg, 0đ đổi vé ngay dưới khung tìm vé.',
+                        to: ROUTES.HOME,
+                        lotu: null as boolean | null,
+                      },
+                      {
+                        title: '2. Đăng ký dự phòng 30 giây (Tải thẻ SV sau)',
+                        oldDesc: 'Bản cũ: 15 trường tại /vn/vi/lotusmiles/enroll-new + tải thẻ ngay.',
+                        newDesc: 'Bản mới: 5 trường chuẩn IATA (2 ô Họ & Đệm/Tên tách chuẩn + Ngày sinh + SĐT + Email) trong 30 giây.',
+                        to: ROUTES.REGISTER,
+                        lotu: null as boolean | null,
+                      },
+                      {
+                        title: '3. Chuông Thông báo Săn vé & Nhắc lịch tập trung',
+                        oldDesc: 'Bản cũ: Chưa có điểm xem ưu đãi cá nhân tập trung.',
+                        newDesc: 'Bản mới: Chuông góc trên-phải (yêu cầu đăng nhập để nhận nhắc vé rẻ).',
+                        to: ROUTES.HOME,
+                        lotu: null as boolean | null,
+                      },
+                      {
+                        title: '4. Giải đáp "Đặt hộ được không?" & Mời bạn 30s',
+                        oldDesc: 'Bản cũ: Khách trẻ dễ lầm tưởng mua hộ chung 1 giỏ.',
+                        newDesc: 'Bản mới: Giải thích minh bạch + 1 chạm copy link mời bạn đi cùng (-10%).',
+                        to: ROUTES.HOME,
+                        lotu: true,
+                      },
+                      {
+                        title: '5. Định vị Giá trị trọn gói vs Hãng giá rẻ (Vietjet)',
+                        oldDesc: 'Bản cũ: Giá chưa làm nổi bật gói 23kg + đổi vé 0đ.',
+                        newDesc: 'Bản mới: Thanh tóm tắt tiết kiệm 400k-650k hành lý/đổi vé tại trang chọn chuyến.',
+                        to: ROUTES.BOOKING_FLIGHTS,
+                        lotu: true,
+                      },
+                    ].map((item) => (
+                      <div
+                        key={item.title}
+                        className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="text-xs font-bold text-[#003240]">{item.title}</div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!isNewOptimizedVersion) toggleOldNewVersion(true);
+                              if (item.lotu !== null) {
+                                updateSearchCriteria({ useLotuSociety: item.lotu });
+                              }
+                              navigate(item.to);
+                              setDemoDrawerOpen(false);
+                            }}
+                            className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#006885] hover:bg-[#005066] text-white text-[10.5px] font-bold px-2.5 py-1"
+                          >
+                            <span>Xem</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
+                        <div className="text-[11px] text-slate-500">{item.oldDesc}</div>
+                        <div className="text-[11px] font-semibold text-[#006885]">{item.newDesc}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Nút giả lập lỗi Hết phiên / Stale Session để trình diễn cách fix */}
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-950">
+                      <Bug className="h-4 w-4 text-amber-700 shrink-0" />
+                      <span>6. Demo Sửa lỗi Hết phiên SSO &amp; Loop Refresh</span>
+                    </div>
+                    <p className="text-[11px] text-amber-900 leading-relaxed">
+                      Thử bật cờ hết phiên để so sánh: Bản Cũ báo sai &ldquo;gọi tổng đài/email&rdquo;, còn Bản Mới giữ nguyên chuyến bay &amp; cho phép làm mới phiên 1 chạm.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSimulatedSessionExpired(!simulatedSessionExpired);
+                          updateSearchCriteria({ useLotuSociety: true });
+                          navigate(ROUTES.BOOKING_FLIGHTS);
+                          setDemoDrawerOpen(false);
+                        }}
+                        className={`rounded-lg px-3 py-1.5 text-[11px] font-bold text-white transition ${
+                          simulatedSessionExpired
+                            ? 'bg-emerald-600 hover:bg-emerald-700'
+                            : 'bg-amber-700 hover:bg-amber-800'
+                        }`}
+                      >
+                        {simulatedSessionExpired
+                          ? 'Đang giả lập Lỗi Phiên — Tắt ngay'
+                          : 'Bật giả lập Lỗi Phiên & Mở trang Vé'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSimulatedSessionExpired(false);
+                          pushToast({ type: 'success', title: 'Đã khôi phục phiên bình thường' });
+                        }}
+                        className="rounded-lg border border-amber-400 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-amber-950"
+                      >
+                        Reset cờ lỗi
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Bell alert demo shortcut */}
+                  <div className="rounded-xl border border-[#dbe6ea] bg-white p-3 text-[11px] text-slate-600 flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-[#006885] shrink-0" />
+                    <span>
+                      Khi bật <strong>Bản Mới</strong>, biểu tượng Chuông Thông báo VNA sẽ xuất hiện cạnh nút <strong>vi</strong> ở góc trên-phải.
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {/* TAB 1: BỐ CỤC & VỊ TRÍ (DSM) */}
               {tab === 'LAYOUT' && (
                 <>
@@ -166,6 +364,8 @@ export const DemoControlDrawer: React.FC = () => {
                     <div className="grid grid-cols-2 gap-1.5 text-[11px]">
                       {[
                         { label: 'Trang chủ (/)', to: ROUTES.HOME, lotu: null },
+                        { label: 'Đăng ký BSV (enroll-new)', to: ROUTES.REGISTER, lotu: null },
+                        { label: 'Người cao tuổi (/special-offers/senior)', to: ROUTES.SENIOR_OFFER, lotu: false },
                         { label: 'Mua vé thường (book-tickets)', to: ROUTES.BOOK_TICKETS, lotu: false },
                         { label: 'KQ Mua thường (availability/0)', to: ROUTES.BOOKING_AVAILABILITY, lotu: false },
                         { label: 'My Account (/account)', to: ROUTES.ACCOUNT_OVERVIEW, lotu: null },
@@ -200,17 +400,22 @@ export const DemoControlDrawer: React.FC = () => {
                         [
                           {
                             id: 'VNA_CURRENT',
-                            title: '1. VNA Hiện tại (1:1 Website Gốc)',
+                            title: '1. Bản Cũ — VNA Hiện tại (1:1 Website Gốc)',
                             desc: 'Giữ nguyên cấu trúc, vị trí & hành vi hiện tại của vietnamairlines.com.',
                           },
                           {
+                            id: 'DSM_OPTIMIZED_NEW',
+                            title: '2. Bản Mới — Tối ưu Đăng ký & Mua vé DSM',
+                            desc: 'Giữ 1:1 nhận diện VNA + Quyền lợi chữ to + ĐK 30s + Chuông Thông báo + Sửa lỗi phiên.',
+                          },
+                          {
                             id: 'DSM_PROPOSAL_A',
-                            title: '2. Đề xuất DSM — Phương án A',
+                            title: '3. Đề xuất DSM — Phương án A (Cơ bản)',
                             desc: 'Mở sẵn ô Ngày/Khách + Bật LotuSociety tại chỗ + Đưa khối Spotlight lên đầu.',
                           },
                           {
                             id: 'DSM_PROPOSAL_B',
-                            title: '3. Đề xuất DSM — Phương án B (Đa điểm chạm)',
+                            title: '4. Đề xuất DSM — Phương án B (Đa điểm chạm)',
                             desc: 'Ghim LotuSociety lên Sidebar trái + Tab lớn trên khung Mua vé + Promo Strip.',
                           },
                         ] as { id: Exclude<DsmPresetId, 'CUSTOM'>; title: string; desc: string }[]
@@ -259,6 +464,22 @@ export const DemoControlDrawer: React.FC = () => {
                         {
                           key: 'bookingAlwaysExpanded' as const,
                           label: 'Mở sẵn ô Ngày đi & Hành khách (tắt Progressive Disclosure)',
+                        },
+                        {
+                          key: 'showHeroValueBanner' as const,
+                          label: 'Hiện dải Quyền lợi chữ to (-10%, +23kg, 0đ đổi vé) & nút Giữ suất 30s',
+                        },
+                        {
+                          key: 'enableQuickReserveRegister' as const,
+                          label: 'Bật Đăng ký dự phòng nhanh 30s (tự xét tuổi, bổ sung thẻ sau)',
+                        },
+                        {
+                          key: 'showNotificationCenter' as const,
+                          label: 'Bật Chuông Thông báo Săn vé & Nhắc lịch tập trung (góc trên-phải)',
+                        },
+                        {
+                          key: 'enableSmartSessionRecovery' as const,
+                          label: 'Bật Khôi phục phiên 1 chạm, Mời bạn 30s & So sánh Giá trị trọn gói',
                         },
                         {
                           key: 'showTopPromoStrip' as const,

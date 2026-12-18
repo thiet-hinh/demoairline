@@ -1,13 +1,18 @@
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/auth/login',
-  REGISTER: '/auth/register',
+  REGISTER: '/vn/vi/lotusmiles/enroll-new',
+  REGISTER_AUTH: '/auth/register',
+  REGISTER_SHORT: '/register',
   FORGOT_PASSWORD: '/auth/forgot-password',
 
   LOTUSOCIETY_HUB: '/lotusociety',
   LOTUSOCIETY_DETAIL: '/lotusociety/:slug',
   LOTUSOCIETY_PORTAL: '/lotusociety-portal',
   SENIOR_OFFER: '/special-offers/senior',
+  VNA_SENIOR_OFFER:
+    '/vn/vi/plan-book/flight-package/special-deals/special-deals-detail/vietnam/cac-loai-gia-ve-dac-biet/gia-ve-cho-nguoi-cao-tuoi',
+  VNA_SENIOR_OFFER_SHORT: '/vn/vi/plan-book/flight-package/special-deals/special-offers-for-senior',
 
   BOOK_TICKETS: '/vn/vi/buy-tickets-other-products/booking-and-manage-bookings/book-tickets',
   BOOK_TICKETS_SHORT: '/book-tickets',

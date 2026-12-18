@@ -271,6 +271,24 @@ export const VNA_ASSETS = {
     'https://booking.vietnamairlines.com/vn/statics/booking/content/1.0.440/assets/img/airlines/icon-VN.svg',
   NORMAL_AIRLINE_BL:
     'https://booking.vietnamairlines.com/vn/statics/booking/content/1.0.440/assets/img/airlines/icon-BL.svg',
+
+  // Official Senior Citizen Offer Page Assets (vietnamairlines.com)
+  SENIOR_HERO_IMG:
+    'https://www.vietnamairlines.com/content/dam/vna/vna-assets/global/images/content-page/trang-ng%C6%B0%E1%BB%9Di-cao-tu%E1%BB%95i/Gemini_Generated_Image_vzvl27vzvl27vzvl.png',
+  SENIOR_DISCOUNT_IMG:
+    'https://www.vietnamairlines.com/content/dam/vna/vna-assets/global/images/content-page/trang-ng%C6%B0%E1%BB%9Di-cao-tu%E1%BB%95i/viber_image_2026-04-15_16-56-53-448.jpg',
+  SENIOR_CABIN_BIZ:
+    'https://www.vietnamairlines.com/content/dam/vna/vna-assets/global/images/content-page/in-flight-service-center/m31.png',
+  SENIOR_CABIN_PE:
+    'https://www.vietnamairlines.com/content/dam/vna/vna-assets/global/images/content-page/trang-ng%C6%B0%E1%BB%9Di-cao-tu%E1%BB%95i/h%E1%BA%A1ng%20PT%20%C4%91%E1%BA%B7c%20bi%E1%BB%87t-%20copy.png',
+  SENIOR_CABIN_ECO:
+    'https://www.vietnamairlines.com/content/dam/vna/vna-assets/global/images/content-page/trang-ng%C6%B0%E1%BB%9Di-cao-tu%E1%BB%95i/Hang%20pho%20thongTi%E1%BB%87n%20nghi%20gh%E1%BA%BF%20ng%E1%BB%93i1.png',
+  SENIOR_LM_FAMILY:
+    'https://www.vietnamairlines.com/content/dam/vna/vna-assets/global/images/templates/family-account/t%C3%A0i-kho%E1%BA%A3n-gia-%C4%91%C3%ACnh/01cb866cdb651a7dd9113193f5484bd52dadc749.jpg',
+  SENIOR_LM_LOUNGE:
+    'https://www.vietnamairlines.com/content/dam/legacy-site-assets/ContentImage/trai-nghiem-bay/Hang%20thuong%20giaPho%CC%80ng%20kha%CC%81ch%20bo%CC%82ng%20sen-min.png',
+  SENIOR_LM_UPGRADE:
+    'https://www.vietnamairlines.com/content/dam/legacy-site-assets/ContentImage/About%20Us/Gia%20h%E1%BA%A1n%20v%C3%A0%20n%C3%A2mg%20h%E1%BA%A1ng_638x444.jpg',
 } as const;
 
 const VNA_SUPPORTED_SKYLINE_CODES = new Set([
@@ -353,7 +371,12 @@ export type HomepageSectionId =
   | 'heritage_banner'
   | 'enewsletter';
 
-export type DsmPresetId = 'VNA_CURRENT' | 'DSM_PROPOSAL_A' | 'DSM_PROPOSAL_B' | 'CUSTOM';
+export type DsmPresetId =
+  | 'VNA_CURRENT'
+  | 'DSM_OPTIMIZED_NEW'
+  | 'DSM_PROPOSAL_A'
+  | 'DSM_PROPOSAL_B'
+  | 'CUSTOM';
 
 export interface DsmPlacements {
   lotuSocietyInSidebar: boolean;
@@ -361,6 +384,10 @@ export interface DsmPlacements {
   lotuSocietyInlineToggle: boolean;
   bookingAlwaysExpanded: boolean;
   showTopPromoStrip: boolean;
+  showHeroValueBanner: boolean;
+  enableQuickReserveRegister: boolean;
+  showNotificationCenter: boolean;
+  enableSmartSessionRecovery: boolean;
 }
 
 export interface HomepageSectionConfig {
@@ -386,12 +413,41 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       lotuSocietyInlineToggle: false,
       bookingAlwaysExpanded: false,
       showTopPromoStrip: false,
+      showHeroValueBanner: false,
+      enableQuickReserveRegister: false,
+      showNotificationCenter: false,
+      enableSmartSessionRecovery: false,
     },
     homepageSections: [
       { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
       { id: 'flash_news', label: 'Thanh Tin nhanh', enabled: true },
       { id: 'popular_flights', label: 'Các Chuyến Bay Được Ưa Thích Nhất', enabled: true },
       { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: false },
+      { id: 'experience_showcase', label: 'Trọn vẹn trải nghiệm', enabled: true },
+      { id: 'brand_story', label: 'Lan tỏa bản sắc Việt', enabled: true },
+      { id: 'heritage_banner', label: 'Banner Dòng chảy Di sản Kinh Bắc', enabled: true },
+      { id: 'enewsletter', label: 'Đăng ký E-Newsletter', enabled: true },
+    ],
+  },
+  DSM_OPTIMIZED_NEW: {
+    activePreset: 'DSM_OPTIMIZED_NEW',
+    sidebarCollapsed: false,
+    placements: {
+      lotuSocietyInSidebar: true,
+      lotuSocietyAsBookingTab: false,
+      lotuSocietyInlineToggle: true,
+      bookingAlwaysExpanded: true,
+      showTopPromoStrip: false,
+      showHeroValueBanner: true,
+      enableQuickReserveRegister: true,
+      showNotificationCenter: true,
+      enableSmartSessionRecovery: true,
+    },
+    homepageSections: [
+      { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
+      { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: false },
+      { id: 'flash_news', label: 'Thanh Tin nhanh', enabled: true },
+      { id: 'popular_flights', label: 'Các Chuyến Bay Được Ưa Thích Nhất', enabled: true },
       { id: 'experience_showcase', label: 'Trọn vẹn trải nghiệm', enabled: true },
       { id: 'brand_story', label: 'Lan tỏa bản sắc Việt', enabled: true },
       { id: 'heritage_banner', label: 'Banner Dòng chảy Di sản Kinh Bắc', enabled: true },
@@ -407,10 +463,14 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       lotuSocietyInlineToggle: true,
       bookingAlwaysExpanded: true,
       showTopPromoStrip: false,
+      showHeroValueBanner: false,
+      enableQuickReserveRegister: false,
+      showNotificationCenter: false,
+      enableSmartSessionRecovery: false,
     },
     homepageSections: [
       { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
-      { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: true },
+      { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: false },
       { id: 'flash_news', label: 'Thanh Tin nhanh', enabled: true },
       { id: 'popular_flights', label: 'Các Chuyến Bay Được Ưa Thích Nhất', enabled: true },
       { id: 'experience_showcase', label: 'Trọn vẹn trải nghiệm', enabled: true },
@@ -428,6 +488,10 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       lotuSocietyInlineToggle: true,
       bookingAlwaysExpanded: true,
       showTopPromoStrip: true,
+      showHeroValueBanner: true,
+      enableQuickReserveRegister: true,
+      showNotificationCenter: true,
+      enableSmartSessionRecovery: true,
     },
     homepageSections: [
       { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: true },

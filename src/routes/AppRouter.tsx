@@ -72,12 +72,16 @@ export const AppRouter: React.FC = () => {
         <Route path={ROUTES.HOME} element={<HomePage />} />
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
         <Route path={ROUTES.REGISTER} element={<RegisterPage />} />
+        <Route path={ROUTES.REGISTER_AUTH} element={<RegisterPage />} />
+        <Route path={ROUTES.REGISTER_SHORT} element={<RegisterPage />} />
         <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPasswordPage />} />
 
         <Route path={ROUTES.LOTUSOCIETY_HUB} element={<LotuSocietyHubPage />} />
         <Route path={ROUTES.LOTUSOCIETY_DETAIL} element={<ProgramDetailPage />} />
         <Route path={ROUTES.LOTUSOCIETY_PORTAL} element={<LotuSocietyPortalPage />} />
         <Route path={ROUTES.SENIOR_OFFER} element={<SeniorOfferPage />} />
+        <Route path={ROUTES.VNA_SENIOR_OFFER} element={<SeniorOfferPage />} />
+        <Route path={ROUTES.VNA_SENIOR_OFFER_SHORT} element={<SeniorOfferPage />} />
 
         <Route path={ROUTES.BOOK_TICKETS} element={<BookTicketsPage />} />
         <Route path={ROUTES.BOOK_TICKETS_SHORT} element={<BookTicketsPage />} />

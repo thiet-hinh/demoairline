@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Bell,
   ChevronRight,
   CreditCard,
   Eye,
@@ -8,7 +9,7 @@ import {
   Menu,
   Phone,
   Send,
-  Sparkles,
+  ShoppingCart,
   X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -22,7 +23,7 @@ import { InfoModalContent, InfoPreviewModal } from '../common/InfoPreviewModal';
 
 export const VnaLeftSidebar: React.FC = () => {
   const navigate = useNavigate();
-  const { users, accounts, currentUser, currentAccount, login, quickLoginPersona, logout } = useAuth();
+  const { currentUser, currentAccount, login, logout } = useAuth();
   const { dsmLayout, toggleSidebarCollapsed, pushToast } = useDemoControl();
   const { getPrimaryActiveRegistration } = useLotuSociety();
 
@@ -109,42 +110,78 @@ export const VnaLeftSidebar: React.FC = () => {
   return (
     <>
       {/* Mobile Top Bar (< lg) */}
-      <div className="lg:hidden sticky top-0 z-40 bg-[#006885] text-white px-4 h-14 flex items-center justify-between shadow-md">
-        <div className="flex items-center gap-3">
+      <div className="lg:hidden sticky top-0 z-40 bg-[#006885] text-white px-3 sm:px-4 h-14 flex items-center justify-between gap-2 shadow-md">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 rounded-lg hover:bg-white/10"
+            className="p-1.5 rounded-lg hover:bg-white/10 shrink-0"
             aria-label="Mở menu"
           >
             <Menu className="h-6 w-6" />
           </button>
-          <Link to={ROUTES.HOME} className="flex items-center">
+          <Link to={ROUTES.HOME} className="flex items-center shrink-0">
             <img
               src={VNA_ASSETS.VNA_FULL_LOGO}
               alt="Vietnam Airlines"
               referrerPolicy="no-referrer"
-              className="h-8 w-auto"
+              className="h-7 sm:h-8 w-auto"
             />
           </Link>
         </div>
-        {currentUser ? (
+
+        <div className="flex items-center gap-2 shrink-0">
+          {dsmLayout.placements.showNotificationCenter && (
+            <button
+              type="button"
+              onClick={() => {
+                pushToast({
+                  type: 'info',
+                  title: currentUser
+                    ? 'Hộp thông báo VNA: HAN → DAD từ 888.181 VND (-10% + 23kg)'
+                    : 'Đăng nhập để mở Thông báo săn vé cá nhân hóa',
+                  description: currentUser
+                    ? 'Đang có ưu đãi LotuStudents & nhắc chặng bay tập trung.'
+                    : 'Bấm Đăng ký nhanh 30s hoặc Đăng nhập để nhận nhắc giá vé.',
+                });
+              }}
+              aria-label="Thông báo VNA"
+              className="relative h-8 w-8 rounded-full bg-[#005066] hover:bg-[#004052] flex items-center justify-center"
+            >
+              <Bell className="h-4 w-4 text-white" />
+              <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#dba410] text-[#003240] text-[9.5px] font-extrabold flex items-center justify-center">
+                {currentUser ? 3 : 2}
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => navigate(ROUTES.ACCOUNT_OVERVIEW)}
-            className="rounded-full bg-[#33869d] px-3 py-1 text-xs font-semibold truncate max-w-[150px]"
+            onClick={() => navigate(ROUTES.BOOKING_FLIGHTS)}
+            aria-label="Tìm & Mua vé"
+            className="h-8 w-8 rounded-full bg-[#005066] hover:bg-[#004052] flex items-center justify-center"
           >
-            {currentUser.fullNameDisplay}
+            <ShoppingCart className="h-4 w-4 text-white" />
           </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.LOGIN)}
-            className="rounded-lg bg-[#005066] px-3 py-1.5 text-xs font-semibold"
-          >
-            Đăng nhập
-          </button>
-        )}
+
+          {currentUser ? (
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.ACCOUNT_OVERVIEW)}
+              className="rounded-full bg-[#33869d] px-2.5 sm:px-3 py-1 text-xs font-semibold truncate max-w-[115px] sm:max-w-[150px]"
+            >
+              {currentUser.fullNameDisplay}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.LOGIN)}
+              className="rounded-lg bg-[#005066] px-2.5 sm:px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+            >
+              Đăng nhập
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Mobile Drawer */}
@@ -567,51 +604,27 @@ export const VnaLeftSidebar: React.FC = () => {
               </button>
             </form>
 
-            <div className="text-center">
+            <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/80">
               <button
                 type="button"
                 onClick={() => {
                   setLoginPopoverOpen(false);
                   navigate(ROUTES.FORGOT_PASSWORD);
                 }}
-                className="text-xs font-semibold text-[#006885] hover:underline"
+                className="font-semibold text-[#006885] hover:underline"
               >
                 Quên mật khẩu
               </button>
-            </div>
-
-            {/* Quick Persona Switcher gọn cho Demo */}
-            <div className="pt-2.5 border-t border-slate-200 space-y-1.5">
-              <div className="text-[11px] font-bold text-[#005066] flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-[#dba410]" />
-                <span>Đăng nhập nhanh Tài khoản mẫu (Demo):</span>
-              </div>
-              <div className="grid grid-cols-1 gap-1 max-h-32 overflow-y-auto">
-                {users.map((u) => {
-                  const acc = accounts.find((a) => a.userId === u.id);
-                  return (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => {
-                        quickLoginPersona(u.id);
-                        setLoginPopoverOpen(false);
-                        pushToast({
-                          type: 'success',
-                          title: `Đã đăng nhập: ${u.fullNameDisplay}`,
-                          description: u.personaLabel,
-                        });
-                      }}
-                      className="text-left rounded-lg bg-white hover:bg-[#cce1e7]/60 border border-slate-200 px-2.5 py-1.5 text-[11px] transition flex items-center justify-between gap-2"
-                    >
-                      <span className="font-bold text-[#003240] truncate">{u.personaLabel}</span>
-                      <span className="font-mono text-[10px] text-slate-500 shrink-0">
-                        {acc?.cardNumber}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setLoginPopoverOpen(false);
+                  navigate(ROUTES.REGISTER);
+                }}
+                className="font-bold text-[#006885] hover:underline"
+              >
+                Đăng ký ngay
+              </button>
             </div>
           </div>
         </div>

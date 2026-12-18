@@ -59,7 +59,14 @@ function getFullWeekdayVN(isoDate: string): string {
 export const FlightResultsPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser, currentAccount } = useAuth();
-  const { uxMode, openLoginModal, pushToast } = useDemoControl();
+  const {
+    dsmLayout,
+    uxMode,
+    simulatedSessionExpired,
+    setSimulatedSessionExpired,
+    openLoginModal,
+    pushToast,
+  } = useDemoControl();
   const { getPrimaryActiveRegistration, checkAgeEligibility, registrations } = useLotuSociety();
   const {
     draft,
@@ -389,7 +396,7 @@ export const FlightResultsPage: React.FC = () => {
                   onClick={() => setFastTrackOpen(true)}
                   className="rounded-[8px] bg-[#e6b441] hover:bg-[#d6a332] px-4 py-1.5 text-[12px] font-bold text-[#292929]"
                 >
-                  Đăng ký nhanh LotuStudents tại đây ✨
+                  Đăng ký nhanh LotuStudents tại đây
                 </button>
               )}
               {!currentUser && (
@@ -403,6 +410,108 @@ export const FlightResultsPage: React.FC = () => {
               )}
             </div>
           </section>
+        )}
+
+        {/* Bản Mới: Nhắc mở khóa Giá Sinh viên ước tính cho tài khoản Giữ suất 30s / chưa xác minh */}
+        {dsmLayout.placements.enableSmartSessionRecovery && !isLotuSocietyFlow && canFastTrackStudent && (
+          <section className="rounded-[12px] bg-[#fdf8e6] border border-[#dba410] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
+            <div className="space-y-0.5 text-[#003240]">
+              <div className="font-bold text-[#9b5d0d] flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-[#dba410] shrink-0" />
+                <span>
+                  Giá nếu mở khóa thẻ LotuStudents: tiết kiệm thêm ~
+                  {formatPriceNumber(Math.max(90000, Math.round(minBarPrice * 0.1)))} VND + tặng 01 kiện 23kg
+                </span>
+              </div>
+              <p className="text-[12px] text-[#5c4814]">
+                Bạn đang đủ độ tuổi Sinh viên (15–31 tuổi) nhưng chưa tải ảnh thẻ SV. Xác minh nhanh 1 phút ngay tại đây mà không mất chuyến bay đã chọn.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFastTrackOpen(true)}
+              className="shrink-0 rounded-[8px] bg-[#006885] hover:bg-[#005066] text-white px-4 py-2 text-[12px] font-bold transition"
+            >
+              Xác minh thẻ SV ngay (1 phút)
+            </button>
+          </section>
+        )}
+
+        {/* Bản Mới: Định vị Giá trị trọn gói 4 sao vs Vé giá rẻ chưa gồm hành lý */}
+        {dsmLayout.placements.enableSmartSessionRecovery && (
+          <section className="rounded-[12px] bg-white border border-[#cce1e7] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
+            <div className="text-[#003240]">
+              <strong className="text-[#006885]">So sánh Giá trị trọn gói Vietnam Airlines:</strong>{' '}
+              Giá ưu đãi đã giảm 10% + tặng sẵn <strong>01 kiện 23kg &amp; đổi vé lần đầu 0đ</strong> (tiết kiệm khoảng 400.000 - 650.000 VND phụ phí so với vé giá rẻ phổ thông).
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${window.location.origin}${ROUTES.REGISTER}`;
+                if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).catch(() => {});
+                pushToast({
+                  type: 'success',
+                  title: 'Đã copy link mời bạn đi cùng (-10%)',
+                  description: 'Mỗi bạn đăng ký nhanh trong 30 giây để hưởng trọn 23kg hành lý chính chủ.',
+                });
+              }}
+              className="shrink-0 rounded-[8px] border border-[#006885] text-[#006885] hover:bg-[#f2f7f9] px-3 py-1 text-[11.5px] font-bold transition"
+            >
+              Mời bạn cùng săn vé (30s)
+            </button>
+          </section>
+        )}
+
+        {/* Demo Lỗi Phiên SSO / Tài khoản để lâu: Bản Cũ báo sai tổng đài vs Bản Mới khôi phục 1 chạm */}
+        {simulatedSessionExpired && (
+          dsmLayout.placements.enableSmartSessionRecovery ? (
+            <section className="rounded-[12px] bg-amber-50 border border-amber-300 px-5 py-4 flex flex-wrap items-center justify-between gap-4 text-[13px] text-amber-950">
+              <div className="space-y-1">
+                <div className="font-bold flex items-center gap-2 text-[#005f6e]">
+                  <RefreshCw className="h-4 w-4 shrink-0" />
+                  <span>Phiên đăng nhập đã hết hạn (Đã chặn tự động vòng lặp tải lại SSO)</span>
+                </div>
+                <p className="text-[12px] text-[#4a3b14]">
+                  Tài khoản để lâu chưa truy cập cần làm mới phiên — toàn bộ chặng bay{' '}
+                  <strong>{activeOrigin} → {activeDestination}</strong> đang xem vẫn được giữ nguyên.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSimulatedSessionExpired(false);
+                  pushToast({
+                    type: 'success',
+                    title: 'Đã làm mới phiên đăng nhập trong 1 giây',
+                    description: 'Không mất chuyến bay đang tìm, không cần gọi tổng đài.',
+                  });
+                }}
+                className="shrink-0 rounded-[8px] bg-[#006885] hover:bg-[#005066] text-white px-4 py-2 text-[12.5px] font-bold transition"
+              >
+                Làm mới phiên ngay (1 chạm)
+              </button>
+            </section>
+          ) : (
+            <section className="rounded-[12px] bg-rose-50 border border-rose-300 px-5 py-4 flex flex-wrap items-center justify-between gap-4 text-[13px] text-rose-900">
+              <div className="space-y-1">
+                <div className="font-bold flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                  <span>[Bản Cũ — Lỗi thực tế] ERR-SSO-401: Thiếu thông tin đồng bộ tài khoản</span>
+                </div>
+                <p className="text-[12px]">
+                  Quý khách vui lòng liên hệ Tổng đài <strong>1900 1100</strong> hoặc gửi email tới{' '}
+                  <strong>lotusmiles@vietnamairlines.com</strong> để được hỗ trợ kiểm tra hồ sơ.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSimulatedSessionExpired(false)}
+                className="shrink-0 rounded-[8px] border border-rose-400 bg-white px-3 py-1.5 text-[12px] font-semibold text-rose-800"
+              >
+                Đóng mô phỏng lỗi
+              </button>
+            </section>
+          )
         )}
 
         {/* Inbound Step Banner when outbound is already chosen */}
@@ -501,9 +610,9 @@ export const FlightResultsPage: React.FC = () => {
                   <ChevronRight className="h-4 w-4" />
                 </button>
 
-                {/* 11-Day Bar Columns */}
+                {/* 11-Day Bar Columns (5 centered cols on mobile, full 11 cols on sm+) */}
                 <div className="grid grid-cols-5 sm:grid-cols-11 gap-1.5 items-end min-h-[126px]">
-                  {dateBars.map((bar) => {
+                  {dateBars.map((bar, bIdx) => {
                     const isSelected = bar.date === activeDate;
                     const ratio =
                       maxBarPrice > minBarPrice
@@ -511,6 +620,7 @@ export const FlightResultsPage: React.FC = () => {
                         : 0.4;
                     const barHeight = bar.disabled ? 44 : Math.round(54 + ratio * 38);
                     const dayNum = Number(bar.date.slice(8, 10));
+                    const mobileHidden = Math.abs(bIdx - 5) > 2;
 
                     return (
                       <button
@@ -522,7 +632,7 @@ export const FlightResultsPage: React.FC = () => {
                             isSelectingInbound ? { returnDate: bar.date } : { departureDate: bar.date }
                           )
                         }
-                        className="flex flex-col items-center justify-end gap-1.5 group focus:outline-none"
+                        className={`${mobileHidden ? 'hidden sm:flex' : 'flex'} flex-col items-center justify-end gap-1.5 group focus:outline-none`}
                       >
                         <div
                           style={{ height: `${barHeight}px` }}
@@ -800,28 +910,30 @@ export const FlightResultsPage: React.FC = () => {
                     {/* Right Cabin Column(s) */}
                     {!isLotuSocietyFlow ? (
                       /* NORMAL BUYING FLOW: 3 SIDE-BY-SIDE CABIN BOXES (steps/936 & steps/941) */
-                      <div className="flex shrink-0">
+                      <div className="grid grid-cols-3 w-full lg:w-auto lg:flex lg:shrink-0 pt-5 lg:pt-0">
                         {/* Col 1: PHỔ THÔNG (#005f6e) */}
                         <button
                           type="button"
                           onClick={() => toggleExpandCabin(flight, 'ECONOMY')}
-                          className={`relative w-[135px] sm:w-[175px] bg-[#005f6e] hover:bg-[#004c58] text-white p-4 flex flex-col items-center justify-center text-center transition ${
+                          className={`relative w-full lg:w-[175px] bg-[#005f6e] hover:bg-[#004c58] text-white px-2 py-3.5 sm:p-4 flex flex-col items-center justify-center text-center transition ${
+                            !isExpandedHere ? 'rounded-bl-[14px] lg:rounded-bl-none' : ''
+                          } ${
                             isExpandedHere && expandedFlight?.cabin === 'ECONOMY'
-                              ? '-my-2 py-6 shadow-xl z-10'
+                              ? 'lg:-my-2 lg:py-6 shadow-xl z-10'
                               : ''
                           }`}
                         >
                           {fIdx === 0 && (
-                            <Tag className="h-3.5 w-3.5 text-white fill-white absolute top-2 right-2" />
+                            <Tag className="h-3.5 w-3.5 text-white fill-white absolute top-2 right-2 hidden sm:block" />
                           )}
-                          <div className="text-[12px] font-bold tracking-wider uppercase">
+                          <div className="text-[10.5px] sm:text-[12px] font-bold tracking-wider uppercase leading-tight">
                             PHỔ THÔNG
                           </div>
-                          <div className="text-[11px] text-white/85 mt-1">từ</div>
-                          <div className="text-[20px] font-bold leading-tight">
+                          <div className="text-[10px] sm:text-[11px] text-white/85 mt-1">từ</div>
+                          <div className="text-[15px] sm:text-[19px] lg:text-[20px] font-bold leading-tight">
                             {formatPriceNumber(lowestEcoEval.finalTotalVND)}
                           </div>
-                          <div className="text-[11px] font-semibold">VND</div>
+                          <div className="text-[10px] sm:text-[11px] font-semibold">VND</div>
                           {isExpandedHere && expandedFlight?.cabin === 'ECONOMY' ? (
                             <ChevronUp className="h-4 w-4 mt-1.5" />
                           ) : (
@@ -834,24 +946,24 @@ export const FlightResultsPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => toggleExpandCabin(flight, 'PREMIUM_ECONOMY')}
-                            className={`relative w-[125px] sm:w-[162px] bg-[#cde4e1] hover:bg-[#bdd8d4] text-[#222222] p-4 flex flex-col items-center justify-center text-center transition ${
+                            className={`relative w-full lg:w-[162px] bg-[#cde4e1] hover:bg-[#bdd8d4] text-[#222222] px-2 py-3.5 sm:p-4 flex flex-col items-center justify-center text-center transition ${
                               isExpandedHere && expandedFlight?.cabin === 'PREMIUM_ECONOMY'
-                                ? '-my-2 py-6 shadow-xl z-10'
+                                ? 'lg:-my-2 lg:py-6 shadow-xl z-10'
                                 : ''
                             }`}
                           >
-                            <span className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-[2px] bg-[#005f6e] text-white text-[10.5px] font-medium px-2.5 py-0.5 whitespace-nowrap">
+                            <span className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-[2px] bg-[#005f6e] text-white text-[9.5px] sm:text-[10.5px] font-medium px-2 py-0.5 whitespace-nowrap">
                               {lowestPremFare.seatsAvailable} ghế còn lại
                             </span>
-                            <Tag className="h-3.5 w-3.5 text-[#222222] fill-[#222222] absolute top-2 right-2 opacity-75" />
-                            <div className="text-[11.5px] font-bold tracking-wider uppercase leading-tight">
+                            <Tag className="h-3.5 w-3.5 text-[#222222] fill-[#222222] absolute top-2 right-2 opacity-75 hidden sm:block" />
+                            <div className="text-[10px] sm:text-[11.5px] font-bold tracking-wider uppercase leading-tight">
                               PHỔ THÔNG ĐẶC BIỆT
                             </div>
-                            <div className="text-[11px] text-[#444] mt-1">từ</div>
-                            <div className="text-[19px] font-bold leading-tight">
+                            <div className="text-[10px] sm:text-[11px] text-[#444] mt-1">từ</div>
+                            <div className="text-[14.5px] sm:text-[18px] lg:text-[19px] font-bold leading-tight">
                               {formatPriceNumber(lowestPremEval.finalTotalVND)}
                             </div>
-                            <div className="text-[11px] font-semibold">VND</div>
+                            <div className="text-[10px] sm:text-[11px] font-semibold">VND</div>
                             {isExpandedHere && expandedFlight?.cabin === 'PREMIUM_ECONOMY' ? (
                               <ChevronUp className="h-4 w-4 mt-1.5" />
                             ) : (
@@ -865,24 +977,26 @@ export const FlightResultsPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => toggleExpandCabin(flight, 'BUSINESS')}
-                            className={`relative w-[125px] sm:w-[162px] bg-[#e6b441] hover:bg-[#dba832] text-[#222222] p-4 flex flex-col items-center justify-center text-center transition rounded-r-[14px] ${
+                            className={`relative w-full lg:w-[162px] bg-[#e6b441] hover:bg-[#dba832] text-[#222222] px-2 py-3.5 sm:p-4 flex flex-col items-center justify-center text-center transition ${
+                              !isExpandedHere ? 'rounded-br-[14px] lg:rounded-r-[14px]' : 'lg:rounded-tr-[14px]'
+                            } ${
                               isExpandedHere && expandedFlight?.cabin === 'BUSINESS'
-                                ? '-my-2 py-6 shadow-xl z-10'
+                                ? 'lg:-my-2 lg:py-6 shadow-xl z-10'
                                 : ''
                             }`}
                           >
-                            <span className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-[2px] bg-[#005f6e] text-white text-[10.5px] font-medium px-2.5 py-0.5 whitespace-nowrap">
+                            <span className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-[2px] bg-[#005f6e] text-white text-[9.5px] sm:text-[10.5px] font-medium px-2 py-0.5 whitespace-nowrap">
                               {lowestBizFare.seatsAvailable} ghế còn lại
                             </span>
-                            <Tag className="h-3.5 w-3.5 text-[#222222] fill-[#222222] absolute top-2 right-2 opacity-80" />
-                            <div className="text-[12px] font-bold tracking-wider uppercase">
+                            <Tag className="h-3.5 w-3.5 text-[#222222] fill-[#222222] absolute top-2 right-2 opacity-80 hidden sm:block" />
+                            <div className="text-[10.5px] sm:text-[12px] font-bold tracking-wider uppercase leading-tight">
                               THƯƠNG GIA
                             </div>
-                            <div className="text-[11px] text-[#444] mt-1">từ</div>
-                            <div className="text-[19px] font-bold leading-tight">
+                            <div className="text-[10px] sm:text-[11px] text-[#444] mt-1">từ</div>
+                            <div className="text-[14.5px] sm:text-[18px] lg:text-[19px] font-bold leading-tight">
                               {formatPriceNumber(lowestBizEval.finalTotalVND)}
                             </div>
-                            <div className="text-[11px] font-semibold">VND</div>
+                            <div className="text-[10px] sm:text-[11px] font-semibold">VND</div>
                             {isExpandedHere && expandedFlight?.cabin === 'BUSINESS' ? (
                               <ChevronUp className="h-4 w-4 mt-1.5" />
                             ) : (
@@ -893,11 +1007,15 @@ export const FlightResultsPage: React.FC = () => {
                       </div>
                     ) : (
                       /* LOTUSOCIETY / LOTUSTUDENT FLOW: SINGLE SELECTED CABIN COLUMN (steps/648) */
-                      <div className="flex shrink-0 lg:min-w-[225px]">
+                      <div className="flex w-full lg:w-auto lg:shrink-0 lg:min-w-[225px]">
                         <button
                           type="button"
                           onClick={() => toggleExpandCabin(flight, sc.cabinClass)}
-                          className={`flex-1 min-w-[220px] p-5 flex flex-col items-center justify-center text-center transition rounded-r-[14px] ${
+                          className={`flex-1 lg:min-w-[220px] p-5 flex flex-col items-center justify-center text-center transition ${
+                            !isExpandedHere
+                              ? 'rounded-b-[14px] lg:rounded-bl-none lg:rounded-r-[14px]'
+                              : 'lg:rounded-tr-[14px]'
+                          } ${
                             sc.cabinClass === 'BUSINESS'
                               ? 'bg-[#e6b441] hover:bg-[#dba832] text-[#222222]'
                               : 'bg-[#005f6e] hover:bg-[#004c58] text-white'
@@ -1297,8 +1415,8 @@ export const FlightResultsPage: React.FC = () => {
 
       {/* Bottom-left live viewers gold badge in Normal Flow (1:1 steps/1076) */}
       {!isLotuSocietyFlow && showViewerToast && (
-        <div className="fixed bottom-5 left-5 z-30 flex items-stretch rounded-[6px] shadow-[0_6px_18px_rgba(0,0,0,0.2)] overflow-hidden border border-[#c89214]">
-          <div className="bg-white px-2.5 flex items-center justify-center">
+        <div className="fixed bottom-16 left-3 right-3 sm:right-auto sm:bottom-5 sm:left-5 z-30 flex items-stretch rounded-[6px] shadow-[0_6px_18px_rgba(0,0,0,0.2)] overflow-hidden border border-[#c89214]">
+          <div className="bg-white px-2.5 flex items-center justify-center shrink-0">
             <img
               src={VNA_ASSETS.NORMAL_AIRLINE_VN}
               alt="VN"
@@ -1306,7 +1424,7 @@ export const FlightResultsPage: React.FC = () => {
               className="h-5 w-5 object-contain"
             />
           </div>
-          <div className="bg-[#d19b18] text-white px-3.5 py-2.5 flex items-center gap-3 text-[13px] font-semibold">
+          <div className="flex-1 bg-[#d19b18] text-white px-3.5 py-2 flex items-center justify-between gap-3 text-[12px] sm:text-[13px] font-semibold">
             <span>Có 11 người đang xem hành trình này.</span>
             <button
               type="button"

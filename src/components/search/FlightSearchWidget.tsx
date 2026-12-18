@@ -6,6 +6,7 @@ import {
   Gift,
   GraduationCap,
   HeartHandshake,
+  Share2,
   Sparkles,
   Users,
   X,
@@ -349,11 +350,11 @@ export const FlightSearchWidget: React.FC = () => {
 
         {/* Tab 1: Mua vé */}
         {activeTab === 'BUY' && (
-          <div className="px-6 sm:px-8 py-5 space-y-4">
+          <div className="px-4 sm:px-8 py-4 sm:py-5 space-y-4">
             {/* Hàng 1: Pills Khứ hồi / Một chiều / Nhiều chặng + Radio Tiền / Tiền và dặm / LotuSociety / Dặm bay */}
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-6">
-                <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+                <div className="flex flex-wrap items-center gap-2">
                   {[
                     { key: 'ROUND_TRIP' as const, label: 'Khứ hồi' },
                     { key: 'ONE_WAY' as const, label: 'Một chiều' },
@@ -484,6 +485,36 @@ export const FlightSearchWidget: React.FC = () => {
                 </div>
               )}
 
+            {/* Bản Mới: Giải đáp minh bạch "Đặt hộ được không?" & Mời bạn bè đi cùng (chỉ hiện khi chọn LotuSociety hoặc >= 2 khách) */}
+            {isFormExpanded &&
+              dsmLayout.placements.enableSmartSessionRecovery &&
+              (sc.useLotuSociety || totalPax > 1) && (
+                <div className="rounded-xl bg-[#f2f7f9] border border-[#cce1e7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#003240]">
+                  <span>
+                    <strong>Đi cùng nhóm bạn?</strong> Ưu đãi LotuStudents/Youth áp dụng chính chủ để hưởng{' '}
+                    <strong>+23kg hành lý miễn phí</strong> tại quầy — bạn bè có thể tạo mã giữ suất trong 30s để cả nhóm cùng giảm 10%.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const shareUrl = `${window.location.origin}${ROUTES.REGISTER}`;
+                      if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(shareUrl).catch(() => {});
+                      }
+                      pushToast({
+                        type: 'success',
+                        title: 'Đã copy link mời bạn đăng ký 30 giây!',
+                        description: `${shareUrl} — Bạn mới nhận ngay +1.000 dặm & ưu đãi -10% xuyên suốt.`,
+                      });
+                    }}
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-[#006885] hover:bg-[#005066] text-white px-3 py-1.5 text-[11.5px] font-semibold transition"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Copy link mời bạn (30s)</span>
+                  </button>
+                </div>
+              )}
+
             {/* Hàng 2: Từ -> Đến (Gạch chân mảnh border-b border-[#dcdcdc] chuẩn 1:1) */}
             <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
               {/* Từ */}
@@ -501,8 +532,8 @@ export const FlightSearchWidget: React.FC = () => {
                   />
                   <span>Từ</span>
                 </div>
-                <div className="flex items-center gap-2.5 mt-1 min-h-[60px] sm:min-h-[70px]">
-                  <span className="text-[40px] sm:text-[48px] leading-[58px] sm:leading-[68px] font-semibold tracking-tight text-[#292929]">
+                <div className="flex flex-wrap items-center gap-2.5 mt-1 min-h-[54px] sm:min-h-[70px]">
+                  <span className="text-[32px] sm:text-[42px] lg:text-[48px] leading-[42px] sm:leading-[58px] lg:leading-[68px] font-semibold tracking-tight text-[#292929]">
                     {origin?.code || 'HAN'}
                   </span>
                   <span className="rounded-full bg-[#f2f7f9] border border-[#005c76] px-2.5 py-0.5 text-[12px] leading-[20px] font-normal text-[#006885]">
@@ -543,10 +574,10 @@ export const FlightSearchWidget: React.FC = () => {
                   />
                   <span>Đến</span>
                 </div>
-                <div className="flex items-center gap-2.5 mt-1 min-h-[60px] sm:min-h-[70px]">
+                <div className="flex flex-wrap items-center gap-2.5 mt-1 min-h-[54px] sm:min-h-[70px]">
                   {isFormExpanded ? (
                     <>
-                      <span className="text-[40px] sm:text-[48px] leading-[58px] sm:leading-[68px] font-semibold tracking-tight text-[#292929]">
+                      <span className="text-[32px] sm:text-[42px] lg:text-[48px] leading-[42px] sm:leading-[58px] lg:leading-[68px] font-semibold tracking-tight text-[#292929]">
                         {dest?.code || 'SGN'}
                       </span>
                       <span className="rounded-full bg-[#f2f7f9] border border-[#005c76] px-2.5 py-0.5 text-[12px] leading-[20px] font-normal text-[#006885]">
@@ -676,7 +707,7 @@ export const FlightSearchWidget: React.FC = () => {
 
                 {/* Right Side: Mã khuyến mại + Compact Tìm chuyến bay */}
                 {isFormExpanded && (
-                  <div className="flex items-center gap-5 ml-auto">
+                  <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-5 w-full sm:w-auto sm:ml-auto">
                     <button
                       type="button"
                       onClick={() => setShowPromoInput((v) => !v)}
@@ -689,7 +720,7 @@ export const FlightSearchWidget: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleSearchFlights}
-                      className="h-[46px] px-7 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white transition shrink-0"
+                      className="w-full sm:w-auto h-[46px] px-7 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white transition shrink-0"
                     >
                       Tìm chuyến bay
                     </button>
@@ -1140,8 +1171,8 @@ export const FlightSearchWidget: React.FC = () => {
             inline
             anchorClassName={
               airportPicker === 'ORIGIN'
-                ? 'sm:left-6 sm:top-[156px]'
-                : 'sm:right-6 sm:top-[156px]'
+                ? 'lg:left-6 lg:top-[156px]'
+                : 'lg:right-6 lg:top-[156px]'
             }
             title={airportPicker === 'ORIGIN' ? 'Chọn điểm đi' : 'Chọn điểm đến'}
             selectedCode={airportPicker === 'ORIGIN' ? sc.originCode : sc.destinationCode}
@@ -1162,7 +1193,7 @@ export const FlightSearchWidget: React.FC = () => {
         {calendarOpen && (
           <DualPriceCalendar
             inline
-            anchorClassName="sm:left-6 sm:top-[246px]"
+            anchorClassName="lg:left-6 lg:top-[246px]"
             tripType={sc.tripType}
             originCode={sc.originCode}
             destinationCode={sc.destinationCode}
@@ -1179,7 +1210,7 @@ export const FlightSearchWidget: React.FC = () => {
         {passengerModalOpen && (
           <PassengerModal
             inline
-            anchorClassName="sm:right-6 sm:top-[246px]"
+            anchorClassName="lg:right-6 lg:top-[246px]"
             counts={sc.passengers}
             onApply={(passengers) => updateSearchCriteria({ passengers })}
             onClose={() => setPassengerModalOpen(false)}
@@ -1191,8 +1222,8 @@ export const FlightSearchWidget: React.FC = () => {
             inline
             anchorClassName={
               schedulePicker === 'ORIGIN'
-                ? 'sm:left-6 sm:top-[132px]'
-                : 'sm:right-16 sm:top-[132px]'
+                ? 'lg:left-6 lg:top-[132px]'
+                : 'lg:right-16 lg:top-[132px]'
             }
             title={schedulePicker === 'ORIGIN' ? 'Chọn điểm đi' : 'Chọn điểm đến'}
             selectedCode={schedulePicker === 'ORIGIN' ? scheduleOrigin : scheduleDest || 'SGN'}
