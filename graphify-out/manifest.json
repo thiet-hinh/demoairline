@@ -1,0 +1,464 @@
+{
+  "package.json": {
+    "mtime": 1797601815.0825849,
+    "seen": 1797614232.4168024,
+    "ast_hash": "f0ead03d757483994e32350688a5d81f",
+    "semantic_hash": "f0ead03d757483994e32350688a5d81f"
+  },
+  "postcss.config.js": {
+    "mtime": 1797601816.2801073,
+    "seen": 1797614232.4168024,
+    "ast_hash": "c735540bb63936a123bc867d950c9f69",
+    "semantic_hash": "c735540bb63936a123bc867d950c9f69"
+  },
+  "src/App.tsx": {
+    "mtime": 1797602328.89865,
+    "seen": 1797614232.4168024,
+    "ast_hash": "189febb8ee0b2ca2d3ffa31bc3d4a97b",
+    "semantic_hash": "189febb8ee0b2ca2d3ffa31bc3d4a97b"
+  },
+  "src/components/auth/LoginModal.tsx": {
+    "mtime": 1797602022.986665,
+    "seen": 1797614232.4168024,
+    "ast_hash": "ffed430ead8c349a94539defea41fd11",
+    "semantic_hash": "ffed430ead8c349a94539defea41fd11"
+  },
+  "src/components/booking/BookingPortalFooter.tsx": {
+    "mtime": 1797610751.536295,
+    "seen": 1797614232.4168024,
+    "ast_hash": "50bc0c344b7e61a99f105f0ace6d9747",
+    "semantic_hash": "50bc0c344b7e61a99f105f0ace6d9747"
+  },
+  "src/components/booking/FastTrackEnrollDrawer.tsx": {
+    "mtime": 1797602257.6487136,
+    "seen": 1797614232.4168024,
+    "ast_hash": "2bcc726f4e728c0c1647b85386e537b0",
+    "semantic_hash": "2bcc726f4e728c0c1647b85386e537b0"
+  },
+  "src/components/booking/StickyPriceSummary.tsx": {
+    "mtime": 1797602257.2334743,
+    "seen": 1797614232.4168024,
+    "ast_hash": "25a58c70762d7bbe4342b806d88e5d2f",
+    "semantic_hash": "25a58c70762d7bbe4342b806d88e5d2f"
+  },
+  "src/components/common/BrandLogo.tsx": {
+    "mtime": 1797602020.1906912,
+    "seen": 1797614232.4168024,
+    "ast_hash": "900cd88132a7afe0ad49306282ed0db4",
+    "semantic_hash": "900cd88132a7afe0ad49306282ed0db4"
+  },
+  "src/components/common/InfoPreviewModal.tsx": {
+    "mtime": 1797602021.056183,
+    "seen": 1797614232.4168024,
+    "ast_hash": "9b33f6153a9ddce1b3ca28803e15f19d",
+    "semantic_hash": "9b33f6153a9ddce1b3ca28803e15f19d"
+  },
+  "src/components/common/ToastContainer.tsx": {
+    "mtime": 1797602020.631785,
+    "seen": 1797614232.4168024,
+    "ast_hash": "bd4ec9f52159b31092612ed15f6f1b3c",
+    "semantic_hash": "bd4ec9f52159b31092612ed15f6f1b3c"
+  },
+  "src/components/common/VnaSatisfactionFeedback.tsx": {
+    "mtime": 1797610708.8217714,
+    "seen": 1797614232.4168024,
+    "ast_hash": "24fc17aca524875c7f316b50d76f1734",
+    "semantic_hash": "24fc17aca524875c7f316b50d76f1734"
+  },
+  "src/components/layout/DemoControlDrawer.tsx": {
+    "mtime": 1797610839.581682,
+    "seen": 1797614232.4168024,
+    "ast_hash": "29e17c74acf9fc455caacba8a3c60880",
+    "semantic_hash": "29e17c74acf9fc455caacba8a3c60880"
+  },
+  "src/components/layout/DemoDisclaimerBar.tsx": {
+    "mtime": 1797602021.4382474,
+    "seen": 1797614232.4168024,
+    "ast_hash": "c3d38ac5feefdf2f25a9d1b6a89f7b1d",
+    "semantic_hash": "c3d38ac5feefdf2f25a9d1b6a89f7b1d"
+  },
+  "src/components/layout/Footer.tsx": {
+    "mtime": 1797604704.842935,
+    "seen": 1797614232.4168024,
+    "ast_hash": "0a1855c5822a571e01b22fb2e4ee7dc0",
+    "semantic_hash": "0a1855c5822a571e01b22fb2e4ee7dc0"
+  },
+  "src/components/layout/Header.tsx": {
+    "mtime": 1797602355.9278007,
+    "seen": 1797614232.4168024,
+    "ast_hash": "d35e3ebdebb600f7cd454e39e8077959",
+    "semantic_hash": "d35e3ebdebb600f7cd454e39e8077959"
+  },
+  "src/components/layout/TopUtilityOverlay.tsx": {
+    "mtime": 1797604609.4272666,
+    "seen": 1797614232.4168024,
+    "ast_hash": "32d616f26ccb9142ead89933fa32ce96",
+    "semantic_hash": "32d616f26ccb9142ead89933fa32ce96"
+  },
+  "src/components/layout/VnaLeftSidebar.tsx": {
+    "mtime": 1797604596.2822907,
+    "seen": 1797614232.4168024,
+    "ast_hash": "e86558b749770d820d9c3775f3ef1522",
+    "semantic_hash": "e86558b749770d820d9c3775f3ef1522"
+  },
+  "src/components/loyalty/CorporateOtpVerifier.tsx": {
+    "mtime": 1797602203.9309313,
+    "seen": 1797614232.4168024,
+    "ast_hash": "6158235e2004f2faa28f829960ede4d7",
+    "semantic_hash": "6158235e2004f2faa28f829960ede4d7"
+  },
+  "src/components/loyalty/DocumentUploadVerifier.tsx": {
+    "mtime": 1797602203.545559,
+    "seen": 1797614232.4168024,
+    "ast_hash": "649251c984070ced1526e7b029513ad0",
+    "semantic_hash": "649251c984070ced1526e7b029513ad0"
+  },
+  "src/components/loyalty/EligibilityChecker.tsx": {
+    "mtime": 1797602202.7776494,
+    "seen": 1797614232.4168024,
+    "ast_hash": "0b63306c267d1b12c18f1a09b47bd48e",
+    "semantic_hash": "0b63306c267d1b12c18f1a09b47bd48e"
+  },
+  "src/components/loyalty/VerificationStatusCard.tsx": {
+    "mtime": 1797602203.1492472,
+    "seen": 1797614232.4168024,
+    "ast_hash": "95afcdb19067c63009ddc9f37f56df61",
+    "semantic_hash": "95afcdb19067c63009ddc9f37f56df61"
+  },
+  "src/components/search/AirportPopover.tsx": {
+    "mtime": 1797613093.50862,
+    "seen": 1797614232.4168024,
+    "ast_hash": "79298840742eacc9684a306dbea57194",
+    "semantic_hash": "79298840742eacc9684a306dbea57194"
+  },
+  "src/components/search/DualPriceCalendar.tsx": {
+    "mtime": 1797613093.9421365,
+    "seen": 1797614232.4168024,
+    "ast_hash": "3fe6a8aa208424d4a2ecc00cc9c2b0e8",
+    "semantic_hash": "3fe6a8aa208424d4a2ecc00cc9c2b0e8"
+  },
+  "src/components/search/FlightSearchWidget.tsx": {
+    "mtime": 1797613094.8591468,
+    "seen": 1797614232.4168024,
+    "ast_hash": "2c59c239bb2cb40eca5b6e821c389c5b",
+    "semantic_hash": "2c59c239bb2cb40eca5b6e821c389c5b"
+  },
+  "src/components/search/PassengerModal.tsx": {
+    "mtime": 1797613094.379264,
+    "seen": 1797614232.4168024,
+    "ast_hash": "dc58e013894216e7d6ada13cd491d5a3",
+    "semantic_hash": "dc58e013894216e7d6ada13cd491d5a3"
+  },
+  "src/config/dsmLayoutConfig.ts": {
+    "mtime": 1797612646.9223218,
+    "seen": 1797614232.4168024,
+    "ast_hash": "3130c1180d723389d9c0bd24fb580e73",
+    "semantic_hash": "3130c1180d723389d9c0bd24fb580e73"
+  },
+  "src/config/vnaSidebarMenu.ts": {
+    "mtime": 1797610610.5550766,
+    "seen": 1797614232.4168024,
+    "ast_hash": "4fc760007037286f0baf197db67a9404",
+    "semantic_hash": "4fc760007037286f0baf197db67a9404"
+  },
+  "src/constants/lotusPrograms.ts": {
+    "mtime": 1797601859.3550465,
+    "seen": 1797614232.4168024,
+    "ast_hash": "ad81a9f6da74288a15e217a2c4071f1c",
+    "semantic_hash": "ad81a9f6da74288a15e217a2c4071f1c"
+  },
+  "src/constants/routes.ts": {
+    "mtime": 1797610610.3422613,
+    "seen": 1797614232.4168024,
+    "ast_hash": "8a23e9e5c3a9fd49a87691923e2bd1d7",
+    "semantic_hash": "8a23e9e5c3a9fd49a87691923e2bd1d7"
+  },
+  "src/contexts/AuthContext.tsx": {
+    "mtime": 1797601960.7246327,
+    "seen": 1797614232.4168024,
+    "ast_hash": "4e4df5c684524a4fada67715d9eae5b6",
+    "semantic_hash": "4e4df5c684524a4fada67715d9eae5b6"
+  },
+  "src/contexts/BookingContext.tsx": {
+    "mtime": 1797610611.1003618,
+    "seen": 1797614232.4168024,
+    "ast_hash": "43ff01e27589687f8d2fd988da3b9573",
+    "semantic_hash": "43ff01e27589687f8d2fd988da3b9573"
+  },
+  "src/contexts/DemoControlContext.tsx": {
+    "mtime": 1797612647.268216,
+    "seen": 1797614232.4168024,
+    "ast_hash": "eeceb17db0808e7586ab18b2f295ae45",
+    "semantic_hash": "eeceb17db0808e7586ab18b2f295ae45"
+  },
+  "src/contexts/LotuSocietyContext.tsx": {
+    "mtime": 1797601961.1695793,
+    "seen": 1797614232.4168024,
+    "ast_hash": "e38eed73378a5689f9cd1da0c55ddfb4",
+    "semantic_hash": "e38eed73378a5689f9cd1da0c55ddfb4"
+  },
+  "src/layouts/AccountLayout.tsx": {
+    "mtime": 1797610709.1501641,
+    "seen": 1797614232.4168024,
+    "ast_hash": "c38f94e372eb20d3d64b04f1edbbdce4",
+    "semantic_hash": "c38f94e372eb20d3d64b04f1edbbdce4"
+  },
+  "src/layouts/BookingLayout.tsx": {
+    "mtime": 1797612746.976884,
+    "seen": 1797614232.4168024,
+    "ast_hash": "c02c80d5e02f0f325f38d782addb9208",
+    "semantic_hash": "c02c80d5e02f0f325f38d782addb9208"
+  },
+  "src/layouts/MainLayout.tsx": {
+    "mtime": 1797603714.2037935,
+    "seen": 1797614232.4168024,
+    "ast_hash": "110174c07811a2aa9e31306fa819b92c",
+    "semantic_hash": "110174c07811a2aa9e31306fa819b92c"
+  },
+  "src/main.tsx": {
+    "mtime": 1797602329.2835007,
+    "seen": 1797614232.4168024,
+    "ast_hash": "7239ee95c787d89f9c5dc9e6f92c11fd",
+    "semantic_hash": "7239ee95c787d89f9c5dc9e6f92c11fd"
+  },
+  "src/mocks/airports.ts": {
+    "mtime": 1797601899.267385,
+    "seen": 1797614232.4168024,
+    "ast_hash": "16ad5038fae5e0f4d57868ddcee30dc9",
+    "semantic_hash": "16ad5038fae5e0f4d57868ddcee30dc9"
+  },
+  "src/mocks/fares.ts": {
+    "mtime": 1797601899.6057086,
+    "seen": 1797614232.4168024,
+    "ast_hash": "f830e7418fc96e6dc51fa4a3838af869",
+    "semantic_hash": "f830e7418fc96e6dc51fa4a3838af869"
+  },
+  "src/mocks/initialBookings.ts": {
+    "mtime": 1797601901.2320297,
+    "seen": 1797614232.4168024,
+    "ast_hash": "58409c92c242261543ef56ba704dda1b",
+    "semantic_hash": "58409c92c242261543ef56ba704dda1b"
+  },
+  "src/mocks/organizations.ts": {
+    "mtime": 1797601900.027397,
+    "seen": 1797614232.4168024,
+    "ast_hash": "d093e17358b1fd7b429ba0b79765b066",
+    "semantic_hash": "d093e17358b1fd7b429ba0b79765b066"
+  },
+  "src/mocks/personas.ts": {
+    "mtime": 1797601900.427539,
+    "seen": 1797614232.4168024,
+    "ast_hash": "2e0b841a1c874b544b822a1e83874cfe",
+    "semantic_hash": "2e0b841a1c874b544b822a1e83874cfe"
+  },
+  "src/mocks/promotions.ts": {
+    "mtime": 1797601900.8257768,
+    "seen": 1797614232.4168024,
+    "ast_hash": "34646241e1af5fe3f64d6b6bc70027f4",
+    "semantic_hash": "34646241e1af5fe3f64d6b6bc70027f4"
+  },
+  "src/pages/Account/AccountOverviewPage.tsx": {
+    "mtime": 1797610975.8125243,
+    "seen": 1797614232.4168024,
+    "ast_hash": "d8c803141198d3708f9c49de3cc5eb7f",
+    "semantic_hash": "d8c803141198d3708f9c49de3cc5eb7f"
+  },
+  "src/pages/Account/BookingHistoryPage.tsx": {
+    "mtime": 1797602316.9042616,
+    "seen": 1797614232.4168024,
+    "ast_hash": "c09359c22c47a1059ac374c2dc981684",
+    "semantic_hash": "c09359c22c47a1059ac374c2dc981684"
+  },
+  "src/pages/Account/MyLotuSocietyPage.tsx": {
+    "mtime": 1797610709.7864203,
+    "seen": 1797614232.4168024,
+    "ast_hash": "ad1c2f703a93d90300463d4594289be0",
+    "semantic_hash": "ad1c2f703a93d90300463d4594289be0"
+  },
+  "src/pages/Account/ProfilePage.tsx": {
+    "mtime": 1797607291.0254803,
+    "seen": 1797614232.4168024,
+    "ast_hash": "2bbdce417a1102e1931f1c24f79de59e",
+    "semantic_hash": "2bbdce417a1102e1931f1c24f79de59e"
+  },
+  "src/pages/Auth/ForgotPasswordPage.tsx": {
+    "mtime": 1797602137.2419047,
+    "seen": 1797614232.4168024,
+    "ast_hash": "af97195f176b466482cd82d5f6fe3f4f",
+    "semantic_hash": "af97195f176b466482cd82d5f6fe3f4f"
+  },
+  "src/pages/Auth/LoginPage.tsx": {
+    "mtime": 1797602136.4653282,
+    "seen": 1797614232.4168024,
+    "ast_hash": "4031a7b122a10206ceeb62eeae40d27b",
+    "semantic_hash": "4031a7b122a10206ceeb62eeae40d27b"
+  },
+  "src/pages/Auth/RegisterPage.tsx": {
+    "mtime": 1797602136.82727,
+    "seen": 1797614232.4168024,
+    "ast_hash": "777ec012f70ab2adf2f02455e4c81be8",
+    "semantic_hash": "777ec012f70ab2adf2f02455e4c81be8"
+  },
+  "src/pages/Booking/AncillariesPage.tsx": {
+    "mtime": 1797612802.5177355,
+    "seen": 1797614232.4168024,
+    "ast_hash": "3947e56020671127136e31aac8962b90",
+    "semantic_hash": "3947e56020671127136e31aac8962b90"
+  },
+  "src/pages/Booking/BookTicketsPage.tsx": {
+    "mtime": 1797610638.4125419,
+    "seen": 1797614232.4168024,
+    "ast_hash": "5f71b5a4108f197ad953c7ef066e096b",
+    "semantic_hash": "5f71b5a4108f197ad953c7ef066e096b"
+  },
+  "src/pages/Booking/ConfirmationPage.tsx": {
+    "mtime": 1797612803.5779538,
+    "seen": 1797614232.4168024,
+    "ast_hash": "1bbbde60ca916537bff1fb61c0ab8ee4",
+    "semantic_hash": "1bbbde60ca916537bff1fb61c0ab8ee4"
+  },
+  "src/pages/Booking/FlightResultsPage.tsx": {
+    "mtime": 1797612759.1967278,
+    "seen": 1797614232.4168024,
+    "ast_hash": "7179119abe4cf086dc0da5f9aba9c02d",
+    "semantic_hash": "7179119abe4cf086dc0da5f9aba9c02d"
+  },
+  "src/pages/Booking/ManageBookingPage.tsx": {
+    "mtime": 1797602316.5241902,
+    "seen": 1797614232.4168024,
+    "ast_hash": "e459feae8123cd6a2a315fbf713f7b25",
+    "semantic_hash": "e459feae8123cd6a2a315fbf713f7b25"
+  },
+  "src/pages/Booking/PassengerInfoPage.tsx": {
+    "mtime": 1797607570.6070058,
+    "seen": 1797614232.4168024,
+    "ast_hash": "5fe92982956923d91f9481049bfa490d",
+    "semantic_hash": "5fe92982956923d91f9481049bfa490d"
+  },
+  "src/pages/Booking/PaymentSimPage.tsx": {
+    "mtime": 1797612803.1952987,
+    "seen": 1797614232.4168024,
+    "ast_hash": "4c7fa4802d5fcfeb5fda3c419e0b09b4",
+    "semantic_hash": "4c7fa4802d5fcfeb5fda3c419e0b09b4"
+  },
+  "src/pages/Booking/ReviewBookingPage.tsx": {
+    "mtime": 1797612802.849033,
+    "seen": 1797614232.4168024,
+    "ast_hash": "2fab5bc512a38f559390ba5fd5ff4625",
+    "semantic_hash": "2fab5bc512a38f559390ba5fd5ff4625"
+  },
+  "src/pages/Booking/ShoppingCartPage.tsx": {
+    "mtime": 1797612759.2798586,
+    "seen": 1797614232.4168024,
+    "ast_hash": "d89d0c4e94e55fb341aca61c2bc0af2a",
+    "semantic_hash": "d89d0c4e94e55fb341aca61c2bc0af2a"
+  },
+  "src/pages/Home/HomePage.tsx": {
+    "mtime": 1797612740.0052054,
+    "seen": 1797614232.4168024,
+    "ast_hash": "756d8a07f3326e9b79adef64398c3f42",
+    "semantic_hash": "756d8a07f3326e9b79adef64398c3f42"
+  },
+  "src/pages/LotuSociety/LotuSocietyHubPage.tsx": {
+    "mtime": 1797607291.5132556,
+    "seen": 1797614232.4168024,
+    "ast_hash": "cb4e0fcdca63ce9e5c4d94e346e469e9",
+    "semantic_hash": "cb4e0fcdca63ce9e5c4d94e346e469e9"
+  },
+  "src/pages/LotuSociety/LotuSocietyPortalPage.tsx": {
+    "mtime": 1797610751.8607602,
+    "seen": 1797614232.4168024,
+    "ast_hash": "564376c3cd2b01fc0e55ab41e9d91cfb",
+    "semantic_hash": "564376c3cd2b01fc0e55ab41e9d91cfb"
+  },
+  "src/pages/LotuSociety/ProgramDetailPage.tsx": {
+    "mtime": 1797603827.4388535,
+    "seen": 1797614232.4168024,
+    "ast_hash": "58aea38220c28d292efaf509fcb9e1d3",
+    "semantic_hash": "58aea38220c28d292efaf509fcb9e1d3"
+  },
+  "src/pages/LotuSociety/SeniorOfferPage.tsx": {
+    "mtime": 1797602205.111663,
+    "seen": 1797614232.4168024,
+    "ast_hash": "8c2a1f827299f99c9a1b2f346a65cf58",
+    "semantic_hash": "8c2a1f827299f99c9a1b2f346a65cf58"
+  },
+  "src/routes/AppRouter.tsx": {
+    "mtime": 1797610839.284814,
+    "seen": 1797614232.4168024,
+    "ast_hash": "0b81cbb0a2eb9c1f024da72f215a57d3",
+    "semantic_hash": "0b81cbb0a2eb9c1f024da72f215a57d3"
+  },
+  "src/services/flightGenerator.ts": {
+    "mtime": 1797610610.8058317,
+    "seen": 1797614232.4168024,
+    "ast_hash": "40d5d7935c2b6ef167014c4fa826b4e4",
+    "semantic_hash": "40d5d7935c2b6ef167014c4fa826b4e4"
+  },
+  "src/services/flightPricingEngine.ts": {
+    "mtime": 1797601959.8854609,
+    "seen": 1797614232.4168024,
+    "ast_hash": "5b481de86dfc2a04f65fb75ec1dc3374",
+    "semantic_hash": "5b481de86dfc2a04f65fb75ec1dc3374"
+  },
+  "src/services/storageService.ts": {
+    "mtime": 1797603653.1230476,
+    "seen": 1797614232.4168024,
+    "ast_hash": "d1ae8004b873e8a06df1db60a85cb243",
+    "semantic_hash": "d1ae8004b873e8a06df1db60a85cb243"
+  },
+  "src/types/index.ts": {
+    "mtime": 1797601857.9576697,
+    "seen": 1797614232.4168024,
+    "ast_hash": "069a27352c028f51dcce69c8a0e85897",
+    "semantic_hash": "069a27352c028f51dcce69c8a0e85897"
+  },
+  "src/utils/dateUtils.ts": {
+    "mtime": 1797601858.3001804,
+    "seen": 1797614232.4168024,
+    "ast_hash": "99cd512c86a99ae6d0a8c4077e3963a9",
+    "semantic_hash": "99cd512c86a99ae6d0a8c4077e3963a9"
+  },
+  "src/utils/formatters.ts": {
+    "mtime": 1797601858.6901767,
+    "seen": 1797614232.4168024,
+    "ast_hash": "342674d19e73feef45e4cb74ea0ac182",
+    "semantic_hash": "342674d19e73feef45e4cb74ea0ac182"
+  },
+  "tailwind.config.js": {
+    "mtime": 1797601816.6369016,
+    "seen": 1797614232.4168024,
+    "ast_hash": "4108478fffebc533668324f1fa465a11",
+    "semantic_hash": "4108478fffebc533668324f1fa465a11"
+  },
+  "tsconfig.json": {
+    "mtime": 1797601815.5027106,
+    "seen": 1797614232.4168024,
+    "ast_hash": "e463301c586ce323389b34acc486fa26",
+    "semantic_hash": "e463301c586ce323389b34acc486fa26"
+  },
+  "vite.config.ts": {
+    "mtime": 1797601815.888489,
+    "seen": 1797614232.4168024,
+    "ast_hash": "f31c2c7735d334c4367a539580290783",
+    "semantic_hash": "f31c2c7735d334c4367a539580290783"
+  },
+  "DSM_HANDOFF_CONTEXT.md": {
+    "mtime": 1797612823.604841,
+    "seen": 1797614232.4168024,
+    "ast_hash": "dab7c5d82dd2ae41f714d86ce35865a7",
+    "semantic_hash": "dab7c5d82dd2ae41f714d86ce35865a7"
+  },
+  "README.md": {
+    "mtime": 1797605251.6712916,
+    "seen": 1797614232.4168024,
+    "ast_hash": "972c1c38a2189729cbe1ad13e9eeca29",
+    "semantic_hash": "972c1c38a2189729cbe1ad13e9eeca29"
+  },
+  "index.html": {
+    "mtime": 1797602526.5737135,
+    "seen": 1797614232.4168024,
+    "ast_hash": "6e32a81f2d60a47159d58277388b8df0",
+    "semantic_hash": "6e32a81f2d60a47159d58277388b8df0"
+  }
+}

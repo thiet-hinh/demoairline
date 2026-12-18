@@ -1,0 +1,212 @@
+import React, { createContext, useContext, useState } from 'react';
+import {
+  DSM_PRESETS,
+  DsmLayoutState,
+  DsmPlacements,
+  DsmPresetId,
+  HomepageSectionId,
+} from '../config/dsmLayoutConfig';
+import { clearAllVnaSimStorage, readStorage, STORAGE_KEYS, writeStorage } from '../services/storageService';
+import { UXMode } from '../types';
+
+interface ToastMessage {
+  id: string;
+  type: 'success' | 'error' | 'info' | 'warning';
+  title: string;
+  description?: string;
+}
+
+interface DemoControlContextValue {
+  uxMode: UXMode;
+  setUxMode: (mode: UXMode) => void;
+  dsmLayout: DsmLayoutState;
+  applyDsmPreset: (presetId: Exclude<DsmPresetId, 'CUSTOM'>) => void;
+  updatePlacement: <K extends keyof DsmPlacements>(key: K, value: DsmPlacements[K]) => void;
+  moveHomepageSection: (id: HomepageSectionId, direction: 'UP' | 'DOWN') => void;
+  toggleHomepageSection: (id: HomepageSectionId) => void;
+  toggleSidebarCollapsed: () => void;
+  isDemoDrawerOpen: boolean;
+  setDemoDrawerOpen: (open: boolean) => void;
+  isLoginModalOpen: boolean;
+  openLoginModal: (returnPath?: string) => void;
+  closeLoginModal: () => void;
+  loginReturnPath: string | null;
+  toasts: ToastMessage[];
+  pushToast: (toast: Omit<ToastMessage, 'id'>) => void;
+  dismissToast: (id: string) => void;
+  resetAllDemo: () => void;
+}
+
+const DemoControlContext = createContext<DemoControlContextValue | null>(null);
+
+function normalizeDsmLayoutState(saved: DsmLayoutState): DsmLayoutState {
+  const existing = Array.isArray(saved.homepageSections) ? [...saved.homepageSections] : [];
+  const existingIds = new Set(existing.map((s) => s.id));
+  const defaults = DSM_PRESETS.VNA_CURRENT.homepageSections;
+
+  const missing = defaults.filter((d) => !existingIds.has(d.id));
+  if (missing.length === 0) {
+    return saved;
+  }
+
+  for (const item of missing) {
+    if (item.id === 'popular_flights') {
+      const flashIdx = existing.findIndex((s) => s.id === 'flash_news');
+      if (flashIdx >= 0) {
+        existing.splice(flashIdx + 1, 0, { ...item });
+      } else {
+        existing.push({ ...item });
+      }
+    } else {
+      existing.push({ ...item });
+    }
+  }
+
+  return {
+    ...saved,
+    homepageSections: existing,
+  };
+}
+
+export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Mặc định mở ở VNA_CURRENT để giống y hệt website VNA 1:1 cho DSM so sánh
+  const [dsmLayout, setDsmLayout] = useState<DsmLayoutState>(() =>
+    normalizeDsmLayoutState(
+      readStorage<DsmLayoutState>(STORAGE_KEYS.DSM_LAYOUT, DSM_PRESETS.VNA_CURRENT)
+    )
+  );
+  const [isDemoDrawerOpen, setDemoDrawerOpen] = useState(false);
+  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
+  const [loginReturnPath, setLoginReturnPath] = useState<string | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const persistLayout = (next: DsmLayoutState) => {
+    setDsmLayout(next);
+    writeStorage(STORAGE_KEYS.DSM_LAYOUT, next);
+  };
+
+  const uxMode: UXMode = dsmLayout.placements.lotuSocietyInlineToggle ? 'ENHANCED' : 'ORIGINAL';
+
+  const setUxMode = (mode: UXMode) => {
+    persistLayout({
+      ...dsmLayout,
+      activePreset: 'CUSTOM',
+      placements: {
+        ...dsmLayout.placements,
+        lotuSocietyInlineToggle: mode === 'ENHANCED',
+      },
+    });
+  };
+
+  const applyDsmPreset = (presetId: Exclude<DsmPresetId, 'CUSTOM'>) => {
+    const preset = DSM_PRESETS[presetId];
+    persistLayout({
+      ...preset,
+      sidebarCollapsed: dsmLayout.sidebarCollapsed,
+      homepageSections: preset.homepageSections.map((s) => ({ ...s })),
+    });
+  };
+
+  const updatePlacement = <K extends keyof DsmPlacements>(key: K, value: DsmPlacements[K]) => {
+    persistLayout({
+      ...dsmLayout,
+      activePreset: 'CUSTOM',
+      placements: {
+        ...dsmLayout.placements,
+        [key]: value,
+      },
+    });
+  };
+
+  const moveHomepageSection = (id: HomepageSectionId, direction: 'UP' | 'DOWN') => {
+    const list = [...dsmLayout.homepageSections];
+    const idx = list.findIndex((s) => s.id === id);
+    if (idx < 0) return;
+    const targetIdx = direction === 'UP' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    const [item] = list.splice(idx, 1);
+    list.splice(targetIdx, 0, item);
+    persistLayout({
+      ...dsmLayout,
+      activePreset: 'CUSTOM',
+      homepageSections: list,
+    });
+  };
+
+  const toggleHomepageSection = (id: HomepageSectionId) => {
+    persistLayout({
+      ...dsmLayout,
+      activePreset: 'CUSTOM',
+      homepageSections: dsmLayout.homepageSections.map((s) =>
+        s.id === id ? { ...s, enabled: !s.enabled } : s
+      ),
+    });
+  };
+
+  const toggleSidebarCollapsed = () => {
+    persistLayout({
+      ...dsmLayout,
+      sidebarCollapsed: !dsmLayout.sidebarCollapsed,
+    });
+  };
+
+  const openLoginModal = (returnPath?: string) => {
+    setLoginReturnPath(returnPath || null);
+    setLoginModalOpen(true);
+  };
+
+  const closeLoginModal = () => {
+    setLoginModalOpen(false);
+    setLoginReturnPath(null);
+  };
+
+  const pushToast = (toast: Omit<ToastMessage, 'id'>) => {
+    const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { ...toast, id }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 5000);
+  };
+
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const resetAllDemo = () => {
+    clearAllVnaSimStorage();
+    window.location.href = '/';
+  };
+
+  return (
+    <DemoControlContext.Provider
+      value={{
+        uxMode,
+        setUxMode,
+        dsmLayout,
+        applyDsmPreset,
+        updatePlacement,
+        moveHomepageSection,
+        toggleHomepageSection,
+        toggleSidebarCollapsed,
+        isDemoDrawerOpen,
+        setDemoDrawerOpen,
+        isLoginModalOpen,
+        openLoginModal,
+        closeLoginModal,
+        loginReturnPath,
+        toasts,
+        pushToast,
+        dismissToast,
+        resetAllDemo,
+      }}
+    >
+      {children}
+    </DemoControlContext.Provider>
+  );
+};
+
+export function useDemoControl() {
+  const ctx = useContext(DemoControlContext);
+  if (!ctx) throw new Error('useDemoControl must be used inside DemoControlProvider');
+  return ctx;
+}

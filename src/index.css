@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Open Sans', Helvetica, Arial, sans-serif;
+    scroll-behavior: smooth;
+  }
+  body {
+    color: #292929;
+    background-color: #ffffff;
+  }
+}
+
+@layer utilities {
+  .vna-shadow {
+    box-shadow: 0 10px 30px -5px rgba(0, 50, 64, 0.12), 0 4px 12px -2px rgba(0, 50, 64, 0.06);
+  }
+  .vna-card-shadow {
+    box-shadow: 0 4px 20px rgba(0, 80, 102, 0.08);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

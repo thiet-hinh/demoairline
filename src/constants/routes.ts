@@ -1,0 +1,33 @@
+export const ROUTES = {
+  HOME: '/',
+  LOGIN: '/auth/login',
+  REGISTER: '/auth/register',
+  FORGOT_PASSWORD: '/auth/forgot-password',
+
+  LOTUSOCIETY_HUB: '/lotusociety',
+  LOTUSOCIETY_DETAIL: '/lotusociety/:slug',
+  LOTUSOCIETY_PORTAL: '/lotusociety-portal',
+  SENIOR_OFFER: '/special-offers/senior',
+
+  BOOK_TICKETS: '/vn/vi/buy-tickets-other-products/booking-and-manage-bookings/book-tickets',
+  BOOK_TICKETS_SHORT: '/book-tickets',
+  BOOKING_FLIGHTS: '/booking/flights',
+  BOOKING_AVAILABILITY: '/booking/availability/0',
+  BOOKING_CART: '/booking/cart',
+  BOOKING_PASSENGERS: '/booking/passengers',
+  BOOKING_EXTRAS: '/booking/extras',
+  BOOKING_REVIEW: '/booking/review',
+  BOOKING_PAYMENT: '/booking/payment',
+  BOOKING_CONFIRMATION: '/booking/confirmation/:pnr',
+  MANAGE_BOOKING: '/manage-booking',
+
+  ACCOUNT_OVERVIEW: '/account',
+  ACCOUNT_PROFILE: '/account/profile',
+  ACCOUNT_LOTUSOCIETY: '/account/lotusociety',
+  ACCOUNT_LOTUSOCIETY_ENROLL: '/account/lotusociety/:slug',
+  ACCOUNT_BOOKINGS: '/account/bookings',
+  VNA_MY_ACCOUNT: '/vn/vi/lotusmiles/my-account',
+  VNA_MY_PROFILE: '/vn/vi/lotusmiles/my-profile',
+  VNA_LOTUSOCIETY: '/vn/vi/lotusmiles/lotusociety',
+  VNA_LOTUSOCIETY_REQUEST: '/vn/vi/lotusmiles/lotusociety/lotusociety-request',
+} as const;
