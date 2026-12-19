@@ -1,3 +1,5 @@
+import { SidebarPlacementMode } from '../types';
+
 export const VNA_ASSETS = {
   // Logos & Brand Identity
   VNA_FULL_LOGO: 'https://www.vietnamairlines.com/content/dam/vna/logos/vna-logo.svg',
@@ -374,12 +376,14 @@ export type HomepageSectionId =
 export type DsmPresetId =
   | 'VNA_CURRENT'
   | 'DSM_OPTIMIZED_NEW'
+  | 'DSM_OPTIMIZED_V2'
   | 'DSM_PROPOSAL_A'
   | 'DSM_PROPOSAL_B'
   | 'CUSTOM';
 
 export interface DsmPlacements {
   lotuSocietyInSidebar: boolean;
+  sidebarPlacementMode: SidebarPlacementMode;
   lotuSocietyAsBookingTab: boolean;
   lotuSocietyInlineToggle: boolean;
   bookingAlwaysExpanded: boolean;
@@ -388,6 +392,10 @@ export interface DsmPlacements {
   enableQuickReserveRegister: boolean;
   showNotificationCenter: boolean;
   enableSmartSessionRecovery: boolean;
+  enableClientImageCheck: boolean;
+  enableUnifiedDualPrice: boolean;
+  enableInlinePassengerVerify: boolean;
+  enableConditionalPnrHold: boolean;
 }
 
 export interface HomepageSectionConfig {
@@ -409,6 +417,7 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
     sidebarCollapsed: false,
     placements: {
       lotuSocietyInSidebar: false,
+      sidebarPlacementMode: 'HIDDEN_L3',
       lotuSocietyAsBookingTab: false,
       lotuSocietyInlineToggle: false,
       bookingAlwaysExpanded: false,
@@ -417,6 +426,10 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       enableQuickReserveRegister: false,
       showNotificationCenter: false,
       enableSmartSessionRecovery: false,
+      enableClientImageCheck: false,
+      enableUnifiedDualPrice: false,
+      enableInlinePassengerVerify: false,
+      enableConditionalPnrHold: false,
     },
     homepageSections: [
       { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
@@ -433,15 +446,50 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
     activePreset: 'DSM_OPTIMIZED_NEW',
     sidebarCollapsed: false,
     placements: {
-      lotuSocietyInSidebar: true,
+      lotuSocietyInSidebar: false,
+      sidebarPlacementMode: 'LOTUSMILES_SUBMENU',
       lotuSocietyAsBookingTab: false,
       lotuSocietyInlineToggle: true,
       bookingAlwaysExpanded: true,
       showTopPromoStrip: false,
-      showHeroValueBanner: true,
+      showHeroValueBanner: false,
       enableQuickReserveRegister: true,
       showNotificationCenter: true,
       enableSmartSessionRecovery: true,
+      enableClientImageCheck: true,
+      enableUnifiedDualPrice: false,
+      enableInlinePassengerVerify: false,
+      enableConditionalPnrHold: false,
+    },
+    homepageSections: [
+      { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
+      { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: false },
+      { id: 'flash_news', label: 'Thanh Tin nhanh', enabled: true },
+      { id: 'popular_flights', label: 'Các Chuyến Bay Được Ưa Thích Nhất', enabled: true },
+      { id: 'experience_showcase', label: 'Trọn vẹn trải nghiệm', enabled: true },
+      { id: 'brand_story', label: 'Lan tỏa bản sắc Việt', enabled: true },
+      { id: 'heritage_banner', label: 'Banner Dòng chảy Di sản Kinh Bắc', enabled: true },
+      { id: 'enewsletter', label: 'Đăng ký E-Newsletter', enabled: true },
+    ],
+  },
+  DSM_OPTIMIZED_V2: {
+    activePreset: 'DSM_OPTIMIZED_V2',
+    sidebarCollapsed: false,
+    placements: {
+      lotuSocietyInSidebar: false,
+      sidebarPlacementMode: 'LOTUSMILES_SUBMENU',
+      lotuSocietyAsBookingTab: false,
+      lotuSocietyInlineToggle: true,
+      bookingAlwaysExpanded: true,
+      showTopPromoStrip: false,
+      showHeroValueBanner: false,
+      enableQuickReserveRegister: true,
+      showNotificationCenter: true,
+      enableSmartSessionRecovery: true,
+      enableClientImageCheck: true,
+      enableUnifiedDualPrice: true,
+      enableInlinePassengerVerify: true,
+      enableConditionalPnrHold: true,
     },
     homepageSections: [
       { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
@@ -459,6 +507,7 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
     sidebarCollapsed: false,
     placements: {
       lotuSocietyInSidebar: false,
+      sidebarPlacementMode: 'LOTUSMILES_SUBMENU',
       lotuSocietyAsBookingTab: false,
       lotuSocietyInlineToggle: true,
       bookingAlwaysExpanded: true,
@@ -467,6 +516,10 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       enableQuickReserveRegister: false,
       showNotificationCenter: false,
       enableSmartSessionRecovery: false,
+      enableClientImageCheck: false,
+      enableUnifiedDualPrice: false,
+      enableInlinePassengerVerify: false,
+      enableConditionalPnrHold: false,
     },
     homepageSections: [
       { id: 'ancillary_strip', label: 'Dải 5 icon Dịch vụ bổ trợ', enabled: true },
@@ -484,6 +537,7 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
     sidebarCollapsed: false,
     placements: {
       lotuSocietyInSidebar: true,
+      sidebarPlacementMode: 'BELOW_LOTUSMILES',
       lotuSocietyAsBookingTab: true,
       lotuSocietyInlineToggle: true,
       bookingAlwaysExpanded: true,
@@ -492,6 +546,10 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       enableQuickReserveRegister: true,
       showNotificationCenter: true,
       enableSmartSessionRecovery: true,
+      enableClientImageCheck: true,
+      enableUnifiedDualPrice: false,
+      enableInlinePassengerVerify: false,
+      enableConditionalPnrHold: false,
     },
     homepageSections: [
       { id: 'lotusociety_spotlight', label: 'Khối Spotlight LotuSociety & 60+', enabled: true },

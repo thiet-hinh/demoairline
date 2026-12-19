@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { useDemoControl } from '../../contexts/DemoControlContext';
 import { PassengerCounts, PassengerType } from '../../types';
 
 interface PassengerModalProps {
@@ -28,7 +29,9 @@ export const PassengerModal: React.FC<PassengerModalProps> = ({
   inline = false,
   anchorClassName = '',
 }) => {
+  const { dsmLayout } = useDemoControl();
   const [draft, setDraft] = useState<PassengerCounts>({ ...counts });
+  const showSeniorHint = dsmLayout.activePreset !== 'VNA_CURRENT';
 
   const seatTotal = draft.ADULT + draft.SENIOR + draft.CHILD;
 
@@ -82,7 +85,11 @@ export const PassengerModal: React.FC<PassengerModalProps> = ({
                 <div className="text-[14px] font-semibold text-[#292929]">
                   {val} {row.label}
                 </div>
-                <div className="text-[12px] text-[#757575] mt-0.5">{row.subLabel}</div>
+                <div className="text-[12px] text-[#757575] mt-0.5">
+                  {row.key === 'SENIOR' && showSeniorHint
+                    ? 'Từ 60 tuổi • Giảm 15% nội địa'
+                    : row.subLabel}
+                </div>
               </div>
 
               <button

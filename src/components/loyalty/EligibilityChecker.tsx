@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Sparkles, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
@@ -127,9 +127,8 @@ export const EligibilityChecker: React.FC = () => {
 
   return (
     <div className="rounded-3xl bg-gradient-to-br from-vna-50 to-white border border-vna-200 p-6 sm:p-8 vna-card-shadow">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-vna-700">
-        <Sparkles className="h-4 w-4 text-gold-600" />
-        <span>Cải tiến UX • Công cụ Kiểm tra Điều kiện Tức thì</span>
+      <div className="text-xs font-bold uppercase tracking-wider text-vna-700">
+        Kiểm tra điều kiện áp dụng
       </div>
       <h3 className="text-xl font-extrabold text-vna-900 mt-1">
         Bạn đủ điều kiện chương trình ưu đãi nào?

@@ -14,18 +14,16 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
-import { SidebarNavItem, VNA_SIDEBAR_MENU_TREE } from '../../config/vnaSidebarMenu';
+import { buildSidebarMenuTree, SidebarNavItem } from '../../config/vnaSidebarMenu';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
-import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { InfoModalContent, InfoPreviewModal } from '../common/InfoPreviewModal';
 
 export const VnaLeftSidebar: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser, currentAccount, login, logout } = useAuth();
   const { dsmLayout, toggleSidebarCollapsed, pushToast } = useDemoControl();
-  const { getPrimaryActiveRegistration } = useLotuSociety();
 
   const [activeFlyoutKey, setActiveFlyoutKey] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -48,23 +46,13 @@ export const VnaLeftSidebar: React.FC = () => {
   const [infoModal, setInfoModal] = useState<InfoModalContent | null>(null);
 
   const collapsed = dsmLayout.sidebarCollapsed;
-  const activeReg = getPrimaryActiveRegistration();
   const showNonVnaBadges = dsmLayout.activePreset !== 'VNA_CURRENT';
 
-  // Nếu DSM bật ghim LotuSociety lên Sidebar trái
-  const navItems: SidebarNavItem[] = dsmLayout.placements.lotuSocietyInSidebar
-    ? [
-        ...VNA_SIDEBAR_MENU_TREE.slice(0, 1),
-        {
-          key: 'lotusociety_pinned',
-          label: 'LotuSociety',
-          iconUrl: VNA_ASSETS.ICON_LOTUSMILES,
-          badge: 'MỚI',
-          directTo: ROUTES.LOTUSOCIETY_HUB,
-        },
-        ...VNA_SIDEBAR_MENU_TREE.slice(1),
-      ]
-    : VNA_SIDEBAR_MENU_TREE;
+  // Xây dựng cây menu theo cấu hình vị trí Sidebar (HIDDEN_L3 | LOTUSMILES_SUBMENU | BELOW_LOTUSMILES)
+  const navItems: SidebarNavItem[] = buildSidebarMenuTree(
+    dsmLayout.placements.sidebarPlacementMode ||
+      (dsmLayout.placements.lotuSocietyInSidebar ? 'BELOW_LOTUSMILES' : 'HIDDEN_L3')
+  );
 
   const activeFlyoutItem = navItems.find((n) => n.key === activeFlyoutKey);
 
@@ -85,7 +73,7 @@ export const VnaLeftSidebar: React.FC = () => {
     const q = neoQuery.trim();
     if (!q) return;
     let reply =
-      'Bạn có thể truy cập mục Khám Phá → Ưu đãi LotuSociety hoặc bấm "DSM Studio" ở góc dưới phải để chuyển đổi bố cục và tài khoản mẫu.';
+      'Bạn có thể truy cập mục Khám Phá → Ưu đãi theo nhóm khách hàng (LotuSociety) hoặc bấm "Tùy chỉnh" ở góc dưới phải để chuyển đổi chế độ và tài khoản mẫu.';
     if (/student|sinh vien|sv/i.test(q)) {
       reply =
         'LotuStudents áp dụng cho HS-SV 15–31 tuổi: giảm đến 10% giá vé, tặng +01 kiện 23kg miễn phí và miễn phí đổi vé lần đầu!';
@@ -138,11 +126,11 @@ export const VnaLeftSidebar: React.FC = () => {
                 pushToast({
                   type: 'info',
                   title: currentUser
-                    ? 'Hộp thông báo VNA: HAN → DAD từ 888.181 VND (-10% + 23kg)'
-                    : 'Đăng nhập để mở Thông báo săn vé cá nhân hóa',
+                    ? 'Hộp thông báo VNA'
+                    : 'Đăng nhập để mở thông báo cá nhân',
                   description: currentUser
-                    ? 'Đang có ưu đãi LotuStudents & nhắc chặng bay tập trung.'
-                    : 'Bấm Đăng ký nhanh 30s hoặc Đăng nhập để nhận nhắc giá vé.',
+                    ? 'Theo dõi trạng thái hồ sơ và hành trình đặt vé tập trung.'
+                    : 'Đăng ký nhanh hoặc đăng nhập để nhận thông báo hành trình.',
                 });
               }}
               aria-label="Thông báo VNA"
@@ -374,7 +362,7 @@ export const VnaLeftSidebar: React.FC = () => {
                     className="w-full flex items-center justify-between text-left text-[17px] leading-[22px] font-semibold text-white py-0.5 hover:opacity-90"
                     title={
                       currentAccount
-                        ? `${currentAccount.bonusMiles.toLocaleString('vi-VN')} dặm${activeReg ? ` • ${activeReg.programCode}` : ''}`
+                        ? `${currentAccount.bonusMiles.toLocaleString('vi-VN')} dặm`
                         : undefined
                     }
                   >

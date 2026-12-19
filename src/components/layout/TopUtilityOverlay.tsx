@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Bell, CheckCheck, Search, Sparkles, Tag } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Bell, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { ROUTES } from '../../constants/routes';
@@ -8,18 +8,71 @@ import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
 
 interface TopUtilityOverlayProps {
-  variant?: 'overlay' | 'inline';
+  variant?: 'overlay' | 'inline' | 'embedded';
 }
 
 export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 'overlay' }) => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { draft, updateSearchCriteria } = useBooking();
+  const { draft, bookings, updateSearchCriteria } = useBooking();
   const { dsmLayout, openLoginModal, pushToast } = useDemoControl();
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [readIds, setReadIds] = useState<Record<string, boolean>>({});
+  const notifWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notifOpen && !focused) return;
+
+    const handleMouseDown = (e: MouseEvent) => {
+      if (notifOpen && notifWrapRef.current && !notifWrapRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setFocused(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [notifOpen, focused]);
+
+  const readyHoldBookings = bookings.filter((b) => b.status === 'HOLD_READY_TO_PAY');
+  const rejectedHoldBookings = bookings.filter((b) => b.status === 'HOLD_REJECTED');
+
+  const holdNotifications = [
+    ...readyHoldBookings.map((b) => ({
+      id: `hold_ready_${b.pnrCode}`,
+      title: `Mã ${b.pnrCode} đã duyệt đạt`,
+      desc: 'Thanh toán ngay để xuất vé theo mức giá ưu đãi.',
+      time: 'Vừa xong',
+      actionLabel: 'Thanh toán',
+      onAction: () => {
+        setNotifOpen(false);
+        navigate(`/booking/confirmation/${b.pnrCode}`);
+      },
+    })),
+    ...rejectedHoldBookings.map((b) => ({
+      id: `hold_rej_${b.pnrCode}`,
+      title: `Mã ${b.pnrCode} cần bổ sung hồ sơ`,
+      desc: 'Ghế vẫn được giữ. Bổ sung ảnh hoặc chọn loại giá khác.',
+      time: 'Vừa xong',
+      actionLabel: 'Xử lý',
+      onAction: () => {
+        setNotifOpen(false);
+        navigate(`/booking/confirmation/${b.pnrCode}`);
+      },
+    })),
+  ];
 
   const suggestions = [
     { label: 'Ưu đãi LotuStudents (Học sinh - Sinh viên)', to: '/lotusociety/lotustudents' },
@@ -31,13 +84,13 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
 
   const notifications = currentUser
     ? [
+        ...holdNotifications,
         {
           id: 'n1',
-          badge: 'Săn vé Sinh viên',
-          title: 'HAN → DAD giá từ 888.181 VND (-10% + Tặng 23kg)',
-          desc: 'Đặt trực tiếp trên website để hưởng 0đ phí đổi vé lần đầu.',
-          time: '12 phút trước',
-          actionLabel: 'Săn vé ngay',
+          title: 'HAN → DAD có giá ưu đãi nhóm',
+          desc: 'Áp dụng đúng chính sách của nhóm khách đã xác thực.',
+          time: '12p trước',
+          actionLabel: 'Xem chuyến',
           onAction: () => {
             updateSearchCriteria({
               originCode: 'HAN',
@@ -50,16 +103,15 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
         },
         {
           id: 'n2',
-          badge: 'Nhắc lịch bay',
-          title: 'Chặng HAN ⇄ SGN đang giảm giá khứ hồi cuối tuần',
-          desc: 'Mở lại hành trình bạn vừa tìm kiếm để khóa chỗ giữ ưu đãi.',
-          time: '2 giờ trước',
+          title: 'Lịch bay cuối tuần HAN ⇄ SGN',
+          desc: 'Mở lại hành trình vừa tìm để tiếp tục đặt vé nhanh.',
+          time: '2g trước',
           actionLabel: 'Xem chuyến',
           onAction: () => {
             updateSearchCriteria({
               originCode: 'HAN',
               destinationCode: 'SGN',
-              useLotuSociety: true,
+              useLotuSociety: false,
             });
             setNotifOpen(false);
             navigate(ROUTES.BOOKING_FLIGHTS);
@@ -67,11 +119,10 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
         },
         {
           id: 'n3',
-          badge: 'LotuSociety',
-          title: 'Chia sẻ cho bạn bè để cả nhóm cùng giảm 10%',
-          desc: 'Gửi link đăng ký nhanh 30 giây — bạn mới tự chọn chuyến bay & cộng 1.000 dặm.',
+          title: 'Quản lý hồ sơ LotuSociety',
+          desc: 'Theo dõi trạng thái xác thực và mã ưu đãi mua lại.',
           time: 'Hôm nay',
-          actionLabel: 'Mở LotuSociety',
+          actionLabel: 'Mở hồ sơ',
           onAction: () => {
             setNotifOpen(false);
             navigate(ROUTES.ACCOUNT_LOTUSOCIETY);
@@ -81,11 +132,10 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
     : [
         {
           id: 'p1',
-          badge: 'Thông báo chung',
-          title: 'LotuStudents: Giảm 10% + Tặng +01 kiện 23kg miễn phí',
-          desc: 'Đăng nhập hoặc tạo tài khoản giữ suất 30 giây để nhận thông báo vé rẻ cá nhân.',
-          time: 'Mới cập nhật',
-          actionLabel: 'Đăng ký 30s',
+          title: 'Ưu đãi theo nhóm khách hàng',
+          desc: 'Chọn nhóm đối tượng ở khung tìm vé để xem giá trước.',
+          time: 'Mới',
+          actionLabel: 'Đăng ký nhanh',
           onAction: () => {
             setNotifOpen(false);
             navigate(ROUTES.REGISTER);
@@ -93,9 +143,8 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
         },
         {
           id: 'p2',
-          badge: 'Kênh thông báo VNA',
-          title: 'Nhận nhắc giá vé chặng yêu thích tập trung ngay tại đây',
-          desc: 'Không làm phiền bằng pop-up hay quảng cáo chen ngang video.',
+          title: 'Thông báo duyệt hồ sơ tập trung',
+          desc: 'Nhận kết quả xác thực và mở thẳng bước thanh toán.',
           time: 'Hôm nay',
           actionLabel: 'Đăng nhập',
           onAction: () => {
@@ -109,14 +158,16 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
 
   const wrapperClass =
     variant === 'overlay'
-      ? 'hidden sm:flex items-center justify-end gap-3 absolute top-6 left-0 right-0 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 z-30 pointer-events-none'
-      : 'hidden sm:flex items-center justify-end gap-3 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 pt-5';
+      ? 'hidden sm:flex items-center justify-end gap-2.5 absolute top-6 left-0 right-0 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 z-40 pointer-events-none'
+      : variant === 'embedded'
+        ? 'hidden sm:flex items-center justify-end gap-2.5 ml-auto relative z-40'
+        : 'hidden sm:flex items-center justify-end gap-2.5 max-w-[1340px] mx-auto px-4 sm:px-8 pt-4 relative z-40';
 
   return (
     <div className={wrapperClass}>
-      {/* Global Search Box (.cmp-global-search-input: 290x40, rounded-[12px], border-[#bdbdbd]) */}
+      {/* Global Search Box */}
       <div className="relative pointer-events-auto">
-        <div className="flex items-center rounded-[12px] bg-white h-[40px] w-[240px] md:w-[290px] px-3 border border-[#bdbdbd]">
+        <div className="flex items-center rounded-[12px] bg-white h-[40px] w-[220px] md:w-[270px] px-3 border border-[#bdbdbd]">
           <Search className="h-4 w-4 text-[#525252] mr-2.5 shrink-0" />
           <input
             type="text"
@@ -125,11 +176,11 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
             onBlur={() => window.setTimeout(() => setFocused(false), 180)}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm kiếm"
-            className="w-full text-[15px] text-[#292929] placeholder:text-[#656565] focus:outline-none bg-transparent"
+            className="w-full text-[14.5px] text-[#292929] placeholder:text-[#656565] focus:outline-none bg-transparent"
           />
         </div>
         {focused && suggestions.length > 0 && (
-          <div className="absolute left-0 right-0 top-full mt-1.5 rounded-[12px] bg-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1)] border border-slate-200 p-1.5 z-50">
+          <div className="absolute left-0 right-0 top-full mt-1.5 rounded-[12px] bg-white shadow-[0_6px_20px_rgba(0,50,64,0.12)] border border-[#d6e4e8] p-1.5 z-50">
             {suggestions.map((s) => (
               <button
                 key={s.to}
@@ -144,15 +195,16 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
         )}
       </div>
 
-      {/* Chuông Thông báo Tập trung (chỉ hiện khi Bản Mới bật showNotificationCenter) */}
-      {dsmLayout.placements.showNotificationCenter && (
-        <div className="relative pointer-events-auto">
+      {/* Right Utility Cluster (anchored so notification popover aligns cleanly with right edge) */}
+      <div ref={notifWrapRef} className="relative flex items-center gap-2.5 pointer-events-auto">
+        {dsmLayout.placements.showNotificationCenter && (
           <button
             type="button"
             onClick={() => setNotifOpen((v) => !v)}
             className="h-[38px] w-[42px] rounded-full bg-[#006885] hover:bg-[#005066] flex items-center justify-center text-white shadow-xs relative transition"
-            aria-label="Hộp thông báo ưu đãi & nhắc vé VNA"
-            title="Hộp thông báo Săn vé & Nhắc lịch"
+            aria-label="Hộp thông báo"
+            aria-expanded={notifOpen}
+            title="Thông báo"
           >
             <Bell className="w-4 h-4 text-white" />
             {unreadCount > 0 && (
@@ -161,21 +213,69 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
               </span>
             )}
           </button>
+        )}
 
-          {notifOpen && (
-            <div className="absolute right-0 top-full mt-2 w-[min(350px,calc(100vw-24px))] rounded-[16px] bg-white shadow-[0_12px_32px_rgba(0,0,0,0.18)] border border-[#dbe6ea] overflow-hidden z-50 text-[#292929]">
-              <div className="bg-[#006885] text-white px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-[#f1c11e]" />
-                  <div>
-                    <div className="text-[13px] font-bold">Thông báo VNA &amp; Săn ưu đãi</div>
-                    <div className="text-[10.5px] text-white/80">
-                      {currentUser
-                        ? `Tài khoản: ${currentUser.fullNameDisplay}`
-                        : 'Đăng nhập để mở thông báo cá nhân hóa'}
-                    </div>
-                  </div>
-                </div>
+        {/* Flag + VI Pill */}
+        <button
+          type="button"
+          onClick={() => navigate(ROUTES.HOME)}
+          className="h-[38px] w-[78px] rounded-[24px] bg-[#006885] hover:bg-[#005066] px-3 flex items-center justify-between text-white shadow-xs transition"
+          title="Thị trường Việt Nam (VND)"
+        >
+          <img
+            src={VNA_ASSETS.VN_FLAG}
+            alt="VN"
+            referrerPolicy="no-referrer"
+            className="w-[31px] h-[22px] object-cover rounded-[2px]"
+          />
+          <span className="text-[15px] font-semibold leading-none">vi</span>
+        </button>
+
+        {/* Shopping Cart Pill */}
+        <button
+          type="button"
+          onClick={() =>
+            navigate(draft.outboundFlight ? ROUTES.BOOKING_PASSENGERS : ROUTES.BOOKING_FLIGHTS)
+          }
+          className="h-[38px] w-[48px] rounded-full bg-[#006885] hover:bg-[#005066] flex items-center justify-center text-white shadow-xs relative transition"
+          aria-label="Giỏ hàng đặt vé"
+        >
+          <img
+            src={VNA_ASSETS.CART_SOLID_ICON}
+            alt="Giỏ hàng"
+            referrerPolicy="no-referrer"
+            className="w-4 h-4 brightness-0 invert"
+          />
+          {draft.outboundFlight && (
+            <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[#dba410] text-[#003240] text-[10px] font-extrabold flex items-center justify-center">
+              1
+            </span>
+          )}
+        </button>
+
+        {/* Compact, Clean Notification Popover */}
+        {dsmLayout.placements.showNotificationCenter && notifOpen && (
+          <div
+            role="dialog"
+            aria-label="Danh sách thông báo"
+            className="absolute right-0 top-full mt-2.5 w-[336px] rounded-[14px] bg-white shadow-[0_12px_28px_rgba(0,50,64,0.16)] border border-[#cfe0e6] overflow-visible z-50 text-[#292929]"
+          >
+            {/* Pointer aligned to center of Bell button */}
+            <span
+              aria-hidden="true"
+              className="absolute right-[161px] -top-[6px] h-3 w-3 rotate-45 bg-[#f8fbfc] border-l border-t border-[#cfe0e6]"
+            />
+
+            <div className="relative z-10 px-4 py-2.5 bg-[#f8fbfc] border-b border-[#e6eff2] rounded-t-[14px] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[13px] font-bold text-[#005066]">Thông báo</span>
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-[#e6eff2] text-[#006885] px-1.5 py-0.5 text-[10px] font-bold leading-none">
+                    {unreadCount}
+                  </span>
+                )}
+              </div>
+              {unreadCount > 0 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -186,89 +286,52 @@ export const TopUtilityOverlay: React.FC<TopUtilityOverlayProps> = ({ variant = 
                     setReadIds(next);
                     pushToast({ type: 'info', title: 'Đã đánh dấu đã đọc tất cả thông báo' });
                   }}
-                  className="text-[10.5px] text-[#f1c11e] hover:underline inline-flex items-center gap-1"
+                  className="text-[11px] font-semibold text-[#006885] hover:underline"
                 >
-                  <CheckCheck className="h-3.5 w-3.5" />
-                  Đọc hết
+                  Đánh dấu đã đọc
                 </button>
-              </div>
-
-              <div className="divide-y divide-slate-100 max-h-[340px] overflow-y-auto">
-                {notifications.map((item) => {
-                  const isRead = !!readIds[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`p-3.5 space-y-1.5 transition ${
-                        isRead ? 'bg-white' : 'bg-[#f2f7f9]/80'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[10.5px]">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#cce1e7] text-[#005066] px-2 py-0.5 font-bold">
-                          <Tag className="h-2.5 w-2.5" />
-                          {item.badge}
-                        </span>
-                        <span className="text-slate-400">{item.time}</span>
-                      </div>
-                      <div className="text-[12.5px] font-bold text-[#292929] leading-snug">
-                        {item.title}
-                      </div>
-                      <p className="text-[11.5px] text-[#555555] leading-relaxed">{item.desc}</p>
-                      <div className="pt-1 flex justify-end">
-                        <button
-                          type="button"
-                          onClick={item.onAction}
-                          className="rounded-lg bg-[#006885] hover:bg-[#005066] px-3 py-1 text-[11px] font-semibold text-white transition"
-                        >
-                          {item.actionLabel}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              )}
             </div>
-          )}
-        </div>
-      )}
 
-      {/* Flag + VI Pill (.cmp-language-navigation-button: 78x38 rounded-[24px]) */}
-      <button
-        type="button"
-        onClick={() => navigate(ROUTES.HOME)}
-        className="pointer-events-auto h-[38px] w-[78px] rounded-[24px] bg-[#006885] hover:bg-[#005066] px-3 flex items-center justify-between text-white shadow-xs transition"
-        title="Thị trường Việt Nam (VND)"
-      >
-        <img
-          src={VNA_ASSETS.VN_FLAG}
-          alt="VN"
-          referrerPolicy="no-referrer"
-          className="w-[31px] h-[22px] object-cover rounded-[2px]"
-        />
-        <span className="text-[15px] font-semibold leading-none">vi</span>
-      </button>
-
-      {/* Shopping Cart Pill (48x38 rounded-full bg-[#006885]) */}
-      <button
-        type="button"
-        onClick={() =>
-          navigate(draft.outboundFlight ? ROUTES.BOOKING_PASSENGERS : ROUTES.BOOKING_FLIGHTS)
-        }
-        className="pointer-events-auto h-[38px] w-[48px] rounded-full bg-[#006885] hover:bg-[#005066] flex items-center justify-center text-white shadow-xs relative transition"
-        aria-label="Giỏ hàng đặt vé"
-      >
-        <img
-          src={VNA_ASSETS.CART_SOLID_ICON}
-          alt="Giỏ hàng"
-          referrerPolicy="no-referrer"
-          className="w-4 h-4 brightness-0 invert"
-        />
-        {draft.outboundFlight && (
-          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[#dba410] text-[#003240] text-[10px] font-extrabold flex items-center justify-center">
-            1
-          </span>
+            <div className="divide-y divide-[#eef3f5] max-h-[360px] overflow-y-auto rounded-b-[14px]">
+              {notifications.map((item) => {
+                const isRead = !!readIds[item.id];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setReadIds((prev) => ({ ...prev, [item.id]: true }));
+                      item.onAction();
+                    }}
+                    className={`w-full text-left px-4 py-2.5 hover:bg-[#f2f7f9] transition block ${
+                      isRead ? 'bg-white' : 'bg-[#f6fbfd]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {!isRead && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#006885] shrink-0" />
+                        )}
+                        <span className="text-[12.5px] font-semibold text-[#1d2939] truncate">
+                          {item.title}
+                        </span>
+                      </div>
+                      <span className="text-[10.5px] text-[#75848e] shrink-0">{item.time}</span>
+                    </div>
+                    <p className="text-[11.5px] text-[#55636d] mt-0.5 leading-snug line-clamp-2">
+                      {item.desc}
+                    </p>
+                    <span className="inline-block mt-1 text-[11px] font-semibold text-[#006885]">
+                      {item.actionLabel} ›
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
-      </button>
+      </div>
     </div>
   );
 };

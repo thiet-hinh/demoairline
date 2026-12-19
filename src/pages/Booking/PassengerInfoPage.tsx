@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, Lock, Sparkles, UserCheck } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
 import { useLotuSociety } from '../../contexts/LotuSocietyContext';
+import { CorporateOtpVerifier } from '../../components/loyalty/CorporateOtpVerifier';
+import { DocumentUploadVerifier } from '../../components/loyalty/DocumentUploadVerifier';
 import { BookingLayout } from '../../layouts/BookingLayout';
-import { ContactInfo, PassengerInput, PassengerType } from '../../types';
+import { ContactInfo, LotusProgramCode, PassengerInput, PassengerType } from '../../types';
 import { calculateAgeAtDate } from '../../utils/dateUtils';
 import { normalizePassengerName } from '../../utils/formatters';
 
@@ -51,13 +54,20 @@ function buildInitialPassengers(
 
 export const PassengerInfoPage: React.FC = () => {
   const navigate = useNavigate();
-  const { currentUser, currentAccount } = useAuth();
-  const { getPrimaryActiveRegistration } = useLotuSociety();
-  const { draft, setPassengersAndContact } = useBooking();
-  const { pushToast } = useDemoControl();
+  const { currentUser, currentAccount, registerNewMember } = useAuth();
+  const { getPrimaryActiveRegistration, getRegistrationForProgram } = useLotuSociety();
+  const { draft, setPassengersAndContact, updateSearchCriteria } = useBooking();
+  const { dsmLayout, openLoginModal, pushToast } = useDemoControl();
+
+  const [inlineEnrollError, setInlineEnrollError] = useState<string | null>(null);
+  const [inlineEnrollDupEmail, setInlineEnrollDupEmail] = useState(false);
 
   const sc = draft.searchCriteria;
   const activeReg = getPrimaryActiveRegistration();
+  const targetVerifyProg: LotusProgramCode =
+    sc.selectedProgramCode || activeReg?.programCode || 'LOTUSTUDENTS';
+  const targetVerifyReg = getRegistrationForProgram(targetVerifyProg);
+  const isV2InlineVerify = dsmLayout.placements.enableInlinePassengerVerify && sc.useLotuSociety;
   const isLockedToMember =
     sc.useLotuSociety &&
     activeReg &&
@@ -99,6 +109,70 @@ export const PassengerInfoPage: React.FC = () => {
       }));
     }
   }, [currentUser, isLockedToMember]);
+
+  // Tự động điền Hành khách #1 từ hồ sơ hội viên khi vào luồng ưu đãi nhóm (kể cả khi chưa xác thực)
+  useEffect(() => {
+    if (currentUser && sc.useLotuSociety && !isLockedToMember && passengers.length > 0) {
+      setPassengers((prev) => {
+        const first = prev[0];
+        if (first.lastName || first.firstName) return prev;
+        const next = [...prev];
+        next[0] = {
+          ...first,
+          title: currentUser.title,
+          lastName: currentUser.lastName,
+          firstName: currentUser.firstName,
+          dateOfBirth: currentUser.dateOfBirth,
+          lotusmilesCard: currentAccount?.cardNumber || first.lotusmilesCard || '',
+        };
+        return next;
+      });
+    }
+  }, [currentUser, currentAccount, sc.useLotuSociety, isLockedToMember, passengers.length]);
+
+  // Kích hoạt nhanh thẻ Bông Sen Vàng ngay tại bước Hành khách từ 5 thông tin đã nhập
+  const handleInlineActivateBsv = () => {
+    setInlineEnrollError(null);
+    setInlineEnrollDupEmail(false);
+    const pax0 = passengers[0];
+    if (!pax0?.lastName.trim() || !pax0?.firstName.trim()) {
+      setInlineEnrollError('Vui lòng nhập đầy đủ Họ và Tên đệm và tên ở thẻ Hành khách #1 phía trên.');
+      return;
+    }
+    if (!pax0.dateOfBirth) {
+      setInlineEnrollError('Vui lòng nhập Ngày tháng năm sinh ở thẻ Hành khách #1 phía trên.');
+      return;
+    }
+    if (!contact.email.includes('@') || contact.phoneNumber.trim().length < 9) {
+      setInlineEnrollError('Vui lòng nhập Email và Số điện thoại hợp lệ ở mục Thông tin liên lạc bên dưới trước khi kích hoạt.');
+      return;
+    }
+    const res = registerNewMember({
+      title: (pax0.title === 'MRS' || pax0.title === 'MS' ? pax0.title : 'MR'),
+      lastName: pax0.lastName,
+      firstName: pax0.firstName,
+      dateOfBirth: pax0.dateOfBirth,
+      email: contact.email.trim(),
+      phoneCountryCode: contact.phoneCountryCode || '84',
+      phoneNumber: contact.phoneNumber.trim(),
+      password: 'Demo@123',
+    });
+    if (!res.ok) {
+      setInlineEnrollError(
+        'Email này đã có tài khoản Bông Sen Vàng — bấm Đăng nhập bên cạnh để tiếp tục.'
+      );
+      setInlineEnrollDupEmail(true);
+      return;
+    }
+    if (res.cardNumber) {
+      updatePassenger(0, { lotusmilesCard: res.cardNumber });
+    }
+    pushToast({
+      type: 'success',
+      title: `Đã kích hoạt thẻ Bông Sen Vàng ${res.cardNumber || ''}`,
+      description: 'Quý khách có thể tải ảnh giấy tờ / nhập OTP ngay bên dưới mà không rời trang.',
+    });
+  };
 
   // Đồng bộ và khóa thông tin hành khách #1 cho LotuStudents / LotusYouth
   useEffect(() => {
@@ -190,6 +264,19 @@ export const PassengerInfoPage: React.FC = () => {
       errs.push('Vui lòng xác nhận đồng ý với Chính sách bảo mật thông tin và Điều lệ vận chuyển.');
     }
 
+    if (
+      isV2InlineVerify &&
+      (!targetVerifyReg ||
+        (targetVerifyReg.status !== 'VERIFIED' &&
+          !(targetVerifyProg !== 'LOTUSOCIATES' && targetVerifyReg.status === 'PENDING')))
+    ) {
+      errs.push(
+        !currentUser
+          ? `Vui lòng kích hoạt nhanh thẻ Bông Sen Vàng (hoặc đăng nhập) và hoàn tất xác thực ${LOTUS_PROGRAMS[targetVerifyProg].name} ngay tại thẻ Hành khách #1.`
+          : `Vui lòng hoàn tất xác thực ${LOTUS_PROGRAMS[targetVerifyProg].name} ngay tại thẻ Hành khách #1 (hoặc bấm "Tiếp tục với giá phổ thông").`
+      );
+    }
+
     if (errs.length > 0) {
       setErrors(errs);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -216,10 +303,7 @@ export const PassengerInfoPage: React.FC = () => {
 
         {errors.length > 0 && (
           <div className="rounded-[12px] bg-rose-50 border border-rose-300 p-4 space-y-1.5 text-[13px] text-rose-900">
-            <div className="font-bold flex items-center gap-1.5">
-              <AlertCircle className="h-4 w-4 text-rose-600" />
-              <span>Vui lòng kiểm tra lại thông tin hành khách:</span>
-            </div>
+            <div className="font-bold">Vui lòng kiểm tra lại thông tin hành khách:</div>
             <ul className="list-disc pl-5 space-y-1">
               {errors.map((err, i) => (
                 <li key={i}>{err}</li>
@@ -230,20 +314,16 @@ export const PassengerInfoPage: React.FC = () => {
 
         {currentUser && !isLockedToMember && (
           <div className="rounded-[12px] bg-[#f2f7f9] border border-[#b8d7e0] p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-[13px] text-[#003240]">
-              <Sparkles className="h-4 w-4 text-[#dba410]" />
-              <span>
-                Điền nhanh thông tin hành khách #1 từ hồ sơ{' '}
-                <strong>{currentUser.fullNameDisplay}</strong>?
-              </span>
+            <div className="text-[13px] text-[#003240]">
+              Điền nhanh thông tin hành khách #1 từ hồ sơ{' '}
+              <strong>{currentUser.fullNameDisplay}</strong>?
             </div>
             <button
               type="button"
               onClick={handleAutoFillFirst}
-              className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#005f6e] hover:bg-[#004c58] px-4 py-2 text-[12.5px] font-bold text-white"
+              className="rounded-[8px] bg-[#005f6e] hover:bg-[#004c58] px-4 py-2 text-[12.5px] font-bold text-white"
             >
-              <UserCheck className="h-4 w-4" />
-              <span>Tự động điền</span>
+              Tự động điền
             </button>
           </div>
         )}
@@ -371,6 +451,38 @@ export const PassengerInfoPage: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Dòng xem trước tên hiển thị trên vé (chống đảo họ/tên) */}
+                {dsmLayout.activePreset !== 'VNA_CURRENT' && (p.lastName || p.firstName) && (
+                  <div className="rounded-[8px] bg-[#f8fbfc] border border-[#dbe6ea] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#555555]">
+                    <span>
+                      Tên hiển thị trên vé:{' '}
+                      <strong className="font-mono text-[#005f6e]">
+                        {`${p.lastName} / ${p.firstName}`.trim()}
+                      </strong>
+                    </span>
+                    {idx > 0 && sc.useLotuSociety && targetVerifyProg === 'LOTUSOCIATES' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updatePassenger(idx, {
+                            title: 'MS',
+                            lastName: currentUser?.lastName || 'NGUYEN',
+                            firstName: idx === 1 ? 'THU HA' : 'GIA BAO',
+                            dateOfBirth: idx === 1 ? '1994-08-20' : '2016-03-15',
+                          });
+                          pushToast({
+                            type: 'success',
+                            title: 'Đã điền nhanh thông tin người thân từ Tài khoản Gia đình',
+                          });
+                        }}
+                        className="font-semibold text-[#006885] underline"
+                      >
+                        Chọn từ Tài khoản Gia đình
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-3 relative">
                     <label className="block text-[11px] font-semibold text-[#555555] mb-1">
@@ -436,6 +548,49 @@ export const PassengerInfoPage: React.FC = () => {
                     )}
                   </div>
                 </div>
+
+                {/* Tối ưu luồng mua vé thường: Tự phát hiện khách ≥ 60 tuổi trên chặng nội địa */}
+                {dsmLayout.activePreset !== 'VNA_CURRENT' &&
+                  !sc.useLotuSociety &&
+                  draft.outboundFlight?.routeType === 'DOMESTIC' &&
+                  p.passengerType === 'ADULT' &&
+                  p.dateOfBirth &&
+                  draft.outboundFlight?.departureDate &&
+                  calculateAgeAtDate(p.dateOfBirth, draft.outboundFlight.departureDate) >= 60 && (
+                    <div className="rounded-[12px] bg-[#fdf8e6] border border-[#ecd590] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#4a3b14]">
+                      <span>
+                        <strong className="text-[#9b5d0d]">Phát hiện ưu đãi Người cao tuổi (-15%):</strong> Hành khách{' '}
+                        <strong>{calculateAgeAtDate(p.dateOfBirth, draft.outboundFlight.departureDate)} tuổi</strong> đủ điều kiện giảm 15% giá vé nội địa (lưu ý làm thủ tục tại quầy sân bay).
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextPax = passengers.map((item, i) =>
+                            i === idx ? { ...item, passengerType: 'SENIOR' as const } : item
+                          );
+                          setPassengers(nextPax);
+                          updateSearchCriteria(
+                            {
+                              passengers: {
+                                ...sc.passengers,
+                                ADULT: Math.max(0, sc.passengers.ADULT - 1),
+                                SENIOR: sc.passengers.SENIOR + 1,
+                              },
+                            },
+                            { preserveFlights: true }
+                          );
+                          pushToast({
+                            type: 'success',
+                            title: 'Đã chuyển sang nhóm Người cao tuổi (-15%)',
+                            description: 'Giá vé được tự động tính giảm 15% nội địa. Vui lòng xuất trình CCCD/VNeID tại quầy.',
+                          });
+                        }}
+                        className="shrink-0 rounded-[8px] bg-[#006885] hover:bg-[#005066] text-white px-3.5 py-1.5 text-[11.5px] font-bold transition"
+                      >
+                        Chuyển sang giá 60+ (-15%)
+                      </button>
+                    </div>
+                  )}
               </div>
 
               {/* Thông tin bổ sung */}
@@ -486,6 +641,140 @@ export const PassengerInfoPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+              {/* Khung xác thực 1 cửa dùng chung tại bước Hành khách */}
+              {idx === 0 && isV2InlineVerify && (
+                <div className="space-y-3 pt-4 border-t border-[#b8d7e0]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-[15px] font-bold text-[#005f6e]">
+                      Xác thực ưu đãi theo nhóm khách hàng ngay tại bước Hành khách
+                    </h3>
+                    {(!targetVerifyReg || targetVerifyReg.status !== 'VERIFIED') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateSearchCriteria({ useLotuSociety: false });
+                          pushToast({
+                            type: 'info',
+                            title: 'Đã chuyển về giá phổ thông tiêu chuẩn',
+                          });
+                        }}
+                        className="text-[11.5px] font-semibold text-slate-600 underline hover:text-[#006885]"
+                      >
+                        Tiếp tục với giá phổ thông
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        { code: 'LOTUSTUDENTS' as const, label: 'Sinh viên' },
+                        { code: 'LOTUSYOUTH' as const, label: 'Khách trẻ 12–25' },
+                        { code: 'LOTUSOCIATES' as const, label: 'Doanh nghiệp & Đối tác' },
+                      ]
+                    ).map((opt) => (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onClick={() =>
+                          updateSearchCriteria(
+                            { selectedProgramCode: opt.code },
+                            { preserveFlights: true }
+                          )
+                        }
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold border transition ${
+                          targetVerifyProg === opt.code
+                            ? 'bg-[#006885] text-white border-[#006885]'
+                            : 'bg-white text-[#005066] border-[#b8d7e0] hover:border-[#006885]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {!currentUser ? (
+                    <div className="rounded-xl bg-[#f8fbfc] border border-[#b8d7e0] p-4 space-y-3 text-[12.5px] text-[#003240]">
+                      <div className="space-y-1">
+                        <div className="font-bold">
+                          Chưa có tài khoản Bông Sen Vàng — kích hoạt ngay tại đây (không rời trang)
+                        </div>
+                        <p className="text-[#475569]">
+                          Hệ thống lấy đúng 5 thông tin bạn đã điền (Họ, Đệm &amp; Tên, Ngày sinh, Email, SĐT) để cấp mã thẻ hội viên và mở ngay khung xác thực{' '}
+                          <strong>{LOTUS_PROGRAMS[targetVerifyProg].name}</strong>.
+                        </p>
+                      </div>
+
+                      {inlineEnrollError && (
+                        <div className="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800">
+                          {inlineEnrollError}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={handleInlineActivateBsv}
+                          className="rounded-lg bg-[#006885] hover:bg-[#005066] text-white px-4 py-2 text-xs font-bold"
+                        >
+                          Kích hoạt nhanh thẻ Bông Sen Vàng từ thông tin đã nhập &amp; Xác thực ngay
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openLoginModal(ROUTES.BOOKING_PASSENGERS)}
+                          className={`rounded-lg border px-4 py-2 text-xs font-semibold ${
+                            inlineEnrollDupEmail
+                              ? 'border-[#006885] bg-white text-[#006885]'
+                              : 'border-slate-300 bg-white text-slate-700 hover:border-[#006885]'
+                          }`}
+                        >
+                          Đã có tài khoản? Đăng nhập
+                        </button>
+                      </div>
+                    </div>
+                  ) : targetVerifyReg?.status === 'VERIFIED' ? (
+                    <div className="rounded-xl bg-[#f2f7f9] border border-[#b8d7e0] p-3.5 text-[12.5px] text-[#003240]">
+                      <strong>Đã xác thực {LOTUS_PROGRAMS[targetVerifyProg].name}</strong> — hệ thống tự động bỏ qua bước xác thực (0 giây). Quý khách có thể đi tiếp tới thanh toán.
+                    </div>
+                  ) : targetVerifyProg !== 'LOTUSOCIATES' && targetVerifyReg?.status === 'PENDING' ? (
+                    <div className="rounded-xl bg-[#f8fbfc] border border-[#b8d7e0] p-4 text-[12.5px] text-[#003240]">
+                      <strong>Hồ sơ đang chờ nhân viên kiểm duyệt thủ công (ưu tiên 1–2 giờ).</strong>
+                      <p className="mt-0.5 text-[#334155]">
+                        Quý khách vẫn bấm <strong>XÁC NHẬN</strong> để sang bước kế tiếp và tạo mã đặt chỗ giữ giá 12–24 giờ trong lúc chờ duyệt.
+                      </p>
+                    </div>
+                  ) : targetVerifyProg === 'LOTUSOCIATES' ? (
+                    <CorporateOtpVerifier
+                      onVerified={() => {
+                        pushToast({
+                          type: 'success',
+                          title: 'Đã xác thực Doanh nghiệp & Đối tác — có thể đi tiếp tới thanh toán',
+                        });
+                      }}
+                    />
+                  ) : (
+                    <DocumentUploadVerifier
+                      programCode={targetVerifyProg}
+                      compact
+                      blockBlurryWhenHold
+                      onOcrExtracted={(data) => {
+                        if (data.docNumber) {
+                          setDocNumbers((prev) => ({ ...prev, [p.id]: data.docNumber! }));
+                        }
+                      }}
+                      onSubmitted={(mode) => {
+                        if (mode === 'AUTO_APPROVE') {
+                          pushToast({
+                            type: 'success',
+                            title: 'OCR đang duyệt tự động (~3 giây)',
+                            description: 'Sau khi duyệt đạt Quý khách có thể thanh toán xuất vé ngay.',
+                          });
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              )}
             </section>
           );
         })}

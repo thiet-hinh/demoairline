@@ -1,11 +1,11 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { SENIOR_POLICY } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
 import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
+import { ProgramQuickBookingBox } from '../../components/booking/ProgramQuickBookingBox';
 import { VnaSatisfactionFeedback } from '../../components/common/VnaSatisfactionFeedback';
 import { TopUtilityOverlay } from '../../components/layout/TopUtilityOverlay';
 import { MainLayout } from '../../layouts/MainLayout';
@@ -52,7 +52,9 @@ const LOTUSMILES_PRIVILEGES = [
 export const SeniorOfferPage: React.FC = () => {
   const navigate = useNavigate();
   const { updateSearchCriteria } = useBooking();
-  const { pushToast } = useDemoControl();
+  const { dsmLayout, pushToast } = useDemoControl();
+
+  const isEnhanced = dsmLayout.activePreset !== 'VNA_CURRENT';
 
   const handleBookForSenior = () => {
     updateSearchCriteria({
@@ -69,7 +71,6 @@ export const SeniorOfferPage: React.FC = () => {
       <TopUtilityOverlay variant="inline" />
 
       <div className="max-w-[1090px] mx-auto px-4 sm:px-8 pt-2 pb-14 space-y-12 text-[#292929]">
-        {/* Breadcrumb chuẩn 1:1 trang Giá vé cho người cao tuổi */}
         <nav
           aria-label="Breadcrumb"
           className="text-[14px] text-[#656565] flex flex-wrap items-center gap-2"
@@ -116,23 +117,24 @@ export const SeniorOfferPage: React.FC = () => {
               Vietnam Airlines thấu hiểu rằng mỗi hành khách đều mong muốn trải nghiệm bay thoải mái và
               trọn vẹn. Nhu cầu này càng trở nên quan trọng với hành khách cao tuổi.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handleBookForSenior}
-                className="h-[46px] px-6 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center gap-2 transition"
-              >
-                <span>Đặt vé ưu đãi Người cao tuổi (-15%)</span>
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate(ROUTES.BOOK_TICKETS)}
-                className="h-[46px] px-5 rounded-[12px] border border-[#006885] bg-white hover:bg-[#f2f7f9] text-[14px] font-semibold text-[#006885] transition"
-              >
-                Mua vé tại vietnamairlines.com
-              </button>
-            </div>
+            {!isEnhanced && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleBookForSenior}
+                  className="h-[46px] px-6 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center transition"
+                >
+                  Đặt vé ưu đãi Người cao tuổi (-15%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(ROUTES.BOOK_TICKETS)}
+                  className="h-[46px] px-5 rounded-[12px] border border-[#006885] bg-white hover:bg-[#f2f7f9] text-[14px] font-semibold text-[#006885] transition"
+                >
+                  Mua vé tại vietnamairlines.com
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-6">
@@ -146,6 +148,14 @@ export const SeniorOfferPage: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* Hộp tìm & đặt vé Người cao tuổi dùng chung ngay dưới phần mở đầu */}
+        {isEnhanced && (
+          <ProgramQuickBookingBox
+            target={{ type: 'SENIOR_60' }}
+            statusMode="VERIFIED"
+          />
+        )}
 
         {/* Section 2: Lên kế hoạch cho một hành trình thuận lợi */}
         <section className="rounded-[16px] bg-[#f2f7f9] border border-[#dbe6ea] p-6 sm:p-8 space-y-2">
@@ -217,20 +227,21 @@ export const SeniorOfferPage: React.FC = () => {
               </ul>
             </div>
 
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={handleBookForSenior}
-                className="h-[44px] px-6 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center gap-2 transition"
-              >
-                <span>Tìm chuyến bay áp dụng giá Người cao tuổi ngay</span>
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+            {!isEnhanced && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={handleBookForSenior}
+                  className="h-[44px] px-6 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center transition"
+                >
+                  Tìm chuyến bay áp dụng giá Người cao tuổi ngay
+                </button>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* Section 4: Dịch vụ & Tiện nghi trên không (3 card chuẩn VNA) */}
+        {/* Section 4: Dịch vụ & Tiện nghi trên không */}
         <section className="space-y-5">
           <h2 className="text-[26px] font-semibold text-[#292929]">
             Dịch vụ &amp; Tiện nghi trên không
@@ -263,10 +274,9 @@ export const SeniorOfferPage: React.FC = () => {
                         description: card.desc,
                       })
                     }
-                    className="self-start text-[13.5px] font-semibold text-[#006885] hover:underline inline-flex items-center gap-1"
+                    className="self-start text-[13.5px] font-semibold text-[#006885] hover:underline"
                   >
-                    <span>Xem thêm</span>
-                    <ChevronRight className="h-4 w-4" />
+                    Xem thêm
                   </button>
                 </div>
               </article>
@@ -299,10 +309,9 @@ export const SeniorOfferPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate(item.to)}
-                    className="self-start text-[13.5px] font-semibold text-[#006885] hover:underline inline-flex items-center gap-1"
+                    className="self-start text-[13.5px] font-semibold text-[#006885] hover:underline"
                   >
-                    <span>Tìm hiểu thêm</span>
-                    <ChevronRight className="h-4 w-4" />
+                    Tìm hiểu thêm
                   </button>
                 </div>
               </article>

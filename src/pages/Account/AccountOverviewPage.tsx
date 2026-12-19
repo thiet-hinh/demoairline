@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Plane } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
-import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
-import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { AccountLayout } from '../../layouts/AccountLayout';
 import { formatDateVN } from '../../utils/dateUtils';
 import { formatVND } from '../../utils/formatters';
@@ -27,7 +25,6 @@ export const AccountOverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentUser, currentAccount, addBonusMiles } = useAuth();
-  const { getPrimaryActiveRegistration } = useLotuSociety();
   const { bookings } = useBooking();
   const { pushToast } = useDemoControl();
 
@@ -69,7 +66,6 @@ export const AccountOverviewPage: React.FC = () => {
 
   if (!currentUser || !currentAccount) return null;
 
-  const activeReg = getPrimaryActiveRegistration();
   const myBookings = bookings.filter((b) => b.accountId === currentAccount.id);
 
   const nextTierMilesTarget =
@@ -451,9 +447,7 @@ export const AccountOverviewPage: React.FC = () => {
                   {
                     img: VNA_ASSETS.PROMO_CONNECT,
                     title: 'Kết nối hội viên',
-                    desc: activeReg
-                      ? `Đang dùng ${LOTUS_PROGRAMS[activeReg.programCode].name}`
-                      : 'Tích thêm dặm thưởng & LotuSociety',
+                    desc: 'Quản lý ưu đãi định danh LotuSociety',
                     onClick: () => navigate(ROUTES.ACCOUNT_LOTUSOCIETY),
                   },
                   {

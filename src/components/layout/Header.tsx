@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Award,
   ChevronDown,
   LogOut,
   Menu,
@@ -13,7 +12,6 @@ import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
-import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { BrandLogo } from '../common/BrandLogo';
 import { InfoModalContent, InfoPreviewModal } from '../common/InfoPreviewModal';
 
@@ -21,7 +19,6 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser, currentAccount, logout } = useAuth();
-  const { getPrimaryActiveRegistration } = useLotuSociety();
   const { draft } = useBooking();
   const { openLoginModal, pushToast } = useDemoControl();
 
@@ -30,7 +27,6 @@ export const Header: React.FC = () => {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [infoModal, setInfoModal] = useState<InfoModalContent | null>(null);
 
-  const activeReg = getPrimaryActiveRegistration();
   const hasFlightInDraft = !!draft.outboundFlight;
 
   interface NavSubItem {
@@ -46,9 +42,9 @@ export const Header: React.FC = () => {
       label: 'Khám Phá',
       items: [
         { label: 'Ưu đãi LotuSociety (Tổng quan)', to: ROUTES.LOTUSOCIETY_HUB, highlight: true },
-        { label: 'LotuStudents — Học sinh, Sinh viên', to: '/lotusociety/lotustudents' },
-        { label: 'LotusYouth — Thanh thiếu niên (12–25)', to: '/lotusociety/lotusyouth' },
-        { label: 'LotuSociates — Doanh nghiệp đối tác', to: '/lotusociety/lotusociates' },
+        { label: 'LotuStudents', to: '/lotusociety/lotustudents' },
+        { label: 'LotusYouth', to: '/lotusociety/lotusyouth' },
+        { label: 'LotuSociates', to: '/lotusociety/lotusociates' },
         { label: 'Ưu đãi Người cao tuổi (Từ 60 tuổi)', to: ROUTES.SENIOR_OFFER, highlight: true },
       ],
     },
@@ -250,13 +246,8 @@ export const Header: React.FC = () => {
                   </div>
                   <div className="hidden sm:block leading-tight">
                     <div className="text-xs font-bold text-vna-900">{currentUser.fullNameDisplay}</div>
-                    <div className="text-[10px] font-semibold text-vna-600 flex items-center gap-1">
+                    <div className="text-[10px] font-semibold text-vna-600">
                       <span>{currentAccount?.bonusMiles.toLocaleString('vi-VN')} dặm</span>
-                      {activeReg && (
-                        <span className="rounded bg-gold-200 px-1 text-gold-900">
-                          {activeReg.programCode}
-                        </span>
-                      )}
                     </div>
                   </div>
                   <ChevronDown className="h-4 w-4 text-vna-600" />
@@ -286,7 +277,6 @@ export const Header: React.FC = () => {
                       onClick={() => setUserDropdownOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-vna-700 hover:bg-vna-50"
                     >
-                      <Award className="h-4 w-4 text-gold-600" />
                       <span>Ưu đãi LotuSociety</span>
                     </Link>
                     <Link

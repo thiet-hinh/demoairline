@@ -231,14 +231,22 @@ export const ManageBookingPage: React.FC = () => {
               </div>
               <span
                 className={`rounded-full px-3 py-1 text-xs font-bold ${
-                  activeBooking.status === 'CANCELLED'
+                  activeBooking.status === 'CANCELLED' || activeBooking.status === 'HOLD_REJECTED'
                     ? 'bg-rose-100 text-rose-800'
-                    : activeBooking.status === 'CHANGED'
+                    : activeBooking.status === 'CHANGED' || activeBooking.status === 'HOLD_PENDING_VERIFY'
                       ? 'bg-amber-100 text-amber-800'
-                      : 'bg-emerald-100 text-emerald-800'
+                      : activeBooking.status === 'HOLD_READY_TO_PAY'
+                        ? 'bg-sky-100 text-sky-900'
+                        : 'bg-emerald-100 text-emerald-800'
                 }`}
               >
-                {activeBooking.status}
+                {activeBooking.status === 'HOLD_PENDING_VERIFY'
+                  ? 'GIỮ CHỖ CHỜ DUYỆT'
+                  : activeBooking.status === 'HOLD_READY_TO_PAY'
+                    ? 'ĐÃ DUYỆT - CHỜ TT'
+                    : activeBooking.status === 'HOLD_REJECTED'
+                      ? 'CẦN XỬ LÝ HỒ SƠ'
+                      : activeBooking.status}
               </span>
             </div>
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   getVnaDestinationImageUrl,
@@ -380,8 +380,7 @@ export const HomePage: React.FC = () => {
           <section key={id} className="max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 py-4">
             <div className="rounded-[12px] bg-white border border-[#e6eff2] h-[42px] overflow-hidden flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0 h-full">
-                <div className="bg-[#cce1e7] text-[#006885] h-full px-4 inline-flex items-center gap-2 shrink-0 rounded-r-[20px]">
-                  <Zap className="h-4 w-4 text-[#006885]" />
+                <div className="bg-[#cce1e7] text-[#006885] h-full px-4 inline-flex items-center shrink-0 rounded-r-[20px]">
                   <span className="text-[18px] sm:text-[20px] leading-[24px] font-semibold">
                     Tin nhanh
                   </span>
@@ -588,11 +587,7 @@ export const HomePage: React.FC = () => {
             <div className="rounded-[24px] bg-gradient-to-r from-[#f2f7f9] to-[#fdfae9] border border-[#cce1e7] p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9b5d0d]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#dba410]" />
-                    <span>Điểm nhấn Đề xuất DSM • Tiếp cận nhanh Ưu đãi Đặc quyền</span>
-                  </span>
-                  <h2 className="text-2xl font-bold text-[#292929] mt-1">
+                  <h2 className="text-2xl font-bold text-[#292929]">
                     Ưu đãi <span className="text-[#006885]">LotuSociety</span> &amp; Người cao tuổi
                   </h2>
                 </div>
@@ -1072,42 +1067,25 @@ export const HomePage: React.FC = () => {
 
         {/* Bản Mới: Dải Quyền lợi chữ to dễ thấy + Nút Giữ suất 30s (ẩn hoàn toàn khi Bản Cũ) */}
         {dsmLayout.placements.showHeroValueBanner && (
-          <div className="mt-4 rounded-[18px] bg-white border border-[#cce1e7] shadow-[0_6px_20px_rgba(0,104,133,0.1)] px-5 sm:px-7 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-6 sm:gap-8">
-              <div className="border-l-4 border-[#006885] pl-3">
-                <div className="text-[26px] font-extrabold text-[#006885] leading-none">-10%</div>
-                <div className="text-[12px] font-semibold text-[#292929] mt-1">
-                  Giá vé LotuStudents &amp; Youth
-                </div>
-              </div>
-              <div className="border-l-4 border-[#006885] pl-3">
-                <div className="text-[26px] font-extrabold text-[#006885] leading-none">+23kg</div>
-                <div className="text-[12px] font-semibold text-[#292929] mt-1">
-                  Tặng 01 kiện ký gửi (~400k)
-                </div>
-              </div>
-              <div className="border-l-4 border-[#dba410] pl-3">
-                <div className="text-[26px] font-extrabold text-[#c3820b] leading-none">0đ</div>
-                <div className="text-[12px] font-semibold text-[#292929] mt-1">
-                  Đổi vé lần 1 • Giá trị trọn gói 4 sao
-                </div>
-              </div>
+          <div className="mt-4 rounded-[16px] bg-white border border-[#cce1e7] px-5 sm:px-7 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="text-[13.5px] text-[#292929]">
+              <strong className="text-[#006885]">Ưu đãi theo nhóm khách hàng:</strong>{' '}
+              Sinh viên (15–31 tuổi) • Khách trẻ (12–25 tuổi) • Doanh nghiệp &amp; Đối tác • Người cao tuổi (Từ 60 tuổi)
             </div>
-
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() => navigate(ROUTES.REGISTER)}
-                className="h-[42px] px-5 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[13px] font-bold text-white transition"
+                onClick={() => navigate(ROUTES.LOTUSOCIETY_HUB)}
+                className="h-[38px] px-4 rounded-[10px] bg-[#006885] hover:bg-[#005066] text-[12.5px] font-semibold text-white transition"
               >
-                Tạo tài khoản giữ suất (30s)
+                Xem các nhóm ưu đãi
               </button>
               <button
                 type="button"
-                onClick={() => navigate(ROUTES.LOTUSOCIETY_HUB)}
-                className="h-[42px] px-4 rounded-[12px] border border-[#006885] text-[#006885] hover:bg-[#f2f7f9] text-[13px] font-semibold transition"
+                onClick={() => navigate(ROUTES.REGISTER)}
+                className="h-[38px] px-4 rounded-[10px] border border-[#006885] text-[#006885] hover:bg-[#f2f7f9] text-[12.5px] font-semibold transition"
               >
-                Xem đặc quyền
+                Đăng ký hội viên
               </button>
             </div>
           </div>

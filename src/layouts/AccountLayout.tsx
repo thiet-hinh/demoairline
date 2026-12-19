@@ -50,7 +50,7 @@ export const AccountLayout: React.FC<{ children: React.ReactNode }> = ({ childre
       ) : (
         <>
           {/* Top Greeting & Inline Utility Row */}
-          <div className="max-w-[1340px] mx-auto px-4 sm:px-8 pt-4 pb-3 flex flex-wrap items-center justify-between gap-4">
+          <div className="relative z-30 max-w-[1340px] mx-auto px-4 sm:px-8 pt-4 pb-3 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <img
                 src={VNA_ASSETS.WELCOME_NIGHT}
@@ -66,7 +66,7 @@ export const AccountLayout: React.FC<{ children: React.ReactNode }> = ({ childre
               </div>
             </div>
 
-            <TopUtilityOverlay variant="inline" />
+            <TopUtilityOverlay variant="embedded" />
           </div>
 
           {/* Top 5-Tab Horizontal Strip (49px, subtle teal shadow) */}

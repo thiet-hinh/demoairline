@@ -23,6 +23,17 @@ export const PROMOTIONS: Promotion[] = [
     validTo: '2027-12-31',
     description: 'Áp dụng cho toàn mạng bay nội địa, hạng Phổ thông Tiêu chuẩn & Tiết kiệm.',
   },
+  {
+    id: 'promo_bsv2027',
+    code: 'BSV2027',
+    title: 'Ưu đãi Hội viên Bông Sen Vàng - Giảm 5%',
+    discountType: 'PERCENT',
+    discountValue: 5,
+    combinableWithLotuSociety: false,
+    validFrom: '2026-01-01',
+    validTo: '2027-12-31',
+    description: 'Chính sách 2027: áp dụng cho hội viên hạng Bạc trở lên và hạng Đăng ký đã gia nhập tối thiểu 02 tháng.',
+  },
 ];
 
 export const HERO_SLIDES = [

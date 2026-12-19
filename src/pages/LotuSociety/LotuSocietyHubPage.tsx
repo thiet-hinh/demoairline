@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, HeartHandshake, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
@@ -10,17 +10,39 @@ import { useDemoControl } from '../../contexts/DemoControlContext';
 import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { MainLayout } from '../../layouts/MainLayout';
 import { TopUtilityOverlay } from '../../components/layout/TopUtilityOverlay';
+import { FastTrackEnrollDrawer } from '../../components/booking/FastTrackEnrollDrawer';
 import { EligibilityChecker } from '../../components/loyalty/EligibilityChecker';
+import { LotusProgramCode } from '../../types';
+import { formatDateVN } from '../../utils/dateUtils';
+
+function getHubStatusLabel(status?: string): string {
+  switch (status) {
+    case 'VERIFIED':
+      return 'Đã kích hoạt';
+    case 'PENDING':
+      return 'Chờ xác minh';
+    case 'EXPIRED':
+      return 'Hết hạn';
+    case 'REJECTED':
+    case 'UPLOAD_UNKNOWN':
+      return 'Cần cập nhật';
+    default:
+      return '';
+  }
+}
 
 export const LotuSocietyHubPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { openLoginModal, pushToast } = useDemoControl();
+  const { dsmLayout, openLoginModal, pushToast } = useDemoControl();
   const { getRegistrationForProgram } = useLotuSociety();
   const { updateSearchCriteria } = useBooking();
 
   const [showTools, setShowTools] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
+  const [enrollDrawerCode, setEnrollDrawerCode] = useState<LotusProgramCode | null>(null);
+
+  const isEnhanced = dsmLayout.activePreset !== 'VNA_CURRENT';
 
   const cards = [
     {
@@ -37,12 +59,18 @@ export const LotuSocietyHubPage: React.FC = () => {
     },
   ];
 
+  const verifiedPrograms = cards
+    .map(({ program }) => ({
+      program,
+      reg: getRegistrationForProgram(program.code),
+    }))
+    .filter((item) => item.reg?.status === 'VERIFIED');
+
   return (
     <MainLayout>
       <TopUtilityOverlay variant="inline" />
 
       <div className="max-w-[900px] mx-auto px-4 sm:px-8 py-6 space-y-8">
-        {/* Breadcrumb 1:1 */}
         <div className="text-xs text-[#555555] flex items-center gap-2">
           <button type="button" onClick={() => navigate(ROUTES.HOME)} className="hover:text-[#006885]">
             Trang chủ
@@ -53,7 +81,6 @@ export const LotuSocietyHubPage: React.FC = () => {
           <span className="font-semibold text-[#292929]">LotuSociety</span>
         </div>
 
-        {/* Title & Subtitle 1:1 */}
         <div className="space-y-2">
           <h1 className="text-[28px] font-bold text-[#292929]">LotuSociety</h1>
           <p className="text-[14px] text-[#292929] leading-relaxed">
@@ -62,11 +89,42 @@ export const LotuSocietyHubPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Grid 2 cột giống 1:1 ảnh chụp /vn/vi/plan-book/lotusociety */}
+        {/* Nhận diện nhanh hội viên đã xác thực để nhảy thẳng tới hộp mua vé */}
+        {isEnhanced && verifiedPrograms.length > 0 && (
+          <div className="rounded-2xl bg-[#f2f7f9] border border-[#b8d7e0] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-0.5 text-[13px] text-[#003240]">
+              <div className="font-bold">
+                Tài khoản đã kích hoạt:{' '}
+                {verifiedPrograms.map((item) => item.program.name).join(', ')}
+              </div>
+              <p className="text-[12.5px] text-[#525252]">
+                {verifiedPrograms[0].reg?.expiresAt
+                  ? `Hiệu lực đến ${formatDateVN(verifiedPrograms[0].reg.expiresAt)} • `
+                  : ''}
+                Bấm mua vé để chọn chặng bay và hưởng ưu đãi ngay.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {verifiedPrograms.map(({ program }) => (
+                <button
+                  key={program.code}
+                  type="button"
+                  onClick={() => navigate(`/lotusociety/${program.slug}`)}
+                  className="rounded-xl bg-[#006885] hover:bg-[#005066] text-white px-4 py-2 text-xs font-semibold transition"
+                >
+                  Mua vé {program.name} ngay
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Grid 2 cột */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
           {cards.map(({ program, img }) => {
             const reg = getRegistrationForProgram(program.code);
             const isVerified = reg?.status === 'VERIFIED';
+            const statusText = getHubStatusLabel(reg?.status);
 
             return (
               <section
@@ -81,7 +139,7 @@ export const LotuSocietyHubPage: React.FC = () => {
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
-                    {reg && reg.status !== 'NOT_ENROLLED' && (
+                    {statusText && (
                       <span
                         className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-sm ${
                           isVerified
@@ -89,7 +147,7 @@ export const LotuSocietyHubPage: React.FC = () => {
                             : 'bg-[#fcf5c5] text-[#6d3d16] border border-[#dba410]'
                         }`}
                       >
-                        {isVerified ? 'Đã Đăng ký' : reg.status}
+                        {isEnhanced ? statusText : isVerified ? 'Đã Đăng ký' : reg?.status}
                       </span>
                     )}
                   </div>
@@ -106,34 +164,60 @@ export const LotuSocietyHubPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* 2 nút pill vàng & xanh giống 1:1 ảnh chụp */}
                 <div className="px-5 pb-5 pt-2 flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => {
-                      if (!currentUser) {
-                        openLoginModal(`/account/lotusociety/${program.slug}`);
-                      } else if (isVerified) {
-                        updateSearchCriteria({
-                          useLotuSociety: true,
-                          selectedProgramCode: program.code,
-                          passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
-                        });
-                        navigate(ROUTES.LOTUSOCIETY_PORTAL);
+                      if (!isEnhanced) {
+                        if (!currentUser) {
+                          openLoginModal(`/account/lotusociety/${program.slug}`);
+                        } else if (isVerified) {
+                          updateSearchCriteria({
+                            useLotuSociety: true,
+                            selectedProgramCode: program.code,
+                            passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
+                          });
+                          navigate(ROUTES.LOTUSOCIETY_PORTAL);
+                        } else {
+                          navigate(`/account/lotusociety/${program.slug}`);
+                        }
+                        return;
+                      }
+
+                      if (isVerified) {
+                        navigate(`/lotusociety/${program.slug}`);
+                      } else if (!currentUser) {
+                        openLoginModal(`/lotusociety/${program.slug}`);
                       } else {
-                        navigate(`/account/lotusociety/${program.slug}`);
+                        setEnrollDrawerCode(program.code);
                       }
                     }}
                     className="flex-1 rounded-full bg-[#dba410] hover:bg-[#c3820b] py-2 px-4 text-[13px] font-semibold text-[#292929] transition"
                   >
-                    {isVerified ? 'Mua vé' : 'Đăng ký'}
+                    {isEnhanced
+                      ? isVerified
+                        ? 'Mua vé ngay'
+                        : 'Đăng ký'
+                      : isVerified
+                        ? 'Mua vé'
+                        : 'Đăng ký'}
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate(`/lotusociety/${program.slug}`)}
+                    onClick={() =>
+                      navigate(
+                        isEnhanced && isVerified
+                          ? `/account/lotusociety/${program.slug}`
+                          : `/lotusociety/${program.slug}`
+                      )
+                    }
                     className="flex-1 rounded-full bg-[#006885] hover:bg-[#005066] py-2 px-4 text-[13px] font-semibold text-white transition"
                   >
-                    Xem chi tiết
+                    {isEnhanced
+                      ? isVerified
+                        ? 'Quản lý hồ sơ'
+                        : 'Xem chi tiết & Giá vé'
+                      : 'Xem chi tiết'}
                   </button>
                 </div>
               </section>
@@ -141,18 +225,15 @@ export const LotuSocietyHubPage: React.FC = () => {
           })}
         </div>
 
-        {/* Khối dẫn lối sang Người cao tuổi (60+) & Công cụ so sánh đề xuất cho DSM */}
+        {/* Khối dẫn lối sang Người cao tuổi (60+) & Công cụ kiểm tra điều kiện */}
         <div className="rounded-2xl bg-[#f2f7f9] border border-[#cce1e7] p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <HeartHandshake className="h-6 w-6 text-[#006885] shrink-0 mt-0.5" />
-            <div className="text-xs space-y-0.5">
-              <div className="font-bold text-[#005066] text-sm">
-                Đang tìm ưu đãi cho Người cao tuổi (Từ 60 tuổi)?
-              </div>
-              <p className="text-slate-600">
-                Chính sách giảm 15% nội địa áp dụng trực tiếp khi chọn loại khách Người cao tuổi lúc tìm vé (không nằm trong form đăng ký LotuSociety).
-              </p>
+          <div className="text-xs space-y-0.5">
+            <div className="font-bold text-[#005066] text-sm">
+              Đang tìm ưu đãi cho Người cao tuổi (Từ 60 tuổi)?
             </div>
+            <p className="text-slate-600">
+              Chính sách giảm 15% nội địa áp dụng trực tiếp khi chọn loại khách Người cao tuổi lúc tìm vé (không nằm trong form đăng ký LotuSociety).
+            </p>
           </div>
           <div className="flex gap-2">
             <button
@@ -167,8 +248,7 @@ export const LotuSocietyHubPage: React.FC = () => {
               onClick={() => setShowTools((v) => !v)}
               className="inline-flex items-center gap-1 rounded-xl border border-[#006885] text-[#006885] bg-white px-3.5 py-2 text-xs font-semibold"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#dba410]" />
-              <span>Công cụ So sánh DSM</span>
+              <span>Kiểm tra điều kiện</span>
               {showTools ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
           </div>
@@ -176,7 +256,6 @@ export const LotuSocietyHubPage: React.FC = () => {
 
         {showTools && <EligibilityChecker />}
 
-        {/* Khối đánh giá mức độ hài lòng giống 1:1 ảnh chụp */}
         <div className="pt-4 text-center space-y-3 border-t border-slate-100">
           <div className="text-sm font-bold text-[#292929]">
             Quý khách có hài lòng với thông tin đã tìm được?
@@ -192,10 +271,23 @@ export const LotuSocietyHubPage: React.FC = () => {
             }}
             className="rounded-[10px] bg-[#006885] hover:bg-[#005066] px-6 py-2 text-xs font-semibold text-white"
           >
-            {feedbackSent ? 'Đã gửi ý kiến ✓' : 'Gửi ý kiến'}
+            {feedbackSent ? 'Đã gửi ý kiến' : 'Gửi ý kiến'}
           </button>
         </div>
       </div>
+
+      <FastTrackEnrollDrawer
+        open={enrollDrawerCode !== null}
+        initialProgram={enrollDrawerCode || undefined}
+        onClose={() => setEnrollDrawerCode(null)}
+        onSuccess={(code) => {
+          pushToast({
+            type: 'success',
+            title: `Đã gửi hồ sơ ${LOTUS_PROGRAMS[code].name}`,
+            description: 'Quý khách có thể theo dõi trạng thái ngay tại trang này.',
+          });
+        }}
+      />
     </MainLayout>
   );
 };

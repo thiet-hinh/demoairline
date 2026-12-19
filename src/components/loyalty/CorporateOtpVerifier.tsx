@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { AlertCircle, Building2, CheckCircle2, MailCheck } from 'lucide-react';
 import { useDemoControl } from '../../contexts/DemoControlContext';
 import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { ORGANIZATIONS } from '../../mocks/organizations';
@@ -10,7 +9,8 @@ interface CorporateOtpVerifierProps {
 
 export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVerified }) => {
   const { verifyCorporateEmailOtp } = useLotuSociety();
-  const { pushToast } = useDemoControl();
+  const { dsmLayout, pushToast } = useDemoControl();
+  const isPolicy2027 = dsmLayout.activePreset !== 'VNA_CURRENT';
 
   const [orgId, setOrgId] = useState(ORGANIZATIONS[0].id);
   const [corpEmail, setCorpEmail] = useState(`nhanvien@${ORGANIZATIONS[0].emailDomain}`);
@@ -29,6 +29,19 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
     }
     setOtpSent(false);
     setError(null);
+  };
+
+  const handleEmailChange = (val: string) => {
+    setCorpEmail(val);
+    if (isPolicy2027 && val.includes('@')) {
+      const domain = val.split('@')[1]?.trim().toLowerCase();
+      const matched = ORGANIZATIONS.find((o) => domain === o.emailDomain || domain?.endsWith(`.${o.emailDomain}`));
+      if (matched && matched.id !== orgId) {
+        setOrgId(matched.id);
+        setOtpSent(false);
+        setError(null);
+      }
+    }
   };
 
   const handleSendOtp = () => {
@@ -67,7 +80,9 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
     pushToast({
       type: 'success',
       title: 'Kích hoạt LotuSociates thành công!',
-      description: 'Bạn đã được cấp hạn mức 10 vé ưu đãi/năm cho nhân viên & người thân.',
+      description: isPolicy2027
+        ? 'Chính sách 2027: Không giới hạn số vé ưu đãi/năm trên web, giảm 10–15% & giảm đến 50% hành lý/chọn ghế.'
+        : 'Bạn đã được cấp hạn mức 10 vé ưu đãi/năm cho nhân viên & người thân.',
     });
     onVerified?.();
   };
@@ -79,7 +94,9 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
           Xác thực Doanh nghiệp Đối tác LotuSociates (OTP Email)
         </h3>
         <p className="text-xs text-slate-500 mt-0.5">
-          Không cần tải lên giấy tờ. Chọn đơn vị công tác và nhập email công ty để nhận mã OTP xác thực tức thì.
+          {isPolicy2027
+            ? 'Không cần tải giấy tờ. Chỉ cần nhập email công ty — hệ thống tự nhận diện doanh nghiệp/đối tác (kể cả nhóm chuỗi cung ứng 2027) và gửi mã OTP. Không giới hạn số vé trên web.'
+            : 'Không cần tải lên giấy tờ. Chọn đơn vị công tác và nhập email công ty để nhận mã OTP xác thực tức thì.'}
         </p>
       </div>
 
@@ -88,20 +105,17 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
           <label className="block text-xs font-bold text-slate-700 mb-1">
             Doanh nghiệp / Tổ chức *
           </label>
-          <div className="relative">
-            <Building2 className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <select
-              value={orgId}
-              onChange={(e) => handleOrgChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2.5 text-sm bg-white"
-            >
-              {ORGANIZATIONS.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name} (@{o.emailDomain})
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            value={orgId}
+            onChange={(e) => handleOrgChange(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"
+          >
+            {ORGANIZATIONS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name} (@{o.emailDomain})
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>
@@ -111,7 +125,7 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
           <input
             type="email"
             value={corpEmail}
-            onChange={(e) => setCorpEmail(e.target.value)}
+            onChange={(e) => handleEmailChange(e.target.value)}
             placeholder={`ten.ban@${selectedOrg.emailDomain}`}
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
           />
@@ -131,9 +145,8 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
       </label>
 
       {error && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-center gap-2 text-xs text-rose-700">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium">
+          {error}
         </div>
       )}
 
@@ -141,10 +154,9 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
         <button
           type="button"
           onClick={handleSendOtp}
-          className="inline-flex items-center gap-2 rounded-xl bg-vna-500 hover:bg-vna-600 px-5 py-2.5 text-sm font-bold text-white"
+          className="rounded-xl bg-vna-500 hover:bg-vna-600 px-5 py-2.5 text-sm font-bold text-white"
         >
-          <MailCheck className="h-4 w-4" />
-          <span>Gửi mã OTP xác thực</span>
+          Gửi mã OTP xác thực
         </button>
       ) : (
         <form onSubmit={handleVerifyOtp} className="rounded-2xl bg-vna-50 border border-vna-200 p-4 space-y-3">
@@ -163,10 +175,9 @@ export const CorporateOtpVerifier: React.FC<CorporateOtpVerifierProps> = ({ onVe
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-sm font-bold text-white"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-sm font-bold text-white"
             >
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Xác thực OTP</span>
+              Xác thực OTP
             </button>
             <button
               type="button"

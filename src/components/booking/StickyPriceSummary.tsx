@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Luggage, Plane, ShieldCheck } from 'lucide-react';
+import { Luggage, Plane } from 'lucide-react';
 import { useBooking } from '../../contexts/BookingContext';
 import { formatDateVN } from '../../utils/dateUtils';
 import { formatVND } from '../../utils/formatters';
@@ -58,9 +58,8 @@ export const StickyPriceSummary: React.FC = () => {
       {/* Đặc quyền đang áp dụng */}
       {totals.outboundEval && totals.outboundEval.appliedPrivilege.type !== 'NONE' && (
         <div className="rounded-xl bg-gold-50 border border-gold-300 p-3 text-xs text-gold-950 space-y-1">
-          <div className="font-bold flex items-center gap-1.5">
-            <Award className="h-4 w-4 text-gold-700 shrink-0" />
-            <span>{totals.outboundEval.appliedPrivilege.label}</span>
+          <div className="font-bold">
+            {totals.outboundEval.appliedPrivilege.label}
           </div>
           {totals.bonusBaggagePieces > 0 && (
             <div className="flex items-center gap-1.5 text-emerald-800 font-semibold">
@@ -100,9 +99,8 @@ export const StickyPriceSummary: React.FC = () => {
         <span className="text-xl font-extrabold text-vna-700">{formatVND(totals.grandTotalVND)}</span>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-        <span>Giá đã bao gồm thuế, phí &amp; tự động đồng bộ xuyên suốt.</span>
+      <div className="text-[11px] text-slate-500">
+        Giá đã bao gồm thuế, phí &amp; tự động đồng bộ xuyên suốt.
       </div>
     </aside>
   );

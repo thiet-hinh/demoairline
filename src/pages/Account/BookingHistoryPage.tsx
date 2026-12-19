@@ -69,14 +69,22 @@ export const BookingHistoryPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        b.status === 'CANCELLED'
+                        b.status === 'CANCELLED' || b.status === 'HOLD_REJECTED'
                           ? 'bg-rose-100 text-rose-800'
-                          : b.status === 'CHANGED'
+                          : b.status === 'CHANGED' || b.status === 'HOLD_PENDING_VERIFY'
                             ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-100 text-emerald-800'
+                            : b.status === 'HOLD_READY_TO_PAY'
+                              ? 'bg-sky-100 text-sky-900'
+                              : 'bg-emerald-100 text-emerald-800'
                       }`}
                     >
-                      {b.status}
+                      {b.status === 'HOLD_PENDING_VERIFY'
+                        ? 'GIỮ CHỖ CHỜ DUYỆT'
+                        : b.status === 'HOLD_READY_TO_PAY'
+                          ? 'ĐÃ DUYỆT - CHỜ TT'
+                          : b.status === 'HOLD_REJECTED'
+                            ? 'CẦN XỬ LÝ HỒ SƠ'
+                            : b.status}
                     </span>
                     <span className="text-base font-extrabold text-vna-700">
                       {formatVND(b.pricing.grandTotalVND)}

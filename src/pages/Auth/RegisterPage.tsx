@@ -1,15 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Check,
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  Eye,
-  EyeOff,
-  Info,
-  RefreshCw,
-  Sparkles,
-} from 'lucide-react';
+import { Check, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { ROUTES } from '../../constants/routes';
@@ -231,69 +221,41 @@ export const RegisterPage: React.FC = () => {
           />
         </header>
 
-        {/* Bản Mới: Dải Quyền lợi chữ to dễ thấy + Chuyển nhanh 30s / Đầy đủ chuẩn VNA */}
         {quickEnabled && (
-          <section className="rounded-[16px] bg-white border border-[#b8d7e0] shadow-[0_6px_18px_rgba(0,104,133,0.08)] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-wider text-[#006885]">
-                <Sparkles className="h-4 w-4 text-[#dba410]" />
-                <span>Tạo tài khoản dự phòng 30 giây — Có nhu cầu là săn vé ngay</span>
-              </div>
-              <div className="inline-flex rounded-[24px] bg-[#f2f7f9] border border-[#cce1e7] p-0.5 text-[12px] font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setQuickMode(true)}
-                  className={`rounded-[20px] px-3.5 py-1 transition ${
-                    quickMode ? 'bg-[#006885] text-white' : 'text-[#005066] hover:text-[#006885]'
-                  }`}
-                >
-                  Giữ suất nhanh 30s (5 ô)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setQuickMode(false)}
-                  className={`rounded-[20px] px-3.5 py-1 transition ${
-                    !quickMode ? 'bg-[#006885] text-white' : 'text-[#005066] hover:text-[#006885]'
-                  }`}
-                >
-                  Biểu mẫu đầy đủ VNA (15 ô)
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-              <div className="rounded-[12px] bg-[#f2f7f9] border border-[#dbe6ea] p-3">
-                <div className="text-[24px] font-extrabold text-[#006885] leading-tight">-10%</div>
-                <div className="text-[12px] font-semibold text-[#292929] mt-0.5">
-                  Giá vé LotuStudents &amp; Youth
-                </div>
-              </div>
-              <div className="rounded-[12px] bg-[#f2f7f9] border border-[#dbe6ea] p-3">
-                <div className="text-[24px] font-extrabold text-[#006885] leading-tight">+23kg</div>
-                <div className="text-[12px] font-semibold text-[#292929] mt-0.5">
-                  01 kiện hành lý ký gửi miễn phí
-                </div>
-              </div>
-              <div className="rounded-[12px] bg-[#fdf8e6] border border-[#ecd590] p-3">
-                <div className="text-[24px] font-extrabold text-[#c3820b] leading-tight">0đ</div>
-                <div className="text-[12px] font-semibold text-[#292929] mt-0.5">
-                  Đổi vé lần 1 • Chưa cần chụp thẻ SV ngay
-                </div>
-              </div>
+          <section className="rounded-[12px] bg-[#f8fbfc] border border-[#dbe6ea] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[13px] font-semibold text-[#005066]">
+              Chế độ đăng ký hội viên Bông Sen Vàng:
+            </span>
+            <div className="inline-flex rounded-[24px] bg-[#e6eff2] p-0.5 text-[12px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setQuickMode(true)}
+                className={`rounded-[20px] px-3.5 py-1 transition ${
+                  quickMode ? 'bg-[#006885] text-white' : 'text-[#005066] hover:text-[#006885]'
+                }`}
+              >
+                Đăng ký nhanh (5 thông tin cốt lõi)
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuickMode(false)}
+                className={`rounded-[20px] px-3.5 py-1 transition ${
+                  !quickMode ? 'bg-[#006885] text-white' : 'text-[#005066] hover:text-[#006885]'
+                }`}
+              >
+                Biểu mẫu đầy đủ (15 mục)
+              </button>
             </div>
           </section>
         )}
 
         {/* Hộp lưu ý chuẩn từ enroll-new */}
-        <div className="rounded-[12px] bg-[#f2f7f9] border border-[#cce1e7] p-4 flex items-start gap-3 text-[12.5px] text-[#292929] leading-relaxed">
-          <Info className="h-4 w-4 text-[#006885] shrink-0 mt-0.5" />
-          <div>
-            <span className="font-semibold text-[#a62c2a]">*Trường bắt buộc.</span> Quý khách vui lòng sử
-            dụng <strong>tiếng Việt không dấu</strong> và không sử dụng ký tự đặc biệt, nhập đầy đủ Họ và
-            Đệm &amp; Tên đúng như trên CCCD/Hộ chiếu. Nếu tên đầy đủ vượt quá 41 ký tự, vui lòng viết tắt
-            tên đệm (Ví dụ Họ: <span className="font-mono">NGUYEN</span>, Đệm và tên:{' '}
-            <span className="font-mono">V T T K N A DUONG MAI</span>).
-          </div>
+        <div className="rounded-[12px] bg-[#f2f7f9] border border-[#cce1e7] p-4 text-[12.5px] text-[#292929] leading-relaxed">
+          <span className="font-semibold text-[#a62c2a]">*Trường bắt buộc.</span> Quý khách vui lòng sử
+          dụng <strong>tiếng Việt không dấu</strong> và không sử dụng ký tự đặc biệt, nhập đầy đủ Họ và
+          Đệm &amp; Tên đúng như trên CCCD/Hộ chiếu. Nếu tên đầy đủ vượt quá 41 ký tự, vui lòng viết tắt
+          tên đệm (Ví dụ Họ: <span className="font-mono">NGUYEN</span>, Đệm và tên:{' '}
+          <span className="font-mono">V T T K N A DUONG MAI</span>).
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -464,13 +426,9 @@ export const RegisterPage: React.FC = () => {
                   )}
 
                   {!showOptionalQuick && (
-                    <div className="mt-2.5 rounded-[10px] bg-[#f9f9f9] border border-[#e5e7eb] px-3.5 py-2 flex items-center gap-2 text-[12px] text-[#525252]">
-                      <Clock className="h-4 w-4 text-[#006885] shrink-0" />
-                      <span>
-                        Hệ thống tự gán mật khẩu demo <strong className="font-mono">Demo@123</strong>, Quốc
-                        tịch/Quốc gia <strong>Việt Nam</strong> &amp; Ngôn ngữ <strong>Tiếng Việt</strong> để
-                        bạn hoàn tất trong 30 giây.
-                      </span>
+                    <div className="mt-2.5 rounded-[10px] bg-[#f9f9f9] border border-[#e5e7eb] px-3.5 py-2 text-[12px] text-[#525252]">
+                      Hệ thống tự gán mật khẩu demo <strong className="font-mono">Demo@123</strong>, Quốc
+                      tịch/Quốc gia <strong>Việt Nam</strong> &amp; Ngôn ngữ <strong>Tiếng Việt</strong>.
                     </div>
                   )}
                 </div>
@@ -777,11 +735,10 @@ export const RegisterPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={regenerateCaptcha}
-                    className="h-full px-3 rounded-[12px] border border-[#bdbdbd] bg-white hover:bg-[#f2f7f9] text-[#006885] inline-flex items-center gap-1 text-[12px] font-semibold"
+                    className="h-full px-3 rounded-[12px] border border-[#bdbdbd] bg-white hover:bg-[#f2f7f9] text-[#006885] text-[12px] font-semibold"
                     title="Đổi mã Captcha"
                   >
-                    <RefreshCw className="h-4 w-4" />
-                    <span>Đổi mã</span>
+                    Đổi mã
                   </button>
                 </div>
               </div>
@@ -845,23 +802,19 @@ export const RegisterPage: React.FC = () => {
                           'Hội viên có thể chọn dãy số thẻ Bông Sen Vàng theo ngày sinh hoặc số phong thủy sau khi kích hoạt tài khoản.',
                       })
                     }
-                    className="h-[46px] px-5 rounded-[12px] border border-[#006885] bg-white hover:bg-[#f2f7f9] text-[14px] font-semibold text-[#006885] inline-flex items-center gap-2 transition"
+                    className="h-[46px] px-5 rounded-[12px] border border-[#006885] bg-white hover:bg-[#f2f7f9] text-[14px] font-semibold text-[#006885] transition"
                   >
-                    <CreditCard className="h-4 w-4" />
-                    <span>Mua số thẻ đẹp</span>
+                    Mua số thẻ đẹp
                   </button>
                 )}
 
                 <button
                   type="submit"
-                  className="h-[46px] px-7 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white inline-flex items-center justify-center gap-2 transition"
+                  className="h-[46px] px-7 rounded-[12px] bg-[#006885] hover:bg-[#005066] text-[14px] font-semibold text-white transition"
                 >
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>
-                    {quickMode
-                      ? 'Tạo tài khoản giữ suất ngay (30 giây) & Nhận 1.000 dặm'
-                      : 'Đăng ký tài khoản'}
-                  </span>
+                  {quickMode
+                    ? 'Tạo tài khoản nhanh (5 mục)'
+                    : 'Đăng ký tài khoản'}
                 </button>
               </div>
             </div>

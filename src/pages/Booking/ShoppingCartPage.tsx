@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Plane } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
+import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
+import { useAuth } from '../../contexts/AuthContext';
 import { useBooking } from '../../contexts/BookingContext';
+import { useDemoControl } from '../../contexts/DemoControlContext';
+import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { BookingLayout } from '../../layouts/BookingLayout';
 import { getAirportByCode } from '../../mocks/airports';
 import { getTotalPassengers } from '../../services/flightPricingEngine';
@@ -85,13 +89,19 @@ const FlightSegmentCard: React.FC<{
 
 export const ShoppingCartPage: React.FC = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const { draft, computeDraftTotals } = useBooking();
+  const { dsmLayout } = useDemoControl();
+  const { getPrimaryActiveRegistration } = useLotuSociety();
 
   const [showPriceDetail, setShowPriceDetail] = useState(false);
 
   const sc = draft.searchCriteria;
   const totals = computeDraftTotals();
   const totalPax = getTotalPassengers(sc.passengers);
+  const activeReg = getPrimaryActiveRegistration();
+  const isV2PreviewUnverified =
+    dsmLayout.placements.enableUnifiedDualPrice && sc.useLotuSociety && !activeReg;
 
   if (!draft.outboundFlight || !draft.outboundFare) return null;
 
@@ -128,6 +138,39 @@ export const ShoppingCartPage: React.FC = () => {
               />
             </div>
           )}
+
+          {isV2PreviewUnverified && (() => {
+            const targetProg = LOTUS_PROGRAMS[sc.selectedProgramCode || 'LOTUSTUDENTS'];
+            const isStudent = targetProg.code === 'LOTUSTUDENTS';
+            const isCorp = targetProg.code === 'LOTUSOCIATES';
+            return (
+              <div className="rounded-[10px] bg-[#f8fbfc] border border-[#b8d7e0] px-4 py-3 text-[13px] text-[#003240] space-y-0.5">
+                <div className="font-bold">
+                  Đang xem trước mức giá ưu đãi {targetProg.name} (tiết kiệm{' '}
+                  {totals.discountTotalVND.toLocaleString('vi-VN')} VND
+                  {isStudent ? ' + tặng 01 kiện 23kg' : ''})
+                </div>
+                <p className="text-[12px] text-[#334155]">
+                  {!currentUser ? (
+                    <>
+                      Quý khách có thể <strong>kích hoạt nhanh thẻ Bông Sen Vàng ngay từ thông tin hành khách</strong> ở bước tiếp theo và hoàn tất xác thực{' '}
+                      {isCorp ? 'OTP email công ty' : `giấy tờ ${targetProg.name}`} tại cùng màn hình.
+                    </>
+                  ) : isCorp ? (
+                    <>
+                      Quý khách sẽ xác thực mã OTP email công ty ngay tại thẻ{' '}
+                      <strong>Hành khách #1</strong> ở bước tiếp theo để áp dụng mức giá ưu đãi.
+                    </>
+                  ) : (
+                    <>
+                      Quý khách sẽ tải giấy tờ xác thực {targetProg.name} ngay tại thẻ{' '}
+                      <strong>Hành khách #1</strong> ở bước tiếp theo — nếu giấy tờ cần nhân viên duyệt tay, vẫn có thể tạo mã giữ chỗ 12–24 giờ.
+                    </>
+                  )}
+                </p>
+              </div>
+            );
+          })()}
 
           {totals.outboundEval && totals.outboundEval.appliedPrivilege.type !== 'NONE' && (
             <div className="rounded-[10px] bg-[#f2f7f9] border border-[#b8d7e0] px-4 py-3 text-[13px] text-[#003240] flex flex-wrap items-center justify-between gap-2">

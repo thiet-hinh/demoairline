@@ -1,5 +1,6 @@
 import { ROUTES } from '../constants/routes';
 import { InfoModalContent } from '../components/common/InfoPreviewModal';
+import { SidebarPlacementMode } from '../types';
 import { VNA_ASSETS } from './dsmLayoutConfig';
 
 export interface SidebarSubItem {
@@ -386,3 +387,97 @@ export const VNA_SIDEBAR_MENU_TREE: SidebarNavItem[] = [
     },
   },
 ];
+
+const LOTUSOCIETY_SUBGROUP: SidebarSubGroup = {
+  groupTitle: 'LotuSociety',
+  items: [
+    {
+      id: 'ls-students',
+      label: 'LotuStudents',
+      to: '/lotusociety/lotustudents',
+    },
+    {
+      id: 'ls-youth',
+      label: 'LotusYouth',
+      to: '/lotusociety/lotusyouth',
+    },
+    {
+      id: 'ls-sociates',
+      label: 'LotuSociates',
+      to: '/lotusociety/lotusociates',
+    },
+    {
+      id: 'ls-manage',
+      label: 'Đăng ký & Quản lý hồ sơ',
+      to: ROUTES.ACCOUNT_LOTUSOCIETY,
+    },
+    {
+      id: 'ls-portal',
+      label: 'Cổng đặt vé LotuSociety',
+      to: ROUTES.LOTUSOCIETY_PORTAL,
+    },
+  ],
+};
+
+export function buildSidebarMenuTree(mode: SidebarPlacementMode): SidebarNavItem[] {
+  if (mode === 'HIDDEN_L3') {
+    return VNA_SIDEBAR_MENU_TREE;
+  }
+
+  if (mode === 'LOTUSMILES_SUBMENU') {
+    return VNA_SIDEBAR_MENU_TREE.map((item) => {
+      if (item.key === 'explore' && item.groups) {
+        return {
+          ...item,
+          groups: item.groups.map((grp) =>
+            grp.groupTitle === 'Ưu đãi'
+              ? {
+                  ...grp,
+                  items: grp.items.map((sub) =>
+                    sub.id === 'lotusociety'
+                      ? {
+                          ...sub,
+                          label: 'Ưu đãi theo nhóm khách hàng (LotuSociety)',
+                          badge: undefined,
+                        }
+                      : sub
+                  ),
+                }
+              : grp
+          ),
+        };
+      }
+      if (item.key === 'lotusmiles' && item.groups) {
+        return {
+          ...item,
+          groups: [LOTUSOCIETY_SUBGROUP, ...item.groups],
+        };
+      }
+      return item;
+    });
+  }
+
+  // BELOW_LOTUSMILES: Mục cấp 1 nằm ngay dưới Lotusmiles (trên Trợ giúp) để đối chiếu trực tiếp
+  const result: SidebarNavItem[] = [];
+  for (const item of VNA_SIDEBAR_MENU_TREE) {
+    result.push(item);
+    if (item.key === 'lotusmiles') {
+      result.push({
+        key: 'lotusociety_below_lm',
+        label: 'LotuSociety',
+        iconUrl: VNA_ASSETS.ICON_LOTUSMILES,
+        groups: [
+          LOTUSOCIETY_SUBGROUP,
+          {
+            groupTitle: 'Ưu đãi khác theo đối tượng',
+            items: [
+              { id: 'ls-senior', label: 'Người cao tuổi (Từ 60 tuổi)', to: ROUTES.SENIOR_OFFER },
+              { id: 'ls-hub', label: 'Tổng quan LotuSociety', to: ROUTES.LOTUSOCIETY_HUB },
+            ],
+          },
+        ],
+      });
+    }
+  }
+  return result;
+}

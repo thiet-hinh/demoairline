@@ -15,6 +15,7 @@ interface SubmitDocumentInput {
   fileSizeKB: number;
   institutionName?: string;
   documentExpiryDate?: string;
+  referralSourceCode?: string;
   simulateAutoApprove?: boolean;
   simulateUploadError?: boolean;
 }
@@ -44,10 +45,20 @@ interface LotuSocietyContextValue {
 
 const LotuSocietyContext = createContext<LotuSocietyContextValue | null>(null);
 
+function mergeSeedRegs(saved: LotusRegistration[], seeds: LotusRegistration[]): LotusRegistration[] {
+  const safeSaved = Array.isArray(saved) ? saved : [];
+  const existingIds = new Set(safeSaved.map((r) => r.id));
+  const missing = seeds.filter((s) => !existingIds.has(s.id));
+  return missing.length > 0 ? [...safeSaved, ...missing] : safeSaved;
+}
+
 export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, currentAccount } = useAuth();
   const [registrations, setRegistrations] = useState<LotusRegistration[]>(() =>
-    readStorage<LotusRegistration[]>(STORAGE_KEYS.REGISTRATIONS, SEED_REGISTRATIONS)
+    mergeSeedRegs(
+      readStorage<LotusRegistration[]>(STORAGE_KEYS.REGISTRATIONS, SEED_REGISTRATIONS),
+      SEED_REGISTRATIONS
+    )
   );
 
   const persist = (next: LotusRegistration[]) => {
@@ -138,6 +149,7 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
         fileSizeKB: input.fileSizeKB,
         institutionName: input.institutionName,
         documentExpiryDate: input.documentExpiryDate,
+        referralSourceCode: input.referralSourceCode,
       },
       quota: {
         unlimited: true,

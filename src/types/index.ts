@@ -27,7 +27,9 @@ export type TripType = 'ROUND_TRIP' | 'ONE_WAY';
 
 export type UXMode = 'ENHANCED' | 'ORIGINAL';
 
-export type PaymentMethod = 'BANK_QR_SIMULATED' | 'DEMO_CARD';
+export type SidebarPlacementMode = 'HIDDEN_L3' | 'LOTUSMILES_SUBMENU' | 'BELOW_LOTUSMILES';
+
+export type PaymentMethod = 'BANK_QR_SIMULATED' | 'DEMO_CARD' | 'DIRECT_EWALLET_PROMO';
 export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED';
 
 export interface User {
@@ -45,6 +47,7 @@ export interface User {
   passwordDemo: string;
   personaLabel: string;
   personaDescription: string;
+  personaGroup?: 'REGULAR_TEST' | 'PROGRAM_TEST';
 }
 
 export interface Account {
@@ -150,6 +153,7 @@ export interface LotusRegistration {
     fileSizeKB: number;
     institutionName?: string;
     documentExpiryDate?: string;
+    referralSourceCode?: string;
   };
   corporateInfo?: {
     organizationId: string;
@@ -304,7 +308,17 @@ export interface Booking {
   passengers: PassengerBookingRecord[];
   contactInfo: ContactInfo;
   payment: Payment;
-  status: 'CONFIRMED' | 'CHANGED' | 'CANCELLED';
+  status:
+    | 'CONFIRMED'
+    | 'HOLD_PENDING_VERIFY'
+    | 'HOLD_READY_TO_PAY'
+    | 'HOLD_REJECTED'
+    | 'CHANGED'
+    | 'CANCELLED';
+  holdExpiresAt?: string | null;
+  isPriorityHoldQueue?: boolean;
+  holdRejectionReason?: string | null;
+  holdResubmitCount?: number;
   milesEarned: number;
   createdAt: string;
   changeHistory?: {

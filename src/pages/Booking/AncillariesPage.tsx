@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Check, Luggage, Sparkles } from 'lucide-react';
+import { Check, Luggage } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../constants/routes';
 import { BAGGAGE_OPTIONS, getSeatPriceVND, useBooking } from '../../contexts/BookingContext';
+import { useDemoControl } from '../../contexts/DemoControlContext';
 import { BookingLayout } from '../../layouts/BookingLayout';
 import { formatVND } from '../../utils/formatters';
 
@@ -13,7 +14,11 @@ const OCCUPIED_SEATS = new Set(['10C', '11D', '14B', '15E', '17A']);
 export const AncillariesPage: React.FC = () => {
   const navigate = useNavigate();
   const { draft, updateAncillary, computeDraftTotals } = useBooking();
+  const { dsmLayout } = useDemoControl();
   const totals = computeDraftTotals();
+  const isAncillary50Off =
+    dsmLayout.activePreset !== 'VNA_CURRENT' &&
+    totals.outboundEval?.appliedPrivilege.type === 'LOTUSOCIETY';
 
   const [activePaxId, setActivePaxId] = useState(draft.passengers[0]?.id || '');
   const [segment, setSegment] = useState<'OUTBOUND' | 'INBOUND'>('OUTBOUND');
@@ -115,11 +120,13 @@ export const AncillariesPage: React.FC = () => {
               </strong>
             </div>
             {bonusPieces > 0 && (
-              <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                <Sparkles className="h-4 w-4 shrink-0" />
-                <span>
-                  Đặc quyền LotuStudents: Tặng tự động +{bonusPieces} kiện 23kg miễn phí (0 VND)
-                </span>
+              <div className="text-emerald-700 font-bold">
+                Đặc quyền LotuStudents: Tặng tự động +{bonusPieces} kiện 23kg miễn phí (0 VND)
+              </div>
+            )}
+            {isAncillary50Off && (
+              <div className="text-[#006885] font-bold">
+                Giảm 50% hành lý trả trước &amp; phí chọn chỗ ngồi cho hội viên định danh.
               </div>
             )}
           </div>
@@ -155,8 +162,22 @@ export const AncillariesPage: React.FC = () => {
                     <span className="text-[13.5px] font-bold text-[#292929]">{opt.label}</span>
                     {selected && <Check className="h-4 w-4 text-[#005f6e]" />}
                   </div>
-                  <div className="text-[16px] font-extrabold text-[#005f6e] mt-1.5">
-                    {opt.priceVND === 0 ? '0 VND' : formatVND(opt.priceVND)}
+                  <div className="text-[16px] font-extrabold text-[#005f6e] mt-1.5 flex flex-wrap items-baseline gap-2">
+                    <span>
+                      {opt.priceVND === 0
+                        ? '0 VND'
+                        : formatVND(isAncillary50Off ? Math.round(opt.priceVND * 0.5) : opt.priceVND)}
+                    </span>
+                    {isAncillary50Off && opt.priceVND > 0 && (
+                      <>
+                        <span className="text-[12px] font-normal text-slate-400 line-through">
+                          {formatVND(opt.priceVND)}
+                        </span>
+                        <span className="rounded bg-[#fcf5c5] px-1.5 py-0.5 text-[10px] font-bold text-[#6d3d16]">
+                          -50%
+                        </span>
+                      </>
+                    )}
                   </div>
                 </button>
               );

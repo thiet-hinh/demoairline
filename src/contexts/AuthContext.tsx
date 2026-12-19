@@ -31,10 +31,26 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function mergeSeedById<T extends { id: string }>(saved: T[], seeds: T[]): T[] {
+  const safeSaved = Array.isArray(saved) ? saved : [];
+  const existingIds = new Set(safeSaved.map((item) => item.id));
+  const missingSeeds = seeds.filter((s) => !existingIds.has(s.id));
+  return missingSeeds.length > 0 ? [...safeSaved, ...missingSeeds] : safeSaved;
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [users, setUsers] = useState<User[]>(() => readStorage<User[]>(STORAGE_KEYS.USERS, SEED_USERS));
+  const [users, setUsers] = useState<User[]>(() => {
+    const merged = mergeSeedById(readStorage<User[]>(STORAGE_KEYS.USERS, SEED_USERS), SEED_USERS);
+    // Bổ sung personaGroup mới nếu bản lưu LocalStorage cũ chưa có
+    const seedMap = new Map(SEED_USERS.map((s) => [s.id, s]));
+    const hydrated = merged.map((u) => {
+      const seed = seedMap.get(u.id);
+      return seed && !u.personaGroup ? { ...u, personaGroup: seed.personaGroup } : u;
+    });
+    return hydrated;
+  });
   const [accounts, setAccounts] = useState<Account[]>(() =>
-    readStorage<Account[]>(STORAGE_KEYS.ACCOUNTS, SEED_ACCOUNTS)
+    mergeSeedById(readStorage<Account[]>(STORAGE_KEYS.ACCOUNTS, SEED_ACCOUNTS), SEED_ACCOUNTS)
   );
   const [activeUserId, setActiveUserId] = useState<string | null>(() =>
     readStorage<string | null>(STORAGE_KEYS.SESSION_USER_ID, null)
@@ -69,7 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!matchedUser) {
       return {
         ok: false,
-        error: 'Không tìm thấy tài khoản hội viên. Bạn có thể đăng ký mới hoặc chuyển tài khoản trong DSM Studio.',
+        error: 'Không tìm thấy tài khoản hội viên. Bạn có thể đăng ký mới hoặc chuyển tài khoản trong mục Tùy chỉnh.',
       };
     }
 

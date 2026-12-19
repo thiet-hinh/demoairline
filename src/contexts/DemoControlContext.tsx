@@ -16,10 +16,14 @@ interface ToastMessage {
   description?: string;
 }
 
+export type VersionTier = 'OLD' | 'NEW_V1' | 'NEW_V2' | 'CUSTOM';
+
 interface DemoControlContextValue {
   uxMode: UXMode;
   setUxMode: (mode: UXMode) => void;
   dsmLayout: DsmLayoutState;
+  versionTier: VersionTier;
+  selectVersionTier: (tier: 'OLD' | 'NEW_V1' | 'NEW_V2') => void;
   isNewOptimizedVersion: boolean;
   toggleOldNewVersion: (enableNew: boolean) => void;
   simulatedSessionExpired: boolean;
@@ -49,9 +53,20 @@ function normalizeDsmLayoutState(saved: DsmLayoutState): DsmLayoutState {
     ...(saved.placements || {}),
   };
 
+  if (
+    mergedPlacements.sidebarPlacementMode !== 'HIDDEN_L3' &&
+    mergedPlacements.sidebarPlacementMode !== 'LOTUSMILES_SUBMENU' &&
+    mergedPlacements.sidebarPlacementMode !== 'BELOW_LOTUSMILES'
+  ) {
+    mergedPlacements.sidebarPlacementMode = mergedPlacements.lotuSocietyInSidebar
+      ? 'BELOW_LOTUSMILES'
+      : 'HIDDEN_L3';
+  }
+
   const validPreset =
     saved.activePreset === 'VNA_CURRENT' ||
     saved.activePreset === 'DSM_OPTIMIZED_NEW' ||
+    saved.activePreset === 'DSM_OPTIMIZED_V2' ||
     saved.activePreset === 'DSM_PROPOSAL_A' ||
     saved.activePreset === 'DSM_PROPOSAL_B' ||
     saved.activePreset === 'CUSTOM'
@@ -100,6 +115,21 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const persistLayout = (next: DsmLayoutState) => {
     setDsmLayout(next);
     writeStorage(STORAGE_KEYS.DSM_LAYOUT, next);
+  };
+
+  const versionTier: VersionTier =
+    dsmLayout.activePreset === 'VNA_CURRENT'
+      ? 'OLD'
+      : dsmLayout.activePreset === 'DSM_OPTIMIZED_NEW'
+        ? 'NEW_V1'
+        : dsmLayout.activePreset === 'DSM_OPTIMIZED_V2'
+          ? 'NEW_V2'
+          : 'CUSTOM';
+
+  const selectVersionTier = (tier: 'OLD' | 'NEW_V1' | 'NEW_V2') => {
+    if (tier === 'OLD') applyDsmPreset('VNA_CURRENT');
+    else if (tier === 'NEW_V1') applyDsmPreset('DSM_OPTIMIZED_NEW');
+    else applyDsmPreset('DSM_OPTIMIZED_V2');
   };
 
   const isNewOptimizedVersion = dsmLayout.activePreset !== 'VNA_CURRENT';
@@ -206,6 +236,8 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
         uxMode,
         setUxMode,
         dsmLayout,
+        versionTier,
+        selectVersionTier,
         isNewOptimizedVersion,
         toggleOldNewVersion,
         simulatedSessionExpired,

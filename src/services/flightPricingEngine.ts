@@ -17,6 +17,8 @@ export interface FareEvaluationInput {
   useLotuSociety: boolean;
   activeRegistration: LotusRegistration | null;
   promoCode: string;
+  previewStudentWhenUnverified?: boolean;
+  previewProgramCode?: LotusProgramCode | null;
 }
 
 export interface FareEvaluationResult {
@@ -39,7 +41,16 @@ export function getTotalPassengers(counts: PassengerCounts): number {
 }
 
 export function evaluateFarePricing(input: FareEvaluationInput): FareEvaluationResult {
-  const { flight, fare, passengers, useLotuSociety, activeRegistration, promoCode } = input;
+  const {
+    flight,
+    fare,
+    passengers,
+    useLotuSociety,
+    activeRegistration,
+    promoCode,
+    previewStudentWhenUnverified = false,
+    previewProgramCode = null,
+  } = input;
   const seatCount = Math.max(1, getTotalSeatPassengers(passengers));
   const totalPaxCount = Math.max(1, getTotalPassengers(passengers));
 
@@ -75,9 +86,71 @@ export function evaluateFarePricing(input: FareEvaluationInput): FareEvaluationR
     isBlackoutPeriod: !!blackout,
   };
 
-  // 1. Kiểm tra ưu đãi LotuSociety trước (nếu người dùng bật & có hồ sơ VERIFIED)
-  const isLotuSocietyAttempted = useLotuSociety && activeRegistration;
-  if (isLotuSocietyAttempted) {
+  // 1. Kiểm tra ưu đãi LotuSociety trước (hoặc xem trước giá theo nhóm đã chọn khi chưa xác thực)
+  const isLotuSocietyAttempted = useLotuSociety && !!activeRegistration;
+  const targetPreviewCode: LotusProgramCode | null =
+    previewProgramCode || (previewStudentWhenUnverified ? 'LOTUSTUDENTS' : null);
+  const isProgramPreviewMode =
+    useLotuSociety &&
+    !!targetPreviewCode &&
+    (!activeRegistration ||
+      activeRegistration.status !== 'VERIFIED' ||
+      activeRegistration.programCode !== targetPreviewCode);
+
+  if (isProgramPreviewMode && targetPreviewCode) {
+    const prog = LOTUS_PROGRAMS[targetPreviewCode];
+    const isIndividualProg =
+      targetPreviewCode === 'LOTUSTUDENTS' || targetPreviewCode === 'LOTUSYOUTH';
+    if (isIndividualProg && totalPaxCount > 1) {
+      ineligibleReason = `${prog.name} chỉ áp dụng khi đặt vé cho 01 hành khách (chính hội viên).`;
+    } else if (!isIndividualProg && seatCount > 9) {
+      ineligibleReason = `${prog.name} áp dụng tối đa 09 hành khách trên mỗi mã đặt chỗ.`;
+    } else if (!prog.eligibleFareFamilies.includes(fare.fareFamilyCode)) {
+      ineligibleReason = `Hạng ${fare.fareFamilyName} không thuộc phạm vi giảm giá ${prog.name}.`;
+    } else {
+      const isJapanOrUS =
+        flight.destinationCode === 'NRT' ||
+        flight.originCode === 'NRT' ||
+        flight.destinationCode === 'SYD';
+      const bonusBaggagePieces =
+        targetPreviewCode === 'LOTUSTUDENTS' && !isJapanOrUS
+          ? prog.extraCheckedBaggagePieces
+          : 0;
+
+      if (blackout) {
+        discountTotalVND = 0;
+        ineligibleReason = `${blackout.label}: không giảm ${prog.discountPercent}% giá vé${
+          targetPreviewCode === 'LOTUSTUDENTS'
+            ? ' (vẫn giữ +01 kiện 23kg & miễn phí đổi vé lần 1).'
+            : '.'
+        }`;
+        appliedPrivilege = {
+          type: 'LOTUSOCIETY',
+          programCode: targetPreviewCode,
+          label: `${prog.name} — Giá tham chiếu (Ngày cao điểm)`,
+          discountPercentApplied: 0,
+          discountAmountVND: 0,
+          bonusBaggagePieces,
+          freeFirstChangeEligible: prog.freeFirstChange,
+          firstChangeUsed: false,
+          isBlackoutPeriod: true,
+        };
+      } else {
+        discountTotalVND = Math.round((baseFareTotal * (prog.discountPercent / 100)) / 1000) * 1000;
+        appliedPrivilege = {
+          type: 'LOTUSOCIETY',
+          programCode: targetPreviewCode,
+          label: `${prog.name} — Giá tham chiếu (Xác thực ở bước tiếp theo)`,
+          discountPercentApplied: prog.discountPercent,
+          discountAmountVND: discountTotalVND,
+          bonusBaggagePieces,
+          freeFirstChangeEligible: prog.freeFirstChange,
+          firstChangeUsed: false,
+          isBlackoutPeriod: false,
+        };
+      }
+    }
+  } else if (isLotuSocietyAttempted && activeRegistration) {
     const progCode: LotusProgramCode = activeRegistration.programCode;
     const prog = LOTUS_PROGRAMS[progCode];
 

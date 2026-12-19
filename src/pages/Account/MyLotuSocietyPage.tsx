@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBooking } from '../../contexts/BookingContext';
+import { useDemoControl } from '../../contexts/DemoControlContext';
 import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { AccountLayout } from '../../layouts/AccountLayout';
+import { ProgramQuickBookingBox } from '../../components/booking/ProgramQuickBookingBox';
 import { CorporateOtpVerifier } from '../../components/loyalty/CorporateOtpVerifier';
 import { DocumentUploadVerifier } from '../../components/loyalty/DocumentUploadVerifier';
 import { LotusProgramCode, VerificationStatus } from '../../types';
@@ -41,12 +42,14 @@ export const MyLotuSocietyPage: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { currentUser, currentAccount } = useAuth();
+  const { currentUser } = useAuth();
+  const { dsmLayout } = useDemoControl();
   const { getRegistrationForProgram, checkAgeEligibility } = useLotuSociety();
   const { updateSearchCriteria } = useBooking();
 
   const [forceShowForm, setForceShowForm] = useState(false);
 
+  const isEnhanced = dsmLayout.activePreset !== 'VNA_CURRENT';
   const selectedCode = resolveProgramCode(slug, searchParams.get('applicationCode'));
 
   useEffect(() => {
@@ -147,17 +150,29 @@ export const MyLotuSocietyPage: React.FC = () => {
                   <div className="px-5 pb-5 space-y-2.5">
                     <button
                       type="button"
-                      onClick={() => navigate(`/account/lotusociety/${program.slug}`)}
+                      onClick={() =>
+                        navigate(
+                          isEnhanced && isVerified
+                            ? `/lotusociety/${program.slug}`
+                            : `/account/lotusociety/${program.slug}`
+                        )
+                      }
                       className="w-full h-[38px] rounded-[12px] bg-[#d1a500] hover:bg-[#b89100] text-[#333333] font-semibold text-[14px] transition"
                     >
                       {isVerified ? 'Mua vé' : 'Đăng ký'}
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate(`/lotusociety/${program.slug}`)}
+                      onClick={() =>
+                        navigate(
+                          isEnhanced && isVerified
+                            ? `/account/lotusociety/${program.slug}`
+                            : `/lotusociety/${program.slug}`
+                        )
+                      }
                       className="w-full h-[38px] rounded-[12px] bg-[#0c799d] hover:bg-[#006885] text-white font-semibold text-[14px] transition"
                     >
-                      Xem chi tiết
+                      {isEnhanced && isVerified ? 'Quản lý hồ sơ' : 'Xem chi tiết'}
                     </button>
                   </div>
                 </section>
@@ -248,22 +263,37 @@ export const MyLotuSocietyPage: React.FC = () => {
           </div>
 
           {/* White Status Strip */}
-          <div className="rounded-[10px] bg-white border border-[#cfe0e6] px-5 py-3.5 text-[14px] text-[#292929]">
-            {currentReg?.status === 'VERIFIED' ? (
-              <span>
-                Quý hội viên đang sử dụng ưu đãi dành cho <strong>{selectedProgram.name}</strong>. Ngày hết hạn ưu đãi:{' '}
-                <strong>{formatDateVN(currentReg.expiresAt)}</strong>.
-              </span>
-            ) : currentReg?.status === 'PENDING' ? (
-              <span>
-                Hồ sơ đăng ký <strong>{selectedProgram.name}</strong> của Quý hội viên đang được hệ thống kiểm duyệt (AI OCR đang xử lý...).
-              </span>
-            ) : currentReg && currentReg.rejectionReason ? (
-              <span className="text-rose-700 font-medium">{currentReg.rejectionReason}</span>
-            ) : (
-              <span>
-                Quý hội viên chưa đăng ký tham gia chương trình <strong>{selectedProgram.name}</strong>. Vui lòng hoàn tất xác minh hồ sơ bên dưới.
-              </span>
+          <div className="rounded-[10px] bg-white border border-[#cfe0e6] px-5 py-3.5 text-[14px] text-[#292929] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              {currentReg?.status === 'VERIFIED' ? (
+                <span>
+                  Quý hội viên đang sử dụng ưu đãi dành cho <strong>{selectedProgram.name}</strong>. Ngày hết hạn ưu đãi:{' '}
+                  <strong>{formatDateVN(currentReg.expiresAt)}</strong>.
+                </span>
+              ) : currentReg?.status === 'PENDING' ? (
+                <span>
+                  Hồ sơ đăng ký <strong>{selectedProgram.name}</strong> của Quý hội viên đang được hệ thống kiểm duyệt (OCR đang xử lý...).
+                </span>
+              ) : currentReg && currentReg.rejectionReason ? (
+                <span className="text-rose-700 font-medium">{currentReg.rejectionReason}</span>
+              ) : (
+                <span>
+                  Quý hội viên chưa đăng ký tham gia chương trình <strong>{selectedProgram.name}</strong>. Vui lòng hoàn tất xác minh hồ sơ bên dưới.
+                </span>
+              )}
+            </div>
+            {currentReg?.status === 'VERIFIED' && (
+              <button
+                type="button"
+                onClick={() =>
+                  isEnhanced
+                    ? navigate(`/lotusociety/${selectedProgram.slug}`)
+                    : launchLotuSocietyPortal(selectedCode)
+                }
+                className="shrink-0 rounded-[10px] bg-[#006885] hover:bg-[#005066] text-white px-4 py-2 text-[13px] font-semibold transition"
+              >
+                Mua vé ưu đãi ngay
+              </button>
             )}
           </div>
 
@@ -307,7 +337,7 @@ export const MyLotuSocietyPage: React.FC = () => {
               </button>
             </p>
             <p>
-              👉Xem chi tiết tại:{' '}
+              Xem chi tiết tại:{' '}
               <button
                 type="button"
                 onClick={() => navigate(`/lotusociety/${selectedProgram.slug}`)}
@@ -318,6 +348,15 @@ export const MyLotuSocietyPage: React.FC = () => {
             </p>
           </div>
         </section>
+
+        {/* Hộp tìm chuyến & mua vé nhanh ngay trong trang quản lý khi hội viên ĐÃ XÁC THỰC */}
+        {isEnhanced && currentReg?.status === 'VERIFIED' && (
+          <ProgramQuickBookingBox
+            target={{ type: 'PROGRAM', programCode: selectedCode }}
+            statusMode="VERIFIED"
+            compact
+          />
+        )}
 
         {/* Thông tin hội viên Table with #cce1e7 Header Row (steps/916) */}
         <section className="space-y-3">
@@ -391,9 +430,8 @@ export const MyLotuSocietyPage: React.FC = () => {
           <div className="space-y-4">
             {!ageCheck.eligible ? (
               <div className="rounded-[16px] bg-rose-50 border border-rose-200 p-6 space-y-2">
-                <div className="flex items-center gap-2 text-rose-900 font-bold text-[15px]">
-                  <AlertCircle className="h-5 w-5 text-rose-600" />
-                  <span>Tài khoản không đáp ứng điều kiện độ tuổi của {selectedProgram.name}</span>
+                <div className="text-rose-900 font-bold text-[15px]">
+                  Tài khoản không đáp ứng điều kiện độ tuổi của {selectedProgram.name}
                 </div>
                 <p className="text-[13px] text-rose-800 leading-relaxed">
                   Hội viên <strong>{currentUser?.fullNameDisplay}</strong>: {ageCheck.reason}
@@ -458,7 +496,7 @@ export const MyLotuSocietyPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Bottom QUAY LẠI / MUA VÉ Buttons (Teal #006885 MUA VÉ 1:1 steps/916!) */}
+        {/* Bottom QUAY LẠI / MUA VÉ Buttons */}
         <div className="flex flex-wrap items-center justify-end gap-4 pt-2">
           <button
             type="button"
@@ -467,19 +505,47 @@ export const MyLotuSocietyPage: React.FC = () => {
           >
             QUAY LẠI
           </button>
-          <button
-            type="button"
-            disabled={currentReg?.status !== 'VERIFIED'}
-            onClick={() => launchLotuSocietyPortal(selectedCode)}
-            title={
-              currentReg?.status !== 'VERIFIED'
-                ? 'Vui lòng hoàn tất xác minh chương trình trước khi mua vé ưu đãi'
-                : 'Mở Cổng đặt vé ưu đãi LotuSociety'
-            }
-            className="h-[42px] px-8 rounded-[12px] bg-[#006885] hover:bg-[#005066] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[14px] transition uppercase"
-          >
-            MUA VÉ
-          </button>
+          {(() => {
+            const canHoldPending =
+              isEnhanced &&
+              currentReg?.status === 'PENDING' &&
+              dsmLayout.placements.enableConditionalPnrHold &&
+              selectedCode !== 'LOTUSOCIATES';
+            const canBuy = currentReg?.status === 'VERIFIED' || canHoldPending;
+
+            return (
+              <button
+                type="button"
+                disabled={!canBuy}
+                onClick={() => {
+                  if (canHoldPending) {
+                    updateSearchCriteria({
+                      useLotuSociety: true,
+                      selectedProgramCode: selectedCode,
+                      passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
+                    });
+                    navigate(ROUTES.BOOKING_FLIGHTS);
+                    return;
+                  }
+                  if (isEnhanced) {
+                    navigate(`/lotusociety/${selectedProgram.slug}`);
+                    return;
+                  }
+                  launchLotuSocietyPortal(selectedCode);
+                }}
+                title={
+                  !canBuy
+                    ? 'Vui lòng hoàn tất xác minh chương trình trước khi mua vé ưu đãi'
+                    : canHoldPending
+                      ? 'Tìm chuyến bay và giữ chỗ 24h chờ duyệt hồ sơ'
+                      : 'Tìm chuyến bay & mua vé ưu đãi'
+                }
+                className="h-[42px] px-8 rounded-[12px] bg-[#006885] hover:bg-[#005066] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-[14px] transition uppercase"
+              >
+                {canHoldPending ? 'TÌM CHUYẾN & GIỮ CHỖ 24H' : 'MUA VÉ'}
+              </button>
+            );
+          })()}
         </div>
       </div>
     </AccountLayout>

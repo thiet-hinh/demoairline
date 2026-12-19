@@ -1,8 +1,8 @@
 # Demo Prototype — Vietnam Airlines UX & LotuSociety Simulation
 
-> **DEMO / UNOFFICIAL PROTOTYPE**: Dự án frontend mô phỏng và nghiên cứu cải tiến trải nghiệm người dùng (UX/UI) cho website đặt vé máy bay và hệ sinh thái đặc quyền **LotuSociety** (`LotuStudents`, `LotusYouth`, `LotuSociates`) cùng chính sách **Người cao tuổi (60+)**. Không kết nối hệ thống đặt vé thật và không xử lý giao dịch tài chính thật.
+> **DEMO / UNOFFICIAL PROTOTYPE**: Dự án frontend mô phỏng và nghiên cứu cải tiến trải nghiệm người dùng (UX/UI) cho website đặt vé máy bay và hệ sinh thái ưu đãi theo nhóm khách hàng **LotuSociety** (`LotuStudents`, `LotusYouth`, `LotuSociates`) cùng chính sách **Người cao tuổi (Từ 60 tuổi)**. Không kết nối hệ thống đặt vé thật và không xử lý giao dịch tài chính thật.
 >
-> 📌 **Tài liệu lưu ngữ cảnh kỹ thuật & hướng dẫn dịch chuyển bố cục cho DSM:** Xem [DSM_HANDOFF_CONTEXT.md](./DSM_HANDOFF_CONTEXT.md).
+> **Tài liệu lưu ngữ cảnh kỹ thuật:** Xem [DSM_HANDOFF_CONTEXT.md](./DSM_HANDOFF_CONTEXT.md).
 
 ## Công nghệ sử dụng
 - **React 18 + TypeScript + Vite 6**
@@ -18,15 +18,19 @@ npm run dev
 ```
 
 ## Kịch bản kiểm thử nhanh
-1. **Chuyển đổi bố cục & tài khoản mẫu** thông qua nút nổi **DSM Studio** ở góc dưới bên phải màn hình (chọn 3 preset `1:1 VNA`, `PA-A`, `PA-B`, bật/tắt & sắp xếp lại thứ tự khu vực Trang chủ) hoặc hộp **LOTUSMILES → Đăng nhập** ở góc dưới bên trái:
-   - `NGUYEN MINH KHOA` (21 tuổi — `LotuStudents` Đã xác minh: giảm 10% + 1 kiện 23kg miễn phí + miễn phí đổi vé lần 1).
-   - `TRAN KHANH LINH` (19 tuổi — `LotusYouth` đang chờ duyệt `PENDING`, có thể duyệt nhanh qua Bảng Demo).
-   - `LE HOANG NAM` (34 tuổi — `LotuSociates FPT`, còn 8/10 vé năm, đặt được tới 9 hành khách).
-   - `PHAM DUC THO` (65 tuổi — kiểm chứng chính sách Người cao tuổi 60+ giảm 15% nội địa, khóa Online Check-in).
-   - `NGUYEN VAN BAO` (28 tuổi — chưa đăng ký `LotuSociety`, dùng để test luồng đăng ký mới).
+1. **Chuyển chế độ & tài khoản mẫu** qua thanh nổi góc dưới-phải **`Bản Cũ | Bản Mới 1 | Bản Mới 2 | Tùy chỉnh | Ẩn`** (trong bảng **Tùy chỉnh** có 3 tab phẳng: `Tick chọn cải tiến` | `Tài khoản` | `Duyệt hồ sơ`):
+   - **Tài khoản thường chưa đăng ký LotuSociety:** `usr_reg_sv_01` (20 tuổi), `usr_std_01` (28 tuổi, Bạc), `usr_reg_corp_01` (33 tuổi), `usr_reg_parent_01` (48 tuổi, Vàng).
+   - **Tài khoản chương trình / trạng thái:**
+     - `usr_stu_01` — `LotuStudents` Đã xác thực (`VERIFIED`: mở trang `/lotusociety/lotustudents` hiện thẳng hộp tìm & mua vé ngay).
+     - `usr_stu_pending_01` — `LotuStudents` đang chờ duyệt (`PENDING`: thử giữ chỗ PNR 12–24 giờ).
+     - `usr_stu_expired_01` — `LotuStudents` hết hạn (`EXPIRED`: cập nhật giấy tờ tại chỗ).
+     - `usr_yth_verified_01` — `LotusYouth` Đã xác thực (`VERIFIED`).
+     - `usr_yth_01` — `LotusYouth` đang chờ duyệt (`PENDING`).
+     - `usr_soc_01` — `LotuSociates` Đã xác thực (`VERIFIED`, đặt tối đa 9 hành khách).
+     - `usr_sen_01` — Người cao tuổi 65 tuổi (`SENIOR_60`: giảm 15% nội địa, bắt buộc làm thủ tục tại quầy).
 2. **Mã OTP giả lập cho LotuSociates:** `123456` (email đuôi `@fpt.com`, `@viettel.com.vn`, `@vnpt.vn`...).
-3. **Mã khuyến mại dùng thử:** `VNAWELCOME` (-5%), `LOTUS2026` (-8%).
+3. **Mã khuyến mại dùng thử:** `VNAWELCOME` (-5%), `LOTUS2026` (-8%), `BSV2027` (-5%).
 4. **Mã đặt chỗ (PNR) có sẵn:**
-   - `VN8K2P` (Họ: `NGUYEN`) — Vé `LotuStudents` còn lượt đổi ngày miễn phí lần đầu (`0 ₫`).
+   - `VN8K2P` (Họ: `NGUYEN`) — Vé `LotuStudents` còn lượt đổi ngày miễn phí lần đầu (`0 đ`).
    - `VN4FPT` (Họ: `LE`) — Vé `LotuSociates` 2 hành khách.
    - `VN60SR` (Họ: `PHAM`) — Vé Người cao tuổi 60+ (kiểm chứng chặn Online Check-in).

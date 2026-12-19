@@ -14,6 +14,7 @@ export const LOTUS_PROGRAMS: Record<LotusProgramCode, LotusProgram> = {
     verificationMethod: 'DOCUMENT_OCR',
     acceptedDocuments: [
       { code: 'STUDENT_CARD', label: 'Thẻ học sinh / Thẻ sinh viên còn hiệu lực' },
+      { code: 'E_STUDENT_CARD', label: 'Thẻ sinh viên điện tử trên ứng dụng trường' },
       { code: 'ADMISSION_LETTER', label: 'Giấy phép nhập học / Thư báo trúng tuyển' },
       { code: 'STUDENT_VISA', label: 'Visa du học (còn thời hạn)' },
       { code: 'COURSE_CONFIRMATION', label: 'Thư xác nhận đăng ký khóa học chính quy (≥ 3 tháng)' },
@@ -26,27 +27,27 @@ export const LOTUS_PROGRAMS: Record<LotusProgramCode, LotusProgram> = {
     validMaxMonths: 18,
     eligibleFareFamilies: ['PREMIUM_ECONOMY_CLASSIC', 'ECONOMY_CLASSIC', 'ECONOMY_LITE', 'ECONOMY_LITE_E'],
     highlights: [
-      'Giảm đến 10% giá vé cơ bản (nội địa & quốc tế đến/đi từ Việt Nam)',
-      'Tặng thêm 01 kiện hành lý ký gửi miễn phí (23kg, tối đa 3 kiện)',
-      'Miễn phí phí đổi vé lần đầu tiên (chỉ thu chênh lệch giá/thuế nếu có)',
-      'Không giới hạn số lượng vé ưu đãi trong năm (áp dụng cho chính hội viên)',
+      'Giảm 10% toàn bộ giá mùa và giảm thêm 10% trên giá chiến thuật (nội địa & quốc tế mở rộng TQ34/TQ6, gồm cả sinh viên quốc tế nối chuyến)',
+      'Tặng thêm 01 kiện hành lý ký gửi miễn phí (23kg) & giảm đến 50% hành lý trả trước, chọn chỗ ngồi',
+      'Miễn lệ phí đổi vé lần đầu (gồm đổi ngày & đổi hành trình) và miễn phí hoàn vé khi bị từ chối thị thực',
+      'Tặng mã ưu đãi mua lại 20% gắn định danh số thẻ sau khi hoàn thành chuyến bay đủ điều kiện',
     ],
     faq: [
       {
         q: 'LotuStudents có áp dụng trong giai đoạn cao điểm không?',
-        a: 'Trong giai đoạn cao điểm, hệ thống tạm ngưng giảm 10% giá vé. Tuy nhiên hội viên VẪN được hưởng trọn vẹn quyền lợi tặng thêm 01 kiện hành lý ký gửi và miễn phí đổi vé lần đầu.',
+        a: 'Theo chính sách năm 2027, giai đoạn loại trừ chỉ áp dụng cho Cao điểm Hè và Tết Nguyên đán. Trong giai đoạn cao điểm, giá khách định danh luôn bằng 100% giá web (không bao giờ cao hơn) và vẫn giữ trọn +01 kiện 23kg cùng miễn lệ phí đổi vé lần đầu.',
       },
       {
-        q: 'Thời gian xét duyệt hồ sơ mất bao lâu?',
-        a: 'Ảnh chụp rõ nét, đủ 4 góc và đúng quy định được hệ thống AI tự động xác thực trong khoảng 1 phút. Hồ sơ cần kiểm tra thủ công sẽ hoàn tất tối đa trong 24 giờ.',
+        q: 'Thời gian xét duyệt hồ sơ mất bao lâu? Có chấp nhận thẻ điện tử không?',
+        a: 'Ảnh chụp rõ nét được AI OCR xử lý tự động trong khoảng 1 phút (chấp nhận cả Thẻ sinh viên điện tử của các trường đối tác; riêng công dân Việt Nam có thể dùng ảnh VNeID mức 2 để chứng minh tuổi kèm giấy tờ học tập). Hồ sơ phi chuẩn chuyển nhân viên duyệt trong tối đa 24 giờ.',
       },
       {
-        q: 'Tôi có thể mua vé LotuStudents cho bạn bè hoặc người thân không?',
-        a: 'Không. Vé ưu đãi LotuStudents chỉ áp dụng cho chính hội viên đã đăng ký và xác thực thành công (tối đa 01 hành khách mỗi lần đặt).',
+        q: 'Phụ huynh có thể tự đăng ký và mua vé du học cho con không?',
+        a: 'Có. Phụ huynh tạo tài khoản Bông Sen Vàng bằng đúng Họ tên, Ngày sinh của học sinh/sinh viên (15–31 tuổi) và tự đăng ký trực tuyến hoàn toàn miễn phí — không qua trung gian. Miễn phí hoàn vé nếu học sinh bị từ chối thị thực (trượt visa).',
       },
       {
-        q: 'Thời hạn hiệu lực của ưu đãi LotuStudents là bao lâu?',
-        a: 'Ưu đãi có hiệu lực đến khi giấy tờ chứng minh hết hạn hoặc tối đa 18 tháng kể từ ngày đăng ký (tùy điều kiện nào đến trước).',
+        q: 'Mã giảm giá mua lại 20% sau chuyến bay hoạt động thế nào?',
+        a: 'Sau khi hoàn thành chặng bay đủ điều kiện do Vietnam Airlines khai thác, hệ thống tự động cấp mã giảm giá định danh 20% gắn với tài khoản hội viên đã xác thực để khuyến khích quay lại đặt vé trực tiếp.',
       },
     ],
   },
@@ -63,21 +64,22 @@ export const LOTUS_PROGRAMS: Record<LotusProgramCode, LotusProgram> = {
     verificationMethod: 'DOCUMENT_OCR',
     acceptedDocuments: [
       { code: 'CITIZEN_ID', label: 'Căn cước công dân (CCCD)' },
+      { code: 'VNEID_LEVEL2', label: 'Ảnh chụp VNeID mức 2 (Công dân Việt Nam)' },
       { code: 'PASSPORT', label: 'Hộ chiếu còn hiệu lực' },
       { code: 'BIRTH_CERTIFICATE', label: 'Giấy khai sinh (với hành khách dưới 14 tuổi)' },
     ],
     discountPercent: 10,
     extraCheckedBaggagePieces: 0,
-    freeFirstChange: false,
+    freeFirstChange: true,
     annualTicketQuota: null,
     maxPassengersPerBooking: 1,
     validMaxMonths: 18,
     eligibleFareFamilies: ['PREMIUM_ECONOMY_CLASSIC', 'ECONOMY_CLASSIC', 'ECONOMY_LITE', 'ECONOMY_LITE_E'],
     highlights: [
-      'Giảm 10% giá vé cơ bản trên hành trình nội địa & đến 10% hành trình quốc tế',
-      'Không yêu cầu thẻ học sinh/sinh viên, chỉ cần xác thực độ tuổi 12–25',
-      'Không giới hạn số lần mua vé trong thời gian hiệu lực chương trình',
-      'Áp dụng cho các chuyến bay do Vietnam Airlines, Pacific Airlines & Vasco khai thác',
+      'Đồng bộ mức giá với LotuStudents: giảm 10% toàn bộ giá mùa và thêm 10% giá chiến thuật (nội địa & quốc tế TQ34/TQ6)',
+      'Không yêu cầu thẻ học sinh/sinh viên — xác thực tuổi nhanh bằng CCCD, Hộ chiếu hoặc VNeID mức 2',
+      'Quyền lợi mới 2027: miễn lệ phí đổi vé lần đầu (ngày & hành trình), miễn phí hoàn vé khi trượt thị thực',
+      'Giảm đến 50% hành lý trả trước & chọn chỗ ngồi + tặng mã ưu đãi mua lại 20% sau chuyến bay',
     ],
     faq: [
       {
@@ -100,7 +102,7 @@ export const LOTUS_PROGRAMS: Record<LotusProgramCode, LotusProgram> = {
     name: 'LotuSociates',
     tagline: 'Đặc quyền bay dành cho Nhân viên Doanh nghiệp đối tác & Người thân',
     shortDescription:
-      'Giảm giá vé đến 10% cho cán bộ, nhân viên các doanh nghiệp hợp tác cùng Vietnam Airlines và người thân đi cùng (tối đa 10 vé/năm).',
+      'Giảm 10–15% giá vé (và thêm 5% giá chiến thuật) cho cán bộ nhân viên & thân nhân tại doanh nghiệp, hiệp hội, khu công nghiệp và đối tác chuỗi cung ứng (tích hợp Industrial Fare 2027).',
     minAge: 18,
     maxAge: null,
     requiresLotusmiles: true,
@@ -114,10 +116,10 @@ export const LOTUS_PROGRAMS: Record<LotusProgramCode, LotusProgram> = {
     validMaxMonths: 6,
     eligibleFareFamilies: ['ECONOMY_CLASSIC', 'ECONOMY_LITE', 'ECONOMY_LITE_E', 'ECONOMY_FLEX', 'BUSINESS_FLEX'],
     highlights: [
-      'Giảm đến 10% giá vé cơ bản trên hành trình nội địa & quốc tế',
-      'Được mua vé ưu đãi cho cả bản thân và người thân/bạn bè đi cùng (tối đa 9 khách/lần đặt)',
-      'Hạn mức lên đến 10 vé ưu đãi mỗi năm cho mỗi cán bộ nhân viên',
-      'Xác thực nhanh tức thì qua mã OTP gửi về email tên miền doanh nghiệp (gia hạn mỗi 6 tháng)',
+      'Giảm 10% hạng Thương gia/PTĐB/Eco 1–2 và 15% hạng Eco 3–4 (nội địa & quốc tế TQ34/TQ6); thêm 5% giá chiến thuật',
+      'Chính sách 2027: bỏ giới hạn 10 vé/năm trên kênh Web, áp dụng cho cả nhân viên & thân nhân',
+      'Giảm 20–50% hành lý trả trước & chọn chỗ ngồi; miễn phí hoàn vé khi bị từ chối thị thực',
+      'Tích hợp nhóm đối tác chuỗi cung ứng (Industrial Fare) & tặng mã mua lại 20% sau chuyến bay',
     ],
     faq: [
       {
