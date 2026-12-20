@@ -27,6 +27,10 @@ lerna-debug.log*
 .env
 .env.*
 !.env.example
+.dev.vars*
+
+# Cloudflare Wrangler local state
+.wrangler/
 
 # Editor & IDE
 .vscode/*
