@@ -9,6 +9,9 @@
 - **Workspace:** `C:\Users\HINH\Downloads\demo_lotustudent`
 - **Stack:** React 18 + TypeScript + Vite 7 (`"vite": "^7.3.8"`) + Tailwind CSS + React Router DOM v6 + Lucide React + `LocalStorage` (`vna_sim_v1_*`). Không backend thật, không kết nối API đặt vé hay thanh toán thật.
 - **Trình quản lý gói & Script vận hành:** `pnpm` (`pnpm-lock.yaml`, `pnpm-workspace.yaml` đã duyệt build script `esbuild`). Khởi chạy bằng `start.bat` (khóa cổng **`http://localhost:5178/`** với `--strictPort`), dừng sạch bằng `stop.bat`.
+- **GitHub Remote & Quy tắc xác thực:**
+  - Repository: `thiet-hinh/demoairline` — **bắt buộc dùng SSH (`git@github.com:thiet-hinh/demoairline.git`)** vì SSH đã lưu khóa tài khoản **`thiet-hinh`**, còn HTTP/HTTPS Credential Manager (`gh`) đang đăng nhập tài khoản khác (`thiethinh`).
+  - Thư mục `graphify-out/` và dữ liệu thô (`raw/`, cache công cụ AI/test) đã bị chặn trong `.gitignore` — **chỉ giữ local, không đẩy lên Git**.
 - **Kiến trúc 3 hệ thống mua vé riêng biệt của Vietnam Airlines (đã đồng bộ đầy đủ):**
   1. **Hệ thống 1 — Mua vé thường** (`booking.vietnamairlines.com`, `/booking/availability/0`):
      - `FlightSearchWidget.tsx` (Trang chủ), `BookTicketsPage.tsx` (trang Mua vé), `SeniorOfferPage.tsx` (`60+`).
@@ -82,3 +85,4 @@ Thanh nổi góc dưới-phải gồm **`Bản Cũ | Bản Mới 1 | Bản Mới
 3. **Không AI Slop & không lộ thuật ngữ nội bộ:** Không icon trang trí kiểu AI, không emoji, không gradient cầu vồng, không đưa từ khóa dev/QA (`demo`, `DSM Studio`, `React`, `LocalStorage`, `Sabre`, `OCR`, `123456`) ra giao diện khách hàng thật.
 4. **LocalStorage:** Khi thay đổi schema `DsmPlacements` trong `src/config/dsmLayoutConfig.ts`, luôn merge object mặc định trong `DemoControlContext.tsx`.
 5. **Tài liệu nhúng `iframe[srcDoc]`:** Luôn giữ dạng đọc thuần (không link `<a href="#...">`, kèm `sandbox=""`) để tránh trình duyệt điều hướng về URL ứng dụng gây lồng web trong web.
+6. **Git Remote & `.gitignore`:** Push/pull repo này luôn dùng SSH `git@github.com:thiet-hinh/demoairline.git` (tài khoản `thiet-hinh`; không dùng HTTPS vì Credential Manager đang gắn acc `thiethinh`). Không track `graphify-out/` hay dữ liệu thô/cache công cụ AI trên Git.

@@ -52,12 +52,21 @@ temp/
 *.bak
 *.orig
 
-# Graphify local cache & transient build sidecars (keep graph.json, GRAPH_REPORT.md, graph.html, manifest.json)
-graphify-out/cache/
-graphify-out/converted/
-graphify-out/.graphify_*
-graphify-out/.needs_update
-graphify-out/cost.json
+# Graphify generated output (keep local only, do not commit)
+graphify-out/
+
+# Raw working materials & local AI/tool/test outputs
+raw/
+.agent/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.windsurf/
+.aider*
+.cache/
+playwright-report/
+test-results/
 
 # Office temporary lock files & local backup folders
 **/.office_backups/
