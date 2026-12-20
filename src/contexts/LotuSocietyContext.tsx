@@ -130,6 +130,8 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const submitDocumentRegistration = (input: SubmitDocumentInput): LotusRegistration | null => {
     if (!currentAccount) return null;
+    const ageCheck = checkAgeEligibility(input.programCode);
+    if (!ageCheck.eligible) return null;
     const now = new Date().toISOString();
     const today = getTodayISO();
     const expiresAt = input.documentExpiryDate
@@ -179,7 +181,7 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
                   ...r,
                   status: 'UPLOAD_UNKNOWN' as const,
                   rejectionReason:
-                    'Ảnh giấy tờ bị mờ, lóa sáng hoặc mất góc khiến hệ thống OCR không thể đọc thông tin.',
+                    'Ảnh giấy tờ chưa rõ nét hoặc bị lóa sáng. Vui lòng chụp lại đủ 4 góc để hệ thống đọc thông tin.',
                 };
               }
               return {
@@ -220,7 +222,7 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
 
     if (otp.trim() !== '123456') {
-      return { ok: false, error: 'Mã OTP không chính xác (Mã demo giả lập: 123456).' };
+      return { ok: false, error: 'Mã xác thực chưa chính xác. Vui lòng kiểm tra lại.' };
     }
 
     const today = getTodayISO();

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeftRight, ChevronDown, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
 import { ROUTES } from '../../constants/routes';
@@ -9,15 +9,19 @@ import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
 import { useLotuSociety } from '../../contexts/LotuSocietyContext';
 import { BookingPortalFooter } from '../../components/booking/BookingPortalFooter';
+import { FastTrackEnrollDrawer } from '../../components/booking/FastTrackEnrollDrawer';
+import { UtilityActionCluster } from '../../components/layout/UtilityActionCluster';
 import { AirportPopover } from '../../components/search/AirportPopover';
 import { DualPriceCalendar } from '../../components/search/DualPriceCalendar';
 import { PassengerModal } from '../../components/search/PassengerModal';
 import { getAirportByCode } from '../../mocks/airports';
 import { getTotalPassengers } from '../../services/flightPricingEngine';
-import { CabinClass, LotusProgramCode } from '../../types';
+import { CabinClass, LotusProgramCode, VerificationStatus } from '../../types';
 import { addDays, formatDateVN, getTodayISO } from '../../utils/dateUtils';
 
 type PortalTab = 'BUY' | 'MANAGE' | 'CHECKIN';
+
+const PORTAL_PROGRAM_CODES: LotusProgramCode[] = ['LOTUSTUDENTS', 'LOTUSYOUTH', 'LOTUSOCIATES'];
 
 function getUserInitials(lastName?: string, firstName?: string): string {
   const l = (lastName || 'H').trim().charAt(0);
@@ -26,16 +30,37 @@ function getUserInitials(lastName?: string, firstName?: string): string {
   return `${l}${f}`.toUpperCase();
 }
 
+function getStatusBadgeLabel(status: VerificationStatus): string {
+  switch (status) {
+    case 'VERIFIED':
+      return 'Đã kích hoạt';
+    case 'PENDING':
+      return 'Chờ xét duyệt';
+    case 'EXPIRED':
+      return 'Hết hạn';
+    case 'REJECTED':
+    case 'UPLOAD_UNKNOWN':
+      return 'Cần cập nhật';
+    default:
+      return 'Chưa đăng ký';
+  }
+}
+
 export const LotuSocietyPortalPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { currentUser, currentAccount } = useAuth();
   const { dsmLayout, openLoginModal, pushToast } = useDemoControl();
-  const { getPrimaryActiveRegistration, registrations } = useLotuSociety();
+  const { getPrimaryActiveRegistration, getRegistrationForProgram, registrations } = useLotuSociety();
   const { draft, updateSearchCriteria, findBookingByPnrAndLastName } = useBooking();
+
+  const isEnhanced = dsmLayout.activePreset !== 'VNA_CURRENT';
+  const isV2DualPrice = dsmLayout.placements.enableUnifiedDualPrice;
+  const isV2HoldEnabled = dsmLayout.placements.enableConditionalPnrHold;
 
   const [activeTab, setActiveTab] = useState<PortalTab>('BUY');
   const [destinationPicked, setDestinationPicked] = useState(
-    dsmLayout.placements.bookingAlwaysExpanded
+    isEnhanced || dsmLayout.placements.bookingAlwaysExpanded
   );
   const [showRecentChip, setShowRecentChip] = useState(true);
   const [showPromoInput, setShowPromoInput] = useState(false);
@@ -43,10 +68,19 @@ export const LotuSocietyPortalPage: React.FC = () => {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [passengerModalOpen, setPassengerModalOpen] = useState(false);
   const [loadingOverlay, setLoadingOverlay] = useState(false);
+  const [enrollDrawerOpen, setEnrollDrawerOpen] = useState(false);
+  const [legacyGateMsg, setLegacyGateMsg] = useState<string | null>(null);
 
   const [pnrInput, setPnrInput] = useState('VN8K2P');
   const [lastNameInput, setLastNameInput] = useState(currentUser?.lastName || 'NGUYEN');
   const [checkinMsg, setCheckinMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isEnhanced) {
+      setDestinationPicked(true);
+      setLegacyGateMsg(null);
+    }
+  }, [isEnhanced]);
 
   const sc = draft.searchCriteria;
   const origin = getAirportByCode(sc.originCode);
@@ -58,11 +92,34 @@ export const LotuSocietyPortalPage: React.FC = () => {
     ? registrations.filter((r) => r.accountId === currentAccount.id && r.status === 'VERIFIED')
     : [];
 
-  const activeReg =
-    verifiedPrograms.find((r) => r.programCode === sc.selectedProgramCode) || primaryReg || null;
-  const activeProg = activeReg ? LOTUS_PROGRAMS[activeReg.programCode] : null;
+  const selectedProgramCode: LotusProgramCode =
+    sc.selectedProgramCode && PORTAL_PROGRAM_CODES.includes(sc.selectedProgramCode)
+      ? sc.selectedProgramCode
+      : primaryReg?.programCode || 'LOTUSTUDENTS';
+
+  const selectedProgram = LOTUS_PROGRAMS[selectedProgramCode];
+  const selectedReg = getRegistrationForProgram(selectedProgramCode);
+  const selectedStatus: VerificationStatus = selectedReg?.status || 'NOT_ENROLLED';
+  const isSelectedVerified = !!currentUser && selectedStatus === 'VERIFIED';
+  const isSelectedPending = !!currentUser && selectedStatus === 'PENDING';
+  const canHoldWhenPending =
+    isEnhanced && isV2HoldEnabled && isSelectedPending && selectedProgramCode !== 'LOTUSOCIATES';
+  const canBrowseFlightsNow =
+    isSelectedVerified || canHoldWhenPending || (isEnhanced && isV2DualPrice);
+
   const isSinglePaxLocked =
-    activeReg?.programCode === 'LOTUSTUDENTS' || activeReg?.programCode === 'LOTUSYOUTH';
+    selectedProgramCode === 'LOTUSTUDENTS' || selectedProgramCode === 'LOTUSYOUTH';
+
+  useEffect(() => {
+    if (searchParams.get('enroll') === '1' && currentUser && isEnhanced) {
+      if (!isSelectedVerified) {
+        setEnrollDrawerOpen(true);
+      }
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('enroll');
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams, currentUser, isEnhanced, isSelectedVerified]);
 
   const handleSwap = () => {
     updateSearchCriteria({
@@ -72,34 +129,98 @@ export const LotuSocietyPortalPage: React.FC = () => {
     setDestinationPicked(true);
   };
 
+  const handleSwitchProgram = (code: LotusProgramCode) => {
+    setLegacyGateMsg(null);
+    updateSearchCriteria({
+      useLotuSociety: true,
+      selectedProgramCode: code,
+      passengers:
+        code === 'LOTUSTUDENTS' || code === 'LOTUSYOUTH'
+          ? { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 }
+          : sc.passengers,
+    });
+  };
+
+  const handleOpenEnroll = () => {
+    if (!currentUser) {
+      openLoginModal(`${ROUTES.LOTUSOCIETY_PORTAL}?enroll=1`);
+      return;
+    }
+    setEnrollDrawerOpen(true);
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!destinationPicked) {
       setAirportPicker('DESTINATION');
       return;
     }
+
+    // Chốt chặn nghiệp vụ: Cổng LotuSociety chỉ mở đặt vé ưu đãi khi đủ điều kiện
+    if (!isEnhanced) {
+      if (!currentUser) {
+        openLoginModal(ROUTES.LOTUSOCIETY_PORTAL);
+        return;
+      }
+      if (verifiedPrograms.length === 0) {
+        setLegacyGateMsg(
+          'Tài khoản chưa kích hoạt chương trình LotuSociety nào. Vui lòng hoàn tất đăng ký và xác minh hồ sơ trước khi tìm vé ưu đãi.'
+        );
+        return;
+      }
+      const targetCode = isSelectedVerified
+        ? selectedProgramCode
+        : verifiedPrograms[0].programCode;
+      updateSearchCriteria({
+        useLotuSociety: true,
+        selectedProgramCode: targetCode,
+        passengers:
+          targetCode === 'LOTUSTUDENTS' || targetCode === 'LOTUSYOUTH'
+            ? { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 }
+            : sc.passengers,
+      });
+      setLoadingOverlay(true);
+      window.setTimeout(() => {
+        setLoadingOverlay(false);
+        navigate(ROUTES.BOOKING_FLIGHTS);
+      }, 420);
+      return;
+    }
+
+    if (!canBrowseFlightsNow) {
+      handleOpenEnroll();
+      return;
+    }
+
     updateSearchCriteria({
       useLotuSociety: true,
-      selectedProgramCode: activeReg?.programCode || sc.selectedProgramCode,
+      selectedProgramCode,
+      passengers: isSinglePaxLocked
+        ? { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 }
+        : sc.passengers,
     });
     setLoadingOverlay(true);
     window.setTimeout(() => {
       setLoadingOverlay(false);
       navigate(ROUTES.BOOKING_FLIGHTS);
-    }, 420);
+    }, 360);
   };
 
-  const handleSwitchProgram = (code: LotusProgramCode) => {
-    updateSearchCriteria({
-      useLotuSociety: true,
-      selectedProgramCode: code,
-      passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
-    });
-  };
+  const submitBtnLabel = !isEnhanced
+    ? 'Tìm chuyến bay'
+    : isSelectedVerified
+      ? 'Tìm chuyến bay'
+      : canHoldWhenPending
+        ? 'Tìm chuyến & Giữ chỗ 24h'
+        : isV2DualPrice
+          ? 'Xem lịch bay & giá dự kiến'
+          : isSelectedPending
+            ? 'Đang chờ xét duyệt'
+            : 'Đăng ký để mở ưu đãi';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f7f9]">
-      {/* Top 53px White AppBar (1:1 lotusociety.vietnamairlines.com — steps/942) */}
+      {/* Top 53px White AppBar (1:1 lotusociety.vietnamairlines.com) */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-[1248px] mx-auto px-4 sm:px-6 h-[53px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-5 min-w-0">
@@ -130,6 +251,8 @@ export const LotuSocietyPortalPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {isEnhanced && <UtilityActionCluster compact showFlag={false} showCart />}
+
             {currentUser ? (
               <button
                 type="button"
@@ -174,50 +297,139 @@ export const LotuSocietyPortalPage: React.FC = () => {
         />
 
         <div className="relative z-10 w-full max-w-[1040px] mx-auto rounded-[16px] bg-white shadow-[0_14px_40px_rgba(0,0,0,0.22)] overflow-hidden">
-          {/* Optional DSM Program Ribbon (hidden in VNA_CURRENT for pure 1:1 parity with Tab 35) */}
-          {dsmLayout.activePreset !== 'VNA_CURRENT' && (
-            <div className="bg-[#f2f7f9] border-b border-[#cce1e7] px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <img
-                  src={VNA_ASSETS.LOGO_LOTUSOCIETY}
-                  alt="LotuSociety"
-                  referrerPolicy="no-referrer"
-                  className="h-5 w-auto object-contain"
-                />
-                {activeProg ? (
+          {/* Dải chọn chương trình trên Cổng LotuSociety (Bản Mới 1 & 2) */}
+          {isEnhanced && (
+            <div className="bg-[#f2f7f9] border-b border-[#cce1e7] px-5 sm:px-8 py-3.5 space-y-2.5 text-[12.5px]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <img
+                    src={VNA_ASSETS.LOGO_LOTUSOCIETY}
+                    alt="LotuSociety"
+                    referrerPolicy="no-referrer"
+                    className="h-5 w-auto object-contain"
+                  />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {PORTAL_PROGRAM_CODES.map((code) => {
+                      const prog = LOTUS_PROGRAMS[code];
+                      const reg = getRegistrationForProgram(code);
+                      const status = currentUser ? reg?.status || 'NOT_ENROLLED' : 'NOT_ENROLLED';
+                      const active = code === selectedProgramCode;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => handleSwitchProgram(code)}
+                          className={`rounded-full px-3 py-1 text-[12px] font-semibold border transition ${
+                            active
+                              ? 'bg-[#006885] text-white border-[#006885]'
+                              : 'bg-white text-[#005066] border-[#b8d7e0] hover:border-[#006885]'
+                          }`}
+                        >
+                          {prog.name}
+                          {currentUser && status === 'VERIFIED' && (
+                            <span className={active ? 'ml-1 text-[#fcf5c5]' : 'ml-1 text-emerald-700'}>
+                              • Đã kích hoạt
+                            </span>
+                          )}
+                          {currentUser && status === 'PENDING' && (
+                            <span className={active ? 'ml-1 text-[#fcf5c5]' : 'ml-1 text-amber-700'}>
+                              • Chờ duyệt
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate(`/lotusociety/${selectedProgram.slug}#chi-tiet`)}
+                  className="text-[12px] font-semibold text-[#006885] hover:underline whitespace-nowrap"
+                >
+                  Xem chi tiết {selectedProgram.name} ›
+                </button>
+              </div>
+
+              {/* Thanh trạng thái thích ứng đúng thực tế tài khoản */}
+              {isSelectedVerified ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#003240]">
                   <span>
-                    Đang áp dụng ưu đãi:{' '}
-                    <strong className="text-[#006885]">{activeProg.name}</strong>
+                    Trạng thái: <strong className="text-emerald-800">{getStatusBadgeLabel(selectedStatus)}</strong>
+                    {selectedReg?.expiresAt ? ` • Hiệu lực đến ${formatDateVN(selectedReg.expiresAt)}` : ''}
+                    {selectedProgramCode === 'LOTUSTUDENTS'
+                      ? ' • Giảm đến 10% + 01 kiện 23kg + Đổi vé lần 1 miễn phí'
+                      : ''}
                   </span>
-                ) : (
                   <button
                     type="button"
-                    onClick={() => navigate(ROUTES.ACCOUNT_LOTUSOCIETY)}
-                    className="text-[#006885] font-bold underline"
+                    onClick={() => navigate(`/account/lotusociety/${selectedProgram.slug}`)}
+                    className="font-semibold text-[#006885] hover:underline"
                   >
-                    Đăng ký / Xác minh LotuSociety
+                    Quản lý hồ sơ
                   </button>
-                )}
-
-                {verifiedPrograms.length > 1 && (
-                  <select
-                    value={activeReg?.programCode || ''}
-                    onChange={(e) => handleSwitchProgram(e.target.value as LotusProgramCode)}
-                    className="rounded border border-[#006885] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#006885]"
+                </div>
+              ) : isSelectedPending ? (
+                <div className="rounded-[8px] bg-[#fcf5c5] border border-[#ecd590] px-3.5 py-2 text-[12px] text-[#6d3d16] flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Hồ sơ <strong>{selectedProgram.name}</strong> đang chờ xét duyệt.{' '}
+                    {canHoldWhenPending
+                      ? 'Quý khách có thể tìm chuyến bên dưới và giữ mã đặt chỗ trong 24 giờ chờ kết quả.'
+                      : 'Kết quả xét duyệt sẽ báo qua Chuông thông báo và email.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/account/lotusociety/${selectedProgram.slug}`)}
+                    className="font-bold underline text-[#59310f] shrink-0"
                   >
-                    {verifiedPrograms.map((r) => (
-                      <option key={r.id} value={r.programCode}>
-                        {LOTUS_PROGRAMS[r.programCode].name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <span className="text-[#555555]">
-                {activeReg?.programCode === 'LOTUSTUDENTS'
-                  ? 'Giảm đến 10% • Tặng +01 kiện 23kg • Miễn phí đổi vé lần 1'
-                  : 'Cổng đặt vé ưu đãi LotuSociety'}
-              </span>
+                    Theo dõi hồ sơ
+                  </button>
+                </div>
+              ) : (
+                <div className="rounded-[8px] bg-white border border-[#cfe0e6] px-3.5 py-2 text-[12px] text-[#334155] flex flex-wrap items-center justify-between gap-3">
+                  <span>
+                    {!currentUser
+                      ? `Đăng nhập hội viên Bông Sen Vàng để xác thực ưu đãi ${selectedProgram.name}${
+                          isV2DualPrice ? ', hoặc xem trước giá ưu đãi dự kiến trên lịch bay.' : '.'
+                        }`
+                      : `Tài khoản ${
+                          selectedStatus === 'EXPIRED'
+                            ? 'đã hết hạn'
+                            : selectedStatus === 'REJECTED' || selectedStatus === 'UPLOAD_UNKNOWN'
+                              ? 'cần cập nhật hồ sơ'
+                              : 'chưa đăng ký'
+                        } ${selectedProgram.name}${
+                          isV2DualPrice
+                            ? '. Quý khách có thể xác thực ngay hoặc xem giá ưu đãi dự kiến trước.'
+                            : '. Vui lòng xác thực để mở khóa đặt vé ưu đãi.'
+                        }`}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleOpenEnroll}
+                      className="rounded-[8px] bg-[#006885] hover:bg-[#005066] text-white px-3 py-1.5 text-[11.5px] font-bold"
+                    >
+                      {!currentUser ? 'Đăng nhập & xác thực' : 'Đăng ký / Xác thực tại chỗ'}
+                    </button>
+                    {!currentUser && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(
+                            `${ROUTES.REGISTER}?returnUrl=${encodeURIComponent(
+                              `${ROUTES.LOTUSOCIETY_PORTAL}?enroll=1`
+                            )}`
+                          )
+                        }
+                        className="rounded-[8px] border border-[#006885] text-[#006885] hover:bg-[#f2f7f9] px-3 py-1.5 text-[11.5px] font-semibold"
+                      >
+                        Tạo thẻ Bông Sen Vàng
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -248,9 +460,22 @@ export const LotuSocietyPortalPage: React.FC = () => {
             })}
           </div>
 
-          {/* Tab 1: Mua vé (Exact 2-column Grid matching steps/942) */}
+          {/* Tab 1: Mua vé (Form chuẩn LotuSociates) */}
           {activeTab === 'BUY' && (
             <form onSubmit={handleSearch} className="p-6 sm:p-8 space-y-6">
+              {!isEnhanced && legacyGateMsg && (
+                <div className="rounded-[10px] bg-amber-50 border border-amber-300 px-4 py-3 text-[13px] text-amber-950 flex flex-wrap items-center justify-between gap-3">
+                  <span>{legacyGateMsg}</span>
+                  <button
+                    type="button"
+                    onClick={() => navigate(ROUTES.ACCOUNT_LOTUSOCIETY)}
+                    className="rounded-[8px] bg-[#006885] text-white px-3.5 py-1.5 text-[12px] font-bold shrink-0"
+                  >
+                    Tới trang đăng ký
+                  </button>
+                </div>
+              )}
+
               {/* Trip type radios */}
               <div className="flex flex-wrap items-center gap-6 text-[13.5px] font-medium text-[#292929]">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
@@ -287,7 +512,7 @@ export const LotuSocietyPortalPage: React.FC = () => {
                       pushToast({
                         type: 'info',
                         title: 'Nhiều chặng',
-                        description: 'Trong bản Demo này, vui lòng chọn Khứ hồi hoặc Một chiều.',
+                        description: 'Vui lòng chọn Khứ hồi hoặc Một chiều để tiếp tục đặt vé.',
                       })
                     }
                     className="accent-[#0a7686] h-4 w-4"
@@ -402,7 +627,7 @@ export const LotuSocietyPortalPage: React.FC = () => {
                     if (isSinglePaxLocked) {
                       pushToast({
                         type: 'info',
-                        title: `Quy định chính chủ ${activeProg?.name}`,
+                        title: `Quy định chính chủ ${selectedProgram.name}`,
                         description:
                           'Vé ưu đãi LotuStudents / LotusYouth áp dụng cho 01 hành khách chính chủ hội viên trên mỗi đặt chỗ.',
                       });
@@ -412,17 +637,39 @@ export const LotuSocietyPortalPage: React.FC = () => {
                   }}
                   className="md:col-span-5 border-b border-[#dcdcdc] hover:border-[#0a7686] pb-2.5 cursor-pointer"
                 >
-                  <div className="flex items-center gap-1.5 text-[12px] text-[#555555] mb-1">
-                    <img
-                      src={VNA_ASSETS.PORTAL_SC_PROFILE}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-4 w-4"
-                    />
-                    <span>Hành khách</span>
+                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#555555] mb-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <img
+                        src={VNA_ASSETS.PORTAL_SC_PROFILE}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-4 w-4"
+                      />
+                      <span>Hành khách</span>
+                    </span>
+                    {isSinglePaxLocked && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const url = `${window.location.origin}${ROUTES.REGISTER}`;
+                          if (navigator.clipboard?.writeText) {
+                            navigator.clipboard.writeText(url).catch(() => {});
+                          }
+                          pushToast({
+                            type: 'success',
+                            title: 'Đã sao chép link mời bạn đi cùng',
+                            description: url,
+                          });
+                        }}
+                        className="text-[#006885] font-semibold underline hover:text-[#004c62]"
+                      >
+                        Sao chép link mời bạn
+                      </button>
+                    )}
                   </div>
                   <div className="text-[16px] font-bold text-[#292929]">
-                    {isSinglePaxLocked ? '1 hành khách' : `${totalPax} hành khách`}
+                    {isSinglePaxLocked ? '1 hành khách (Chính chủ)' : `${totalPax} hành khách`}
                   </div>
                 </div>
               </div>
@@ -444,7 +691,7 @@ export const LotuSocietyPortalPage: React.FC = () => {
                     onChange={(e) =>
                       updateSearchCriteria({ cabinClass: e.target.value as CabinClass })
                     }
-                    className="w-full bg-transparent text-[16px] font-bold text-[#292929] focus:outline-none"
+                    className="w-full bg-transparent text-[16px] font-bold text-[#292929] focus:outline-none cursor-pointer"
                   >
                     <option value="ECONOMY">Phổ thông</option>
                     <option value="PREMIUM_ECONOMY">Phổ thông đặc biệt</option>
@@ -452,6 +699,27 @@ export const LotuSocietyPortalPage: React.FC = () => {
                   </select>
                 </div>
               </div>
+
+              {/* Nhắc nếu mang số lượng khách > 1 từ trang thường sang gói cá nhân */}
+              {isEnhanced && isSinglePaxLocked && totalPax > 1 && (
+                <div className="rounded-[10px] bg-[#fdf8e6] border border-[#ecd590] px-4 py-2.5 text-[12.5px] text-[#4a3b14] flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Lưu ý: Ưu đãi <strong>{selectedProgram.name}</strong> áp dụng cho{' '}
+                    <strong>01 hành khách chính chủ</strong> trên mỗi đặt chỗ (đang chọn {totalPax} khách).
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSearchCriteria({
+                        passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
+                      })
+                    }
+                    className="font-bold text-[#006885] underline shrink-0"
+                  >
+                    Đặt về 01 khách
+                  </button>
+                </div>
+              )}
 
               {/* Row 4: Left Recent Search Chip + Right Mã khuyến mại & Tìm chuyến bay CTA */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
@@ -521,7 +789,7 @@ export const LotuSocietyPortalPage: React.FC = () => {
                         : 'bg-[#b3b3b3] text-[#666666] hover:bg-[#a1a1a1]'
                     }`}
                   >
-                    Tìm chuyến bay
+                    {submitBtnLabel}
                   </button>
                 </div>
               </div>
@@ -538,7 +806,7 @@ export const LotuSocietyPortalPage: React.FC = () => {
                   pushToast({
                     type: 'error',
                     title: 'Không tìm thấy mã đặt chỗ',
-                    description: 'Gợi ý mã mẫu: VN8K2P (NGUYEN), VN4FPT (LE), VN60SR (PHAM).',
+                    description: 'Vui lòng kiểm tra lại mã đặt chỗ và họ hành khách (không dấu).',
                   });
                   return;
                 }
@@ -681,6 +949,20 @@ export const LotuSocietyPortalPage: React.FC = () => {
           onClose={() => setPassengerModalOpen(false)}
         />
       )}
+
+      <FastTrackEnrollDrawer
+        open={enrollDrawerOpen}
+        initialProgram={selectedProgramCode}
+        sourceContext="PROGRAM"
+        onClose={() => setEnrollDrawerOpen(false)}
+        onSuccess={(code) => {
+          pushToast({
+            type: 'success',
+            title: `Đã gửi hồ sơ ${LOTUS_PROGRAMS[code].name}`,
+            description: 'Cổng đặt vé đã cập nhật trạng thái mới nhất.',
+          });
+        }}
+      />
     </div>
   );
 };

@@ -156,8 +156,13 @@ export const LoginModal: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              const target = loginReturnPath;
               closeLoginModal();
-              navigate(ROUTES.REGISTER);
+              navigate(
+                target
+                  ? `${ROUTES.REGISTER}?returnUrl=${encodeURIComponent(target)}`
+                  : ROUTES.REGISTER
+              );
             }}
             className="font-bold text-[#006885] hover:underline"
           >

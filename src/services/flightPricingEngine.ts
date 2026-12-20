@@ -127,7 +127,7 @@ export function evaluateFarePricing(input: FareEvaluationInput): FareEvaluationR
         appliedPrivilege = {
           type: 'LOTUSOCIETY',
           programCode: targetPreviewCode,
-          label: `${prog.name} — Giá tham chiếu (Ngày cao điểm)`,
+          label: `${prog.name} — Giá ưu đãi dự kiến (Ngày cao điểm)`,
           discountPercentApplied: 0,
           discountAmountVND: 0,
           bonusBaggagePieces,
@@ -140,7 +140,7 @@ export function evaluateFarePricing(input: FareEvaluationInput): FareEvaluationR
         appliedPrivilege = {
           type: 'LOTUSOCIETY',
           programCode: targetPreviewCode,
-          label: `${prog.name} — Giá tham chiếu (Xác thực ở bước tiếp theo)`,
+          label: `${prog.name} — Giá ưu đãi dự kiến (Xác thực ở bước tiếp theo)`,
           discountPercentApplied: prog.discountPercent,
           discountAmountVND: discountTotalVND,
           bonusBaggagePieces,

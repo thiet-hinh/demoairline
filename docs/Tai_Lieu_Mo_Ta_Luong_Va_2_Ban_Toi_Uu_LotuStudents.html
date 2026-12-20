@@ -3,1255 +3,925 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đặc tả Luồng Đăng ký đến Mua vé LotuStudents &amp; 2 Bản Tối ưu</title>
+  <title>Tài liệu Tối ưu Luồng Đăng ký &amp; Mua vé LotuStudents</title>
   <style>
     :root {
       --bg: #ffffff;
-      --bg-subtle: #f7f7f8;
+      --surface: #f7f7f7;
+      --surface-soft: #fafafa;
       --ink: #111111;
-      --ink-secondary: #4b5563;
-      --ink-muted: #6b7280;
-      --border: #e5e7eb;
-      --border-strong: #111111;
-      --border-mid: #d1d5db;
-      --code-bg: #f4f4f5;
-      --code-border: #d4d4d8;
+      --muted: #555555;
+      --line: #d4d4d4;
+      --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
+      font-family: var(--font);
       background: var(--bg);
       color: var(--ink);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.68;
+      font-size: 14px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 248px minmax(0, 1fr);
-      min-height: 100vh;
-    }
-
-    /* Sticky Left Sidebar — Pure white, hairline border */
-    .sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      background: var(--bg);
-      border-right: 1px solid var(--border);
-      padding: 28px 18px 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .doc-meta-side {
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .doc-meta-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-    .doc-meta-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-top: 4px;
-      line-height: 1.35;
-    }
-    .doc-meta-date {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 4px;
-    }
-
-    .toc-section-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      margin: 14px 8px 6px;
-    }
-    .toc a {
-      display: block;
-      text-decoration: none;
-      color: var(--ink-secondary);
-      font-size: 13px;
-      line-height: 1.4;
-      padding: 5px 8px;
-      border-left: 2px solid transparent;
-      margin-bottom: 2px;
-      transition: color 0.12s ease, border-color 0.12s ease;
-    }
-    .toc a:hover {
-      color: var(--ink);
-    }
-    .toc a.active {
-      color: var(--ink);
-      font-weight: 600;
-      border-left-color: var(--ink);
-    }
-    .toc a.sub {
-      padding-left: 18px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-    }
-    .toc a.sub.active {
-      color: var(--ink);
-    }
-
-    .side-actions {
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      gap: 6px;
-    }
-    .btn-mono {
+    .main {
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+      max-width: 1020px;
       width: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--border-mid);
-      border-radius: 6px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-    }
-    .btn-mono:hover {
-      border-color: var(--ink);
-      background: var(--bg-subtle);
-    }
-    .btn-mono.primary {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
-    }
-    .btn-mono.primary:hover {
-      opacity: 0.88;
     }
 
-    /* Main Content Column */
-    .content-wrap {
-      padding: 44px 48px 80px;
-      display: flex;
-      justify-content: center;
-    }
-    .content {
-      width: 100%;
-      max-width: 920px;
-    }
-
-    /* Header */
     .doc-header {
-      padding-bottom: 24px;
       border-bottom: 2px solid var(--ink);
-      margin-bottom: 32px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
     }
+
     .doc-kicker {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-bottom: 8px;
+      color: var(--muted);
     }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 30px;
-      line-height: 1.24;
-      font-weight: 700;
+
+    .doc-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 6px 0 8px;
       letter-spacing: -0.02em;
-      color: var(--ink);
     }
-    .doc-lead {
+
+    .doc-subtitle {
       margin: 0;
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: var(--ink-secondary);
-    }
-    .meta-line {
-      margin-top: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-    }
-    .meta-line strong { color: var(--ink); font-weight: 600; }
-
-    /* Sections */
-    section {
-      margin-bottom: 48px;
-      scroll-margin-top: 28px;
-    }
-    h2 {
-      margin: 0 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--ink);
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-    }
-    h3 {
-      margin: 26px 0 10px;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    p {
-      margin: 0 0 12px;
-      color: var(--ink);
-    }
-    ul, ol {
-      margin: 0 0 14px;
-      padding-left: 20px;
-    }
-    li {
-      margin-bottom: 6px;
-    }
-    li strong { font-weight: 600; }
-
-    /* Neutral Note Block */
-    .note {
-      border-left: 2px solid var(--ink);
-      background: var(--bg-subtle);
-      padding: 12px 16px;
-      margin: 16px 0 20px;
-      font-size: 14px;
-      color: var(--ink);
-    }
-    .note-title {
-      font-weight: 700;
-      margin-bottom: 4px;
+      color: var(--muted);
       font-size: 13.5px;
     }
 
-    /* Inline code / step tags */
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      font-size: 12.5px;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: 4px;
-      padding: 1px 5px;
-      color: var(--ink);
-    }
-    .step-code {
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: var(--code-bg);
-      border: 1px solid var(--code-border);
-      border-radius: 4px;
-      padding: 1px 6px;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    /* Summary Strip — Monochrome, hairline */
-    .summary-strip {
+    .metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin: 20px 0 28px;
+      gap: 10px;
+      margin-bottom: 24px;
     }
-    .summary-cell {
-      padding: 14px 12px 14px 0;
-      border-right: 1px solid var(--border);
+
+    .metric-card {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 6px;
+      padding: 12px 14px;
     }
-    .summary-cell:last-child { border-right: none; }
-    .summary-cell:not(:first-child) { padding-left: 16px; }
-    .summary-val {
-      font-size: 20px;
-      font-weight: 700;
+
+    .metric-val {
+      font-size: 17.5px;
+      font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--ink);
       line-height: 1.2;
     }
-    .summary-lbl {
+
+    .metric-lbl {
       font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 4px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .systems-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .sys-card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px 13px;
+      background: #ffffff;
+    }
+
+    .sys-card.highlight {
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+    }
+
+    .sys-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .sys-name {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 3px 0 4px;
+    }
+
+    .sys-desc {
+      font-size: 12px;
+      color: #333333;
+      line-height: 1.4;
+    }
+
+    section {
+      margin-bottom: 34px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    p { margin: 0 0 10px; }
+
+    ul.clean-list {
+      margin: 6px 0 12px;
+      padding-left: 18px;
+    }
+
+    ul.clean-list li { margin-bottom: 6px; }
+
+    .note-box {
+      border-left: 3px solid var(--ink);
+      background: var(--surface);
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 13px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .scope-line {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin: 8px 0 14px;
+      font-size: 13px;
+    }
+
+    .scope-line b {
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      margin-right: 6px;
+    }
+
+    .diagram-wrap {
+      margin: 14px 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #ffffff;
+    }
+
+    .diagram-caption {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .entity-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .entity-node {
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 9px 9px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+      min-height: 92px;
+    }
+
+    .entity-node.dashed {
+      border-style: dashed;
+      border-color: #666666;
+      background: #fafafa;
+    }
+
+    .entity-node.strong {
+      border-width: 2px;
+      background: #f5f5f5;
+    }
+
+    .entity-step {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 3px;
+    }
+
+    .entity-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .entity-desc {
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #333333;
+    }
+
+    .entity-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    table.compact {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12.5px;
+    }
+
+    table.compact th,
+    table.compact td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.compact th {
+      background: var(--surface);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .compare-scroll {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .linear-compare {
+      min-width: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-headers,
+    .flow-lane {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr);
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .stage-head {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 5px 4px;
+      color: var(--ink);
+    }
+
+    .lane-label {
+      border-radius: 6px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1.5px solid var(--ink);
+    }
+
+    .lane-label small {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .lane-label.old {
+      border-style: dashed;
+      border-color: #666666;
+      background: #fafafa;
+    }
+
+    .lane-label.v1 { background: #ffffff; }
+
+    .lane-label.v2 {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .lane-label.v2 small { color: #d4d4d4; }
+
+    .cmp-node {
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 8px 8px 9px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 10.5px;
       line-height: 1.35;
     }
 
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      margin: 14px 0 22px;
-      border: 1px solid var(--border);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      line-height: 1.52;
-      background: var(--bg);
-    }
-    thead th {
-      text-align: left;
-      font-weight: 600;
-      font-size: 12.5px;
-      color: var(--ink);
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--ink);
-      padding: 10px 12px;
-      vertical-align: top;
-    }
-    tbody td {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      color: var(--ink);
-    }
-    tbody tr:last-child td { border-bottom: none; }
-    td.num, th.num { text-align: center; width: 46px; }
-
-    /* Monochrome Flow Diagrams */
-    .flow-diagram {
-      border: 1px solid var(--border-mid);
-      background: var(--bg);
-      padding: 18px 20px;
-      margin: 14px 0 12px;
-    }
-    .flow-caption {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-muted);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .flow-stage {
-      margin-bottom: 10px;
-    }
-    .flow-stage-label {
+    .cmp-node b {
       font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-secondary);
-      margin-bottom: 6px;
+      font-weight: 800;
+      color: var(--ink);
+      display: block;
     }
-    .flow-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
-      align-items: stretch;
+
+    .cmp-node.old {
+      border-style: dashed;
+      border-color: #777777;
+      background: #fafafa;
+      color: #333333;
     }
-    .flow-row-seq {
+
+    .cmp-node.v2 {
+      border-width: 2px;
+      background: #f4f4f4;
+    }
+
+    .legend {
       display: flex;
-      flex-wrap: nowrap;
-      align-items: stretch;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
     }
-    .flow-node {
-      flex: 1 1 0;
-      min-width: 0;
-      border: 1px solid var(--border-mid);
-      background: var(--bg);
-      padding: 9px 11px;
-      font-size: 12.5px;
-      line-height: 1.42;
-    }
-    .flow-node.strong {
-      border: 1.5px solid var(--ink);
-      background: var(--bg-subtle);
-    }
-    .flow-node.dashed {
-      border-style: dashed;
-      border-color: #6b7280;
-    }
-    .flow-node .fn-id {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      margin-bottom: 2px;
-    }
-    .flow-node .fn-title {
-      font-weight: 600;
-      color: var(--ink);
-      font-size: 12.5px;
-    }
-    .flow-node .fn-desc {
-      color: var(--ink-secondary);
-      font-size: 11.8px;
-      margin-top: 2px;
-    }
-    .flow-arrow-h {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 0 2px;
-    }
-    .flow-arrow-v {
-      text-align: center;
-      font-size: 12px;
-      color: var(--ink-secondary);
-      margin: 6px 0;
-      letter-spacing: 0.01em;
-    }
-    .flow-arrow-v span {
+
+    .swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
       display: inline-block;
-      padding: 1px 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      font-size: 11px;
-      color: var(--ink);
-      margin-left: 4px;
+      border: 1.5px solid var(--ink);
     }
 
-    /* Collapsible Mermaid Source */
-    details.mermaid-src {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      margin: 8px 0 18px;
-    }
-    details.mermaid-src summary {
-      cursor: pointer;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    details.mermaid-src summary::-webkit-details-marker { display: none; }
-    details.mermaid-src summary:hover {
-      background: var(--bg-subtle);
-      color: var(--ink);
-    }
-    .mermaid-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px 6px;
-      border-top: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-    .copy-btn {
-      border: 1px solid var(--border-mid);
-      background: var(--bg);
-      color: var(--ink);
-      border-radius: 4px;
-      padding: 3px 9px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .copy-btn:hover {
-      border-color: var(--ink);
-      background: var(--bg-subtle);
-    }
-    pre {
-      margin: 0;
-      padding: 12px 14px;
-      background: var(--bg-subtle);
-      border-top: 1px solid var(--border);
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--ink);
+    .swatch.old {
+      border-style: dashed;
+      border-color: #666666;
+      background: #fafafa;
     }
 
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-      margin-top: 40px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
+    .swatch.v2 {
+      border-width: 2px;
+      background: #f4f4f4;
     }
 
-    /* Responsive */
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar {
-        position: relative;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .content-wrap { padding: 24px 18px 60px; }
-      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .summary-cell:nth-child(2) { border-right: none; }
-      .summary-cell:nth-child(3) { padding-left: 0; border-top: 1px solid var(--border); }
-      .summary-cell:nth-child(4) { border-top: 1px solid var(--border); }
-      .flow-row-seq { flex-direction: column; }
-      .flow-arrow-h { justify-content: center; transform: rotate(90deg); }
+    @media (max-width: 900px) {
+      .main { padding: 20px 16px 40px; }
+      .metrics, .systems-grid { grid-template-columns: 1fr; }
+      .entity-flow { grid-template-columns: 1fr; }
+      .entity-arrow { transform: rotate(90deg); height: 16px; }
     }
 
-    /* Print */
     @media print {
-      body { font-size: 11.5px; line-height: 1.5; }
-      .layout { display: block; }
-      .sidebar, details.mermaid-src { display: none !important; }
-      .content-wrap { padding: 0; }
-      .content { max-width: 100%; }
-      .flow-diagram, table, .note { break-inside: avoid; }
-      h2, h3 { break-after: avoid; }
+      .main { max-width: 100%; padding: 0; }
+      section, .diagram-wrap {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="layout">
-    <aside class="sidebar">
-      <div>
-        <div class="doc-meta-side">
-          <div class="doc-meta-label">Tài liệu đặc tả nghiệp vụ</div>
-          <div class="doc-meta-title">Luồng LotuStudents &amp; 2 Bản Tối ưu</div>
-          <div class="doc-meta-date">Cập nhật: 20/12/2026 • UTF-8</div>
+  <main class="main">
+    <header class="doc-header">
+      <div class="doc-kicker">Tài liệu tối ưu trải nghiệm &amp; luồng thao tác</div>
+      <h1>Tối ưu Luồng Đăng ký &amp; Mua vé LotuStudents</h1>
+      <p class="doc-subtitle">Đúng cấu trúc <strong>3 hệ thống mua vé riêng biệt</strong> của Vietnam Airlines, đồng bộ giao diện theo <strong>Form LotuSociates / Cổng LotuSociety</strong> và đối chiếu tuyến tính <strong>Bản Cũ — Bản Mới 1 — Bản Mới 2</strong>.</p>
+    </header>
+
+    <div class="metrics" aria-label="Tóm tắt cải tiến">
+      <div class="metric-card">
+        <div class="metric-val">3 hệ thống</div>
+        <div class="metric-lbl">Tách bạch vé thường, Dặm &amp; LotuSociety</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">15 → 5 mục</div>
+        <div class="metric-lbl">Tạo thẻ nhanh, quay lại đúng trang</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">01 form chuẩn</div>
+        <div class="metric-lbl">Đồng bộ theo Form LotuSociates</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">Giữ chỗ 24h</div>
+        <div class="metric-lbl">Không mất vé khi hồ sơ chờ duyệt</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Nguyên tắc giao diện thống nhất</h2>
+      <ul class="clean-list">
+        <li><strong>Tôn trọng đúng 3 hệ thống mua vé hiện hữu:</strong> Form Trang chủ chỉ phục vụ mua vé thường (không gắn checkbox ưu đãi nhóm giả trên form chính). Bấm liên kết <strong>LotuSociety</strong> sẽ chuyển thẳng sang Cổng đặt vé LotuSociety kèm giữ nguyên chặng bay đã chọn.</li>
+        <li><strong>Đồng bộ giao diện Form LotuSociates trên toàn Cổng ưu đãi:</strong> Cổng LotuSociety và hộp đặt vé trên trang từng chương trình (khi đã xác thực / đang chờ duyệt ở Bản 2) dùng chung một form chuẩn gồm <em>Từ ⇄ Đến, Ngày đi – Ngày về, Hành khách, Hạng dịch vụ, Mã khuyến mại</em>.</li>
+        <li><strong>Trang chương trình đúng trạng thái thực tế:</strong> Chưa đăng ký không hiện form mua vé gây hiểu nhầm. Đã đăng ký mở form đặt vé ngay đầu trang nhưng vẫn giữ đầy đủ chi tiết chương trình.</li>
+        <li><strong>Đăng ký nhóm nào chỉ hiện đúng nhóm đó &amp; đồng bộ tiện ích:</strong> Ẩn tab chương trình khác, kiểm soát chặt độ tuổi / 01 khách chính chủ; Chuông thông báo &amp; Giỏ hàng đồng bộ xuyên suốt mọi màn hình.</li>
+      </ul>
+
+      <div class="systems-grid">
+        <div class="sys-card">
+          <div class="sys-tag">Hệ thống 1</div>
+          <div class="sys-name">Mua vé thường</div>
+          <div class="sys-desc">Form Trang chủ &amp; trang Mua vé (<em>Tiền / Tiền và dặm</em>). Phục vụ khách lẻ và Người cao tuổi 60+ (làm thủ tục tại quầy).</div>
         </div>
-
-        <nav class="toc" id="tocNav">
-          <div class="toc-section-label">Tổng quan</div>
-          <a href="#sec-0">0. Nguyên tắc &amp; phạm vi</a>
-          <a href="#sec-0-sys" class="sub">6 phân hệ hiện hữu</a>
-          <a href="#sec-0-ocr" class="sub">Quy tắc bất biến &amp; OCR</a>
-
-          <div class="toc-section-label">Hiện trạng</div>
-          <a href="#sec-1">I. Luồng Hiện tại (AS-IS)</a>
-          <a href="#sec-1-steps" class="sub">12 bước AS-01..AS-12</a>
-          <a href="#sec-1-pains" class="sub">8 điểm nghẽn hiện trạng</a>
-          <a href="#sec-1-flow" class="sub">Sơ đồ 1: Hiện tại</a>
-
-          <div class="toc-section-label">Đề xuất cải tiến</div>
-          <a href="#sec-2">II. Bản Tối ưu 1</a>
-          <a href="#sec-2-imp" class="sub">6 cải tiến &amp; đánh đổi</a>
-          <a href="#sec-2-steps" class="sub">9 bước OPT1-01..OPT1-09</a>
-          <a href="#sec-2-flow" class="sub">Sơ đồ 2: Bản 1</a>
-
-          <a href="#sec-3">III. Bản Tối ưu 2</a>
-          <a href="#sec-3-imp" class="sub">5 nâng cấp &amp; 4 chốt chặn</a>
-          <a href="#sec-3-steps" class="sub">10 bước OPT2-01..OPT2-10</a>
-          <a href="#sec-3-flow" class="sub">Sơ đồ 3: Bản 2</a>
-
-          <div class="toc-section-label">Tổng hợp</div>
-          <a href="#sec-4">IV. Ma trận &amp; Lộ trình</a>
-        </nav>
+        <div class="sys-card">
+          <div class="sys-tag">Hệ thống 2</div>
+          <div class="sys-name">Đổi vé bằng Dặm bay</div>
+          <div class="sys-desc">Luồng hội viên Bông Sen Vàng riêng biệt từ liên kết <em>Dặm bay</em>.</div>
+        </div>
+        <div class="sys-card highlight">
+          <div class="sys-tag">Hệ thống 3 · Trọng tâm tối ưu</div>
+          <div class="sys-name">Cổng đặt vé LotuSociety</div>
+          <div class="sys-desc">Dùng chung Form <strong>LotuSociates</strong> cho cả 3 nhóm định danh: <em>LotuStudents, LotusYouth, LotuSociates</em>.</div>
+        </div>
       </div>
 
-      <div class="side-actions">
-        <button type="button" class="btn-mono primary" onclick="window.print()">In / Xuất PDF (Ctrl+P)</button>
-        <button type="button" class="btn-mono" onclick="toggleMermaid(true)">Mở tất cả mã Mermaid</button>
-        <button type="button" class="btn-mono" onclick="toggleMermaid(false)">Thu gọn mã Mermaid</button>
+      <div class="note-box">
+        <strong>Quy tắc cốt lõi &amp; lý do giữ kiểm duyệt 2 bước:</strong> LotuStudents áp dụng cho học sinh, sinh viên <strong>15–31 tuổi</strong> (giảm 10% giá vé, tặng 01 kiện 23kg, đổi vé lần đầu miễn phí); mỗi mã áp dụng <strong>01 hành khách chính chủ</strong> và nhận cả thẻ SV điện tử, giấy báo nhập học hoặc định danh điện tử. Khác với khách từ 60 tuổi chỉ cần đối chiếu CCCD tại quầy sân bay, tư cách sinh viên chưa có kho tra cứu chung toàn quốc nên cần giữ <strong>duyệt tự động</strong> (khoảng 1 phút cho ảnh rõ nét) kết hợp <strong>nhân viên kiểm tra</strong> (tránh đánh trượt oan tân sinh viên hoặc du học sinh).
       </div>
-    </aside>
+    </section>
 
-    <main class="content-wrap">
-      <article class="content">
-        <header class="doc-header">
-          <div class="doc-kicker">Vietnam Airlines • Đặc tả Luồng Nghiệp vụ &amp; Cải tiến Trải nghiệm</div>
-          <h1>Luồng Đăng ký đến Mua vé LotuStudents &amp; 2 Bản Tối ưu trên Hệ thống Hiện hữu</h1>
-          <p class="doc-lead">Đặt trong khuôn khổ luồng trải nghiệm dùng chung không thiên vị một nhóm khách hàng đơn lẻ (áp dụng thống nhất cho LotuStudents, LotusYouth, LotuSociates và Người cao tuổi 60+). Tài liệu mô tả xuyên suốt LotuStudents (15–31 tuổi) vì bao phủ đầy đủ OCR, nhân viên kiểm duyệt thủ công, quyền lợi hành lý và giữ chỗ PNR tạm thời 12–24 giờ.</p>
-          <div class="meta-line">
-            <span><strong>Cập nhật:</strong> 20/12/2026</span>
-            <span><strong>Định dạng:</strong> Văn bản tự chứa (UTF-8)</span>
-            <span><strong>Đồng bộ:</strong> Mã nguồn <code>demo_lotustudent</code> &amp; <code>docs/*.docx</code></span>
-          </div>
-        </header>
+    <section>
+      <h2>I. Bản Cũ — Luồng Hiện tại &amp; Điểm nghẽn</h2>
+      <p>Khách hàng đi vòng qua nhiều trang rời rạc giữa Trang chủ, trang hồ sơ, form đăng ký 15 mục và cổng đặt vé riêng kiểu cũ 1 cột.</p>
 
-        <div class="summary-strip">
-          <div class="summary-cell">
-            <div class="summary-val">15 → 5</div>
-            <div class="summary-lbl">Mục đăng ký BSV chuẩn IATA (giảm 66,7%)</div>
+      <div class="diagram-wrap">
+        <div class="diagram-caption">Sơ đồ thực thể — Luồng Bản Cũ</div>
+        <div class="entity-flow">
+          <div class="entity-node dashed">
+            <div class="entity-step">Chặng 1</div>
+            <div class="entity-name">Trang chủ &amp; Menu</div>
+            <div class="entity-desc">Nút LotuSociety đẩy về trang hồ sơ; ẩn sau 3 tầng menu.</div>
           </div>
-          <div class="summary-cell">
-            <div class="summary-val">8 → 3</div>
-            <div class="summary-lbl">Bước tìm &amp; áp ưu đãi nhóm</div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node dashed">
+            <div class="entity-step">Chặng 2</div>
+            <div class="entity-name">Trang chương trình</div>
+            <div class="entity-desc">Nút đăng ký tĩnh; đã duyệt quay lại vẫn kêu gọi đăng ký.</div>
           </div>
-          <div class="summary-cell">
-            <div class="summary-val">7 → 1</div>
-            <div class="summary-lbl">Chạm khôi phục lỗi hết phiên SSO</div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node dashed">
+            <div class="entity-step">Chặng 3</div>
+            <div class="entity-name">Tạo thẻ 15 mục</div>
+            <div class="entity-desc">Tách rời luồng đặt vé; gõ tay trường &amp; hạn thẻ.</div>
           </div>
-          <div class="summary-cell">
-            <div class="summary-val">12–24h</div>
-            <div class="summary-lbl">Giữ chỗ PNR khi chờ duyệt tay (bay cách ≥ 48h)</div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node dashed">
+            <div class="entity-step">Chặng 4</div>
+            <div class="entity-name">Chờ xét duyệt</div>
+            <div class="entity-desc">Khóa mua vé tối đa 24h; ảnh mờ không báo sớm.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node dashed">
+            <div class="entity-step">Chặng 5</div>
+            <div class="entity-name">Cổng LotuSociety cũ</div>
+            <div class="entity-desc">Bắt nhập lại chặng bay; bảng vé 1 cột nặng ảnh.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node dashed">
+            <div class="entity-step">Chặng 6</div>
+            <div class="entity-name">Chuông &amp; Giỏ</div>
+            <div class="entity-desc">Thiếu đồng bộ giữa các trang đặt vé &amp; Cổng.</div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="clean-list">
+        <li><strong>Chuyển hướng vòng vèo:</strong> Bấm <em>LotuSociety</em> trên form Trang chủ bị dẫn về trang hồ sơ thay vì vào thẳng Cổng đặt vé.</li>
+        <li><strong>Trang chương trình không đổi theo trạng thái:</strong> Hội viên đã duyệt quay lại vẫn bị yêu cầu đăng ký.</li>
+        <li><strong>Biểu mẫu dài (15 mục) &amp; nhập tay giấy tờ:</strong> Ảnh mờ không báo sớm, gửi lỗi phải nộp lại từ đầu.</li>
+        <li><strong>Khóa cứng mua vé khi chờ duyệt:</strong> Hồ sơ đặc biệt chờ kiểm tra dễ mất vé giá tốt.</li>
+        <li><strong>Bảng chuyến bay Cổng cũ rối mắt:</strong> Chỉ hiện 1 hạng đơn lẻ kèm 3 ảnh quảng cáo lớn, khó so sánh giá.</li>
+        <li><strong>Thiếu theo dõi tập trung:</strong> Chuông thông báo &amp; Giỏ hàng không đồng bộ trên Cổng và các bước đặt vé.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>II. Bản Mới 1 — Liên thông Cổng, Form LotuSociates Đồng bộ &amp; Đơn nhiệm</h2>
+      <div class="scope-line">
+        <b>Phạm vi kỹ thuật</b>Chỉ tinh chỉnh điều hướng giữa Trang chủ và Cổng đặt vé LotuSociety, đồng bộ Form LotuSociates, rút gọn biểu mẫu và đồng bộ Chuông/Giỏ hàng; giữ nguyên 3 hệ thống đặt vé hiện hữu.
+      </div>
+
+      <div class="diagram-wrap">
+        <div class="diagram-caption">Sơ đồ thực thể — Luồng Bản Mới 1</div>
+        <div class="entity-flow">
+          <div class="entity-node">
+            <div class="entity-step">Chặng 1</div>
+            <div class="entity-name">Liên thông 1 chạm</div>
+            <div class="entity-desc">Bấm LotuSociety trên form chính sang thẳng Cổng (giữ chặng).</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node">
+            <div class="entity-step">Chặng 2</div>
+            <div class="entity-name">Cổng &amp; Trang đúng TT</div>
+            <div class="entity-desc">Chưa ĐK: ẩn form mua. Đã ĐK: mở form LotuSociates + đủ chi tiết.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node">
+            <div class="entity-step">Chặng 3</div>
+            <div class="entity-name">5 mục &amp; đơn nhiệm</div>
+            <div class="entity-desc">Tạo thẻ gọn, quay lại đúng nơi; ẩn tab khác, lọc ảnh sớm.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node">
+            <div class="entity-step">Chặng 4</div>
+            <div class="entity-name">Chờ duyệt rõ ràng</div>
+            <div class="entity-desc">Giữ thông báo tiến độ; duyệt xong báo ngay qua Chuông.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node">
+            <div class="entity-step">Chặng 5</div>
+            <div class="entity-name">Bảng 3 khoang mới</div>
+            <div class="entity-desc">Đồng bộ 3 khoang ngang; nhắc rõ 01 khách chính chủ.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node">
+            <div class="entity-step">Chặng 6</div>
+            <div class="entity-name">Chuông &amp; Giỏ đồng bộ</div>
+            <div class="entity-desc">Chung trên Cổng, Trang chủ, di động &amp; 6 bước đặt vé.</div>
+          </div>
+        </div>
+      </div>
+
+      <table class="compact">
+        <thead>
+          <tr>
+            <th style="width: 24%;">Hạng mục</th>
+            <th style="width: 44%;">Thay đổi trên luồng &amp; giao diện</th>
+            <th style="width: 32%;">Lợi ích cho khách hàng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Tách đúng 3 hệ thống</strong></td>
+            <td>Gỡ checkbox ưu đãi giả khỏi form vé thường; nút <em>LotuSociety</em> dẫn thẳng sang Cổng đặt vé kèm giữ nguyên chặng bay.</td>
+            <td>Không hiểu nhầm hệ thống, đi thẳng tới đúng nơi mua vé ưu đãi.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Đồng bộ Form LotuSociates</strong></td>
+            <td>Cổng LotuSociety và hộp đặt vé trên trang chương trình dùng chung 1 giao diện chuẩn (<em>Từ ⇄ Đến, Ngày, Khách, Hạng dịch vụ</em>).</td>
+            <td>Trải nghiệm nhất quán cho cả Sinh viên, Khách trẻ &amp; Doanh nghiệp.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Trang đúng trạng thái</strong></td>
+            <td>Chưa đăng ký chỉ xem chi tiết &amp; nút Đăng ký. Đã đăng ký đặt vé ngay đầu trang và vẫn giữ đủ chi tiết chương trình.</td>
+            <td>Đúng quy định nghiệp vụ, dễ xem lại quyền lợi bất cứ lúc nào.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Đăng ký 5 mục đơn nhiệm</strong></td>
+            <td>Rút 15 → 5 mục, quay lại đúng chương trình/Cổng; ẩn tab nhóm khác và nhắc độ nét ảnh sớm.</td>
+            <td>Giảm ngại thủ tục, hạn chế lỗi gửi ảnh mờ.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Bảng 3 khoang ngang mới</strong></td>
+            <td>Thay giao diện 1 cột nặng ảnh của Cổng cũ bằng 3 khoang ngang gọn rõ, làm nổi bật hạng đã chọn từ form.</td>
+            <td>So sánh hạng vé &amp; mức ưu đãi nhanh trên cùng một hàng.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Chuông &amp; Giỏ toàn cục</strong></td>
+            <td>Đồng bộ Chuông thông báo &amp; Giỏ hàng trên Cổng LotuSociety, Trang chủ, di động và các bước đặt vé; lưu đã đọc.</td>
+            <td>Theo dõi hồ sơ &amp; hành trình tập trung xuyên suốt.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>III. Bản Mới 2 — Xem Giá Dự kiến Sớm, Kích hoạt Tại chỗ &amp; Giữ chỗ 24 Giờ</h2>
+      <div class="scope-line">
+        <b>Phạm vi kỹ thuật</b>Kế thừa toàn bộ Bản Mới 1, bổ sung xem giá ưu đãi dự kiến từ Cổng LotuSociety sang bảng 3 khoang, kích hoạt thẻ kèm tự điền thông tin từ ảnh tại bước Hành khách và giữ mã đặt chỗ 24 giờ khi hồ sơ chờ duyệt.
+      </div>
+
+      <div class="diagram-wrap">
+        <div class="diagram-caption">Sơ đồ thực thể — Luồng Bản Mới 2</div>
+        <div class="entity-flow">
+          <div class="entity-node strong">
+            <div class="entity-step">Chặng 1</div>
+            <div class="entity-name">Liên thông Cổng sớm</div>
+            <div class="entity-desc">Chưa ĐK vẫn sang Cổng xem lịch bay &amp; giá ưu đãi dự kiến.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node strong">
+            <div class="entity-step">Chặng 2</div>
+            <div class="entity-name">Form LotuSociates+</div>
+            <div class="entity-desc">Chọn chương trình, chặng bay &amp; Hạng dịch vụ ngay trên Cổng.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node strong">
+            <div class="entity-step">Chặng 3</div>
+            <div class="entity-name">Bảng 3 khoang dự kiến</div>
+            <div class="entity-desc">Hiện giá gốc gạch ngang &amp; giá ưu đãi dự kiến trước khi nộp thẻ.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node strong">
+            <div class="entity-step">Chặng 4</div>
+            <div class="entity-name">Tại chỗ + Tự điền</div>
+            <div class="entity-desc">Kích hoạt thẻ từ Hành khách #1, tải ảnh tự điền trường &amp; hạn.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node strong">
+            <div class="entity-step">Chặng 5</div>
+            <div class="entity-name">Giữ chỗ 24 giờ</div>
+            <div class="entity-desc">Hồ sơ chờ duyệt vẫn giữ giá; cần bổ sung vẫn giữ cùng mã.</div>
+          </div>
+          <div class="entity-arrow">→</div>
+          <div class="entity-node strong">
+            <div class="entity-step">Chặng 6</div>
+            <div class="entity-name">Giỏ hàng &amp; Chuông</div>
+            <div class="entity-desc">Gom cả vé đang chọn lẫn mã giữ chỗ 24h để thanh toán ngay.</div>
+          </div>
+        </div>
+      </div>
+
+      <table class="compact">
+        <thead>
+          <tr>
+            <th style="width: 26%;">Nâng cấp bổ sung</th>
+            <th style="width: 42%;">Cách hoạt động trên luồng</th>
+            <th style="width: 32%;">Điểm cải thiện nổi bật</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Giá dự kiến trên Cổng</strong></td>
+            <td>Từ Cổng LotuSociety (hoặc link phụ ở trang chương trình), khách chưa đăng ký vẫn xem được giá gốc gạch ngang &amp; giá ưu đãi dự kiến.</td>
+            <td>Thấy rõ quyền lợi thực tế để có động lực đăng ký.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Kích hoạt tại Hành khách #1</strong></td>
+            <td>Lấy sẵn thông tin vừa nhập ở bước Hành khách để mở thẻ ngay tại chỗ, không phải thoát sang trang khác.</td>
+            <td>Liền mạch từ chọn chuyến bay tới thanh toán.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Tải ảnh trước, tự điền</strong></td>
+            <td>Đưa khung tải ảnh lên đầu để tự điền tên trường và ngày hết hạn; tách rõ trạng thái Đang kiểm tra khi tự duyệt.</td>
+            <td>Giảm gõ tay sai sót, không nháy sai giữ chỗ 24h.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Giữ chỗ 24 giờ khi chờ duyệt</strong></td>
+            <td>Hồ sơ cần kiểm tra thêm vẫn giữ mã đặt chỗ 24 giờ (mở cả trên Cổng LotuSociety &amp; trang chương trình).</td>
+            <td>Không mất vé giá rẻ trong thời gian chờ duyệt.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Cứu đơn cùng mã đặt chỗ</strong></td>
+            <td>Cần bổ sung ảnh vẫn giữ nguyên ghế để nộp lại 01 lần hoặc đổi sang gói Khách trẻ / Phổ thông.</td>
+            <td>Giữ trọn đơn hàng, giảm bỏ cuộc ở phút cuối.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note-box">
+        <strong>4 điều kiện mở giữ chỗ 24 giờ:</strong> (1) SĐT &amp; Email hợp lệ · (2) Tối đa 01 mã đang chờ / tài khoản · (3) Ảnh rõ nét qua bước kiểm tra ban đầu · (4) Ngày bay cách thời điểm đặt từ 48 giờ trở lên.
+      </div>
+    </section>
+
+    <section>
+      <h2>IV. So sánh &amp; Đối chiếu Trực quan 3 Luồng</h2>
+      <p>Đọc ngang để thấy trọn một hành trình; đọc dọc từng chặng để đối chiếu nhanh giữa <strong>Bản Cũ</strong>, <strong>Bản Mới 1</strong> và <strong>Bản Mới 2</strong>.</p>
+
+      <div class="diagram-wrap">
+        <div class="diagram-caption">Sơ đồ tuyến tính đối chiếu song song 3 luồng qua 6 chặng</div>
+        <div class="compare-scroll">
+          <div class="linear-compare">
+            <div class="stage-headers">
+              <div class="stage-head">Phiên bản</div>
+              <div class="stage-head">1. Vào Cổng</div>
+              <div></div>
+              <div class="stage-head">2. Form &amp; Trang CT</div>
+              <div></div>
+              <div class="stage-head">3. Thẻ &amp; Giấy tờ</div>
+              <div></div>
+              <div class="stage-head">4. Chờ xét duyệt</div>
+              <div></div>
+              <div class="stage-head">5. Bảng chuyến bay</div>
+              <div></div>
+              <div class="stage-head">6. Chuông &amp; Giỏ</div>
+            </div>
+
+            <div class="flow-lane">
+              <div class="lane-label old">
+                Bản Cũ
+                <small>Hiện tại</small>
+              </div>
+              <div class="cmp-node old">
+                <b>Đi vòng hồ sơ</b>
+                Ẩn 3 tầng menu; nút LotuSociety về trang hồ sơ.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node old">
+                <b>Rời rạc, tĩnh</b>
+                Đã duyệt quay lại vẫn kêu gọi đăng ký.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node old">
+                <b>15 mục rời rạc</b>
+                Gõ tay trường; ảnh mờ không báo sớm.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node old">
+                <b>Khóa mua vé</b>
+                Phải chờ duyệt xong mới được chọn vé ưu đãi.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node old">
+                <b>1 cột nặng ảnh</b>
+                Cổng cũ bắt nhập lại chặng; khó so sánh giá.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node old">
+                <b>Thiếu đồng bộ</b>
+                Cổng &amp; bước đặt vé không có Chuông/Giỏ chung.
+              </div>
+            </div>
+
+            <div class="flow-lane">
+              <div class="lane-label v1">
+                Bản Mới 1
+                <small>Tinh gọn luồng</small>
+              </div>
+              <div class="cmp-node">
+                <b>Sang thẳng Cổng</b>
+                Giữ nguyên chặng bay; tách bạch vé thường.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node">
+                <b>Form LotuSociates</b>
+                Đồng bộ 1 form (có Hạng dịch vụ); đúng trạng thái.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node">
+                <b>5 mục đơn nhiệm</b>
+                Quay lại đúng Cổng/trang, ẩn tab khác, lọc ảnh sớm.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node">
+                <b>Theo dõi rõ ràng</b>
+                Duyệt xong báo qua Chuông để mở lại đặt vé.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node">
+                <b>3 khoang ngang mới</b>
+                So sánh nhanh; nhắc rõ 01 khách chính chủ.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node">
+                <b>Đồng bộ toàn cục</b>
+                Chung Chuông &amp; Giỏ mọi trang, lưu đã đọc.
+              </div>
+            </div>
+
+            <div class="flow-lane">
+              <div class="lane-label v2">
+                Bản Mới 2
+                <small>Giữ chỗ 24 giờ</small>
+              </div>
+              <div class="cmp-node v2">
+                <b>Vào Cổng sớm</b>
+                Chưa ĐK vẫn sang Cổng xem lịch bay &amp; giá dự kiến.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node v2">
+                <b>Form LotuSociates+</b>
+                Chọn 3 nhóm, Hạng dịch vụ &amp; link phụ xem giá sớm.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node v2">
+                <b>Tại chỗ + Tự điền</b>
+                Mở thẻ tại Hành khách #1, tải ảnh tự điền.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node v2">
+                <b>Giữ chỗ 24 giờ</b>
+                Giữ giá khi chờ duyệt; bổ sung cùng mã đặt chỗ.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node v2">
+                <b>3 khoang giá dự kiến</b>
+                Hiện giá gốc gạch ngang &amp; gợi ý đổi gói nếu lệch.
+              </div>
+              <div class="entity-arrow">→</div>
+              <div class="cmp-node v2">
+                <b>Gom mã giữ chỗ</b>
+                Giỏ hàng hiển thị cả vé chọn &amp; mã chờ 24h.
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- SECTION 0 -->
-        <section id="sec-0">
-          <h2>0. Tổng quan &amp; Nguyên tắc Thiết kế Dùng chung</h2>
-          <p>Theo số liệu năm 2026 (Công văn 1905/TCTHK-TTBSP), doanh thu <strong>LotuStudents</strong> ước đạt <strong>260 tỷ VNĐ</strong>, trong đó kênh trực tuyến tăng từ <strong>7 tỷ lên 70 tỷ VNĐ</strong> (hơn 14.000 sinh viên hưởng chính sách, khoảng 2.000 hồ sơ mới mỗi tháng tại gần 1.700 trường). Mục tiêu năm 2027 đưa doanh thu trực tuyến LotuStudents lên <strong>200 tỷ VNĐ</strong>, LotuSociates lên <strong>300 tỷ VNĐ</strong> và Lotusmiles lên <strong>250 tỷ VNĐ</strong>.</p>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch old"></span> Điểm nghẽn ở Bản Cũ</span>
+          <span class="legend-item"><span class="swatch"></span> Cải tiến tinh gọn ở Bản Mới 1</span>
+          <span class="legend-item"><span class="swatch v2"></span> Nâng cấp giữ chuyển đổi ở Bản Mới 2</span>
+        </div>
+      </div>
 
-          <div class="note">
-            <div class="note-title">Nguyên tắc giao diện thống nhất (cập nhật 20/12/2026)</div>
-            Không treo dải quảng cáo riêng của Sinh viên cố định dưới khung tìm vé Trang chủ, không ghim thêm mục cấp 1 thứ 8 gây tràn màn hình laptop phổ thông (<code>1366×768</code>), và không gắn nhãn chương trình đơn lẻ ở hộp tài khoản góc dưới trái. Trong <em>Khám Phá → Ưu đãi</em> gom về 1 đầu mối chung; trong mục con <em>Lotusmiles</em> hiển thị nhóm <strong>LotuSociety</strong> bằng tên ngắn gọn (<code>LotuStudents</code>, <code>LotusYouth</code>, <code>LotuSociates</code>). Trang chương trình và tài khoản bắt buộc thích ứng đúng trạng thái hồ sơ để hội viên đã xác thực mua vé được ngay.
-          </div>
-
-          <h3 id="sec-0-sys">0.2. Bản đồ 6 phân hệ hiện hữu được kế thừa</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:90px">Mã</th>
-                  <th style="width:240px">Phân hệ hiện hữu</th>
-                  <th>Vai trò trong luồng</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="step-code">SYS-1</span></td>
-                  <td><strong>AEM CMS</strong> (<code>vietnamairlines.com</code>)</td>
-                  <td>Trang chủ, thanh điều hướng trái, khung tìm vé <code>#bookingSection</code>, các trang chi tiết chương trình.</td>
-                </tr>
-                <tr>
-                  <td><span class="step-code">SYS-2</span></td>
-                  <td><strong>Lotusmiles CRM &amp; SSO</strong></td>
-                  <td>Tạo hội viên hạng <code>Register</code>, chuẩn tên IATA (Họ / Đệm &amp; Tên, tối đa 25 ký tự in thẻ), cấp phiên đăng nhập SSO.</td>
-                </tr>
-                <tr>
-                  <td><span class="step-code">SYS-3</span></td>
-                  <td><strong>LotuSociety Verification &amp; Admin Queue</strong></td>
-                  <td>Xét độ tuổi, nhận ảnh giấy tờ, chạy OCR tầng 1 và chuyển hồ sơ ngoại lệ sang nhân viên kiểm duyệt tầng 2 (SLA ≤ 24 giờ).</td>
-                </tr>
-                <tr>
-                  <td><span class="step-code">SYS-4</span></td>
-                  <td><strong>LotuSociety Sub-Portal</strong></td>
-                  <td>Cung cấp bảng giá ưu đãi định danh (CUG) và chính sách hành khách chính chủ.</td>
-                </tr>
-                <tr>
-                  <td><span class="step-code">SYS-5</span></td>
-                  <td><strong>Sabre Digital Connect / VNDX</strong></td>
-                  <td>Tìm chuyến bay, tính thuế phí, thanh toán, xuất PNR/vé điện tử <code>738-...</code>, có sẵn tính năng giữ chỗ trả sau (<code>TTL Hold</code>).</td>
-                </tr>
-                <tr>
-                  <td><span class="step-code">SYS-6</span></td>
-                  <td><strong>UseInsider CDP / MarTech</strong></td>
-                  <td>Đã nhúng sẵn trên website VNA; hỗ trợ Chuông thông báo, Web Push và dẫn link quay lại đúng chặng bay / thanh toán.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 id="sec-0-ocr">0.3. Quy tắc nghiệp vụ bất biến &amp; lý do giữ OCR + Người duyệt</h3>
-          <ul>
-            <li><strong>Quyền lợi LotuStudents (15–31 tuổi):</strong> Giảm 10% giá mùa và thêm 10% giá chiến thuật (nội địa &amp; quốc tế TQ34/TQ6); tặng thêm <strong>01 kiện hành lý ký gửi 23kg</strong>; miễn phí đổi vé lần đầu (ngày &amp; chặng); miễn phí hoàn vé khi trượt thị thực; giảm đến 50% hành lý/ghế mua thêm; tặng mã mua lại 20% sau chuyến bay đủ điều kiện. Khóa 01 khách chính chủ/PNR, hiệu lực tối đa 18 tháng.</li>
-            <li><strong>Giấy tờ hợp lệ (2027):</strong> Thẻ HS/SV còn hạn, Thẻ sinh viên điện tử, Giấy báo nhập học, Visa du học, Thư xác nhận khóa học chính quy ≥ 3 tháng, và ảnh VNeID mức 2 (kèm giấy tờ học tập).</li>
-            <li><strong>Vì sao bắt buộc giữ cả OCR và nhân viên duyệt thủ công:</strong> Khác với Người cao tuổi (60+) chỉ cần kiểm tra năm sinh trên CCCD tại quầy sân bay (khóa Online Check-in), LotuStudents không thể chứng minh tư cách sinh viên chỉ bằng CCCD, vẫn mở Online Check-in và hưởng +23kg suốt 18 tháng. Việt Nam chưa có API dữ liệu sinh viên thống nhất, còn giấy tờ tân sinh viên/du học sinh rất đa dạng. Bỏ người duyệt sẽ đánh trượt oan khách thật; bỏ kiểm duyệt trước xuất vé sẽ gây thất thoát doanh thu. Thực tế năm 2026, OCR tự động đạt gần 80% (~1 phút, mục tiêu 2027 ≥ 85%), phần còn lại do nhân viên duyệt và hậu kiểm mẫu 10%.</li>
-          </ul>
-        </section>
-
-        <!-- SECTION I: AS-IS -->
-        <section id="sec-1">
-          <h2>I. Luồng Hiện tại (AS-IS)</h2>
-
-          <h3 id="sec-1-steps">1.1. Đặc tả tuần tự 12 bước (AS-01 đến AS-12)</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:92px">Mã bước</th>
-                  <th style="width:130px">Giai đoạn</th>
-                  <th>Mô tả hiện trạng</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><span class="step-code">AS-01</span></td><td>Tiếp cận</td><td>Vào Trang chủ. Khung <code>#bookingSection</code> chỉ có 5 tab đặt vé thường, chưa có tùy chọn ưu đãi theo nhóm khách hàng.</td></tr>
-                <tr><td><span class="step-code">AS-02</span></td><td>Tiếp cận</td><td>Tự mở 3 tầng menu (<code>Khám Phá → Ưu đãi → LotuSociety</code>), vào <code>/lotustudents-offers</code> và bấm Đăng ký.</td></tr>
-                <tr><td><span class="step-code">AS-03</span></td><td>Đăng ký BSV</td><td>Biểu mẫu <code>/vn/vi/lotusmiles/enroll-new</code> yêu cầu <strong>15 mục</strong> (12 ô cá nhân + 3 mục mật khẩu 5 quy tắc &amp; Captcha).</td></tr>
-                <tr><td><span class="step-code">AS-04</span></td><td>Định danh</td><td>Đăng nhập SSO → vào <code>/account/lotusociety</code> → chọn <code>LotuStudents</code> → mở biểu mẫu nộp hồ sơ.</td></tr>
-                <tr><td><span class="step-code">AS-05</span></td><td>Nộp hồ sơ</td><td>Tự gõ tay <code>Tên trường</code>, <code>Ngày hết hạn</code>, tải ảnh mặt trước/sau (không kiểm tra độ mờ sớm trên trình duyệt).</td></tr>
-                <tr><td><span class="step-code">AS-06</span></td><td>Xác thực</td><td>Rẽ 3 nhánh: <strong>OCR-A</strong> (tự duyệt ~1 phút); <strong>OCR-B</strong> (duyệt tay ≤ 24h, khóa cứng nút Mua vé); <strong>OCR-C</strong> (báo lỗi ảnh mờ hoặc từ chối, phải làm lại từ đầu).</td></tr>
-                <tr><td><span class="step-code">AS-07</span></td><td>Chuyển cổng</td><td>Bấm Mua vé chuyển sang cổng phụ <code>lotusociety.vietnamairlines.com</code> (dễ dính lỗi <code>ERR-SSO-401</code> báo sai gọi tổng đài <code>1900 1100</code>) và phải nhập lại hành trình.</td></tr>
-                <tr><td><span class="step-code">AS-08</span></td><td>Tìm chuyến</td><td>Chọn chuyến tại <code>/booking/flights</code> (hiển thị 1 cột khoang bay kèm 3 ảnh quảng cáo khoang bay nặng nề).</td></tr>
-                <tr><td><span class="step-code">AS-09</span></td><td>Giỏ hàng</td><td>Tổng hợp tổng tiền sau giảm và +01 kiện 23kg tại <code>/booking/cart</code>.</td></tr>
-                <tr><td><span class="step-code">AS-10</span></td><td>Hành khách</td><td>Tự điền và khóa cứng 01 khách chính chủ theo tài khoản đã xác minh tại <code>/booking/passengers</code>.</td></tr>
-                <tr><td><span class="step-code">AS-11</span></td><td>Bổ trợ &amp; Rà soát</td><td>Xem hành lý miễn cước, chọn ghế/dịch vụ tại <code>/booking/extras</code> → <code>/booking/review</code>.</td></tr>
-                <tr><td><span class="step-code">AS-12</span></td><td>Thanh toán</td><td>Thanh toán thẻ/QR trong 15 phút tại <code>/booking/payment</code> → Sabre xuất PNR và vé điện tử.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 id="sec-1-pains">1.2. 8 điểm nghẽn hiện trạng &amp; dẫn chứng</h3>
-          <ol>
-            <li><strong>Lối vào ẩn sâu 3 tầng menu &amp; khó mở rộng:</strong> Khách mới khó thấy ưu đãi; nếu treo dải quảng cáo cố định cho riêng Sinh viên trên Trang chủ lại gây thiên vị và không mở rộng được cho đối tác mới.</li>
-            <li><strong>Trang ưu đãi tĩnh vẫn kêu gọi đăng ký dù hội viên đã xác thực:</strong> Mở <code>/lotusociety/lotustudents</code> (hay <code>lotusyouth</code>, <code>lotusociates</code>) khi đã duyệt vẫn hiện nút <em>Đăng ký / Xác minh</em>; nút <em>Mua vé</em> ở trang tổng quan tài khoản lại dẫn vòng về trang hồ sơ thay vì mở khung đặt vé ngay.</li>
-            <li><strong>Biểu mẫu đăng ký BSV dài 15 mục:</strong> Theo benchmark Baymard Institute, biểu mẫu 11–15 trường khiến ~17% người dùng bỏ cuộc (ngưỡng tối ưu là 6–8 trường).</li>
-            <li><strong>Buộc xác thực xong mới thấy giá ưu đãi:</strong> Chặn khách đang dò giá cùng bạn bè hoặc chưa cầm sẵn thẻ sinh viên.</li>
-            <li><strong>Gõ tay tên trường, lỗi đảo họ/tên &amp; thiếu lọc ảnh mờ sớm:</strong> Viết tắt tên trường làm trượt đối khớp và đẩy oan hồ sơ sang duyệt thủ công.</li>
-            <li><strong>Khóa đặt chỗ suốt thời gian chờ duyệt tay (≤ 24 giờ):</strong> Tân sinh viên có giấy báo nhập học hoặc du học sinh dễ mất vé giá rẻ khi chờ.</li>
-            <li><strong>Lỗi hết phiên SSO báo sai gọi 1900 1100:</strong> Tài khoản để lâu dễ gặp vòng lặp tải lại (7 bước xử lý), mất chặng bay đang tìm.</li>
-            <li><strong>Thiếu hướng dẫn ngữ cảnh cho nhóm bạn &amp; phụ huynh:</strong> Gói chính chủ khóa 01 khách/PNR nhưng chưa giải đáp hay hỗ trợ mời bạn khi chọn ≥ 2 khách.</li>
-          </ol>
-
-          <h3 id="sec-1-flow">1.3. Sơ đồ 1 — Luồng Hiện tại (AS-IS)</h3>
-          <div class="flow-diagram">
-            <div class="flow-caption">Sơ đồ 1 · Luồng hiện trạng (khớp 1:1 bảng AS-01 đến AS-12)</div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Chặng 1 — Tiếp cận &amp; Tạo tài khoản (SYS-1 / SYS-2)</div>
-              <div class="flow-row-seq">
-                <div class="flow-node">
-                  <div class="fn-id">AS-01</div>
-                  <div class="fn-title">Trang chủ (5 tab thường)</div>
-                  <div class="fn-desc">Chưa có tùy chọn ưu đãi nhóm</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">AS-02</div>
-                  <div class="fn-title">Mở 3 tầng menu</div>
-                  <div class="fn-desc">Trang tĩnh luôn kêu gọi đăng ký</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">AS-03</div>
-                  <div class="fn-title">Đăng ký 15 mục</div>
-                  <div class="fn-desc">Biểu mẫu dài, rời luồng đặt vé</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">AS-04</div>
-                  <div class="fn-title">SSO → Hồ sơ</div>
-                  <div class="fn-desc">Vào trang nộp giấy tờ</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>AS-05: Gõ tay Tên trường/Hạn + Tải ảnh (chưa lọc mờ)</span></div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Chặng 2 — Xác thực OCR + Người duyệt (SYS-3)</div>
-              <div class="flow-row">
-                <div class="flow-node strong">
-                  <div class="fn-id">OCR-A (~1 phút)</div>
-                  <div class="fn-title">Tự động duyệt đạt</div>
-                  <div class="fn-desc">Gắn trạng thái VERIFIED (18 tháng)</div>
-                </div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">OCR-B (≤ 24 giờ)</div>
-                  <div class="fn-title">Người duyệt thủ công</div>
-                  <div class="fn-desc">Khóa cứng nút Mua vé suốt lúc chờ</div>
-                </div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">OCR-C (Lỗi)</div>
-                  <div class="fn-title">Ảnh mờ / Từ chối</div>
-                  <div class="fn-desc">Phải quay lại AS-05 khai báo từ đầu</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>Chỉ mở luồng mua vé khi đã VERIFIED</span></div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Chặng 3 — Chuyển cổng &amp; Đặt vé (SYS-4 / SYS-5)</div>
-              <div class="flow-row-seq">
-                <div class="flow-node dashed">
-                  <div class="fn-id">AS-07</div>
-                  <div class="fn-title">Sang cổng phụ</div>
-                  <div class="fn-desc">Rủi ro ERR-SSO-401, gõ lại chặng</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">AS-08</div>
-                  <div class="fn-title">Bảng chuyến bay</div>
-                  <div class="fn-desc">1 cột + 3 ảnh khoang nặng</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">AS-09 / AS-10</div>
-                  <div class="fn-title">Giỏ &amp; Hành khách</div>
-                  <div class="fn-desc">Khóa 01 khách chính chủ</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">AS-11 / AS-12</div>
-                  <div class="fn-title">Bổ trợ &amp; Thanh toán</div>
-                  <div class="fn-desc">Xuất PNR &amp; vé điện tử</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <details class="mermaid-src">
-            <summary><span>Xem mã nguồn Mermaid — Sơ đồ 1 (AS-IS)</span><span>Nhấn để mở</span></summary>
-            <div class="mermaid-head">
-              <span>Dùng để dán vào Confluence / Notion / GitLab / Draw.io</span>
-              <button type="button" class="copy-btn" onclick="copyCode(this)">Sao chép</button>
-            </div>
-            <pre>flowchart TD
-    AS01["AS-01: Trang chủ (5 tab đặt vé thường)"] --> AS02["AS-02: Mở 3 tầng menu -> /lotustudents-offers"]
-    AS02 -->|"Chưa có BSV"| AS03["AS-03: Form /enroll-new (15 mục)"]
-    AS03 --> AS04["AS-04: Đăng nhập SSO -> Trang hồ sơ LotuStudents"]
-    AS02 -->|"Đã có BSV (Vẫn hiện nút Đăng ký tĩnh)"| AS04
-    AS04 --> AS05["AS-05: Gõ tay Tên trường/Hạn + Tải ảnh"]
-    AS05 --> AS06{"AS-06: OCR Tầng 1"}
-    AS06 -->|"Đạt >= 85%"| OCRA["OCR-A: Tự duyệt ~1 phút (VERIFIED)"]
-    AS06 -->|"Phi chuẩn / 50-84%"| OCRB["OCR-B: Duyệt tay <= 24h (Khóa Mua vé)"]
-    AS06 -->|"Mờ/lóa"| OCRC["OCR-C: Lỗi/Từ chối -> Làm lại"]
-    OCRC --> AS05
-    OCRB -->|"Duyệt đạt"| OCRA
-    OCRA --> AS07["AS-07: Sang Sub-portal (Rủi ro ERR-SSO-401)"]
-    AS07 --> AS08["AS-08: Chọn chuyến (1 cột + ảnh nặng)"]
-    AS08 --> AS09["AS-09: Giỏ hàng"] --> AS10["AS-10: Hành khách"] --> AS11["AS-11: Bổ trợ & Review"] --> AS12["AS-12: Thanh toán & PNR"]</pre>
-          </details>
-        </section>
-
-        <!-- SECTION II: OPT 1 -->
-        <section id="sec-2">
-          <h2>II. Bản Tối ưu 1 — Tiếp cận Dùng chung, Thích ứng Trạng thái &amp; Xác thực Tại chỗ</h2>
-          <p><strong>Phạm vi kỹ thuật (5–8 ngày công):</strong> Giữ nguyên API Lotusmiles, Backend OCR + Người duyệt thủ công và lõi Sabre. Thay đổi chỉ nằm ở tầng giao diện (<code>AEM/React</code>), bộ chặn lỗi SSO phía trình duyệt, kiểm tra ảnh HTML5 Canvas (<code>&lt; 0,5 giây</code>) và kịch bản <code>UseInsider CDP</code> sẵn có.</p>
-
-          <h3 id="sec-2-imp">2.2. 6 cải tiến trọng tâm &amp; đánh đổi</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="num">STT</th>
-                  <th style="width:170px">Cải tiến Bản 1</th>
-                  <th>Cách làm trên hệ thống cũ</th>
-                  <th>Cải thiện</th>
-                  <th>Đánh đổi &amp; kiểm soát</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="num">1</td>
-                  <td><strong>Điểm vào dùng chung bằng tick chọn</strong></td>
-                  <td>Mở sẵn ô Ngày bay &amp; Hành khách (nhãn 60+ -15%). Thêm 01 ô tích chọn <em>Áp dụng ưu đãi theo nhóm khách hàng</em> (4 nhóm phẳng, tự ghi chú tên nhóm khi đã xác thực). Gom menu <code>Khám Phá → Ưu đãi</code> &amp; dùng tên ngắn trong mục con <code>Lotusmiles</code>.</td>
-                  <td>Giữ sạch Trang chủ, không thiên vị 1 nhóm; rút gọn hành trình tìm &amp; áp ưu đãi từ 8 → 3 bước.</td>
-                  <td>Khách mới cần chủ động tick chọn; bù lại mọi trang chương trình đều có lối mua thẳng.</td>
-                </tr>
-                <tr>
-                  <td class="num">2</td>
-                  <td><strong>Trang chương trình &amp; tài khoản thích ứng 3 trạng thái</strong></td>
-                  <td>Áp dụng đồng đều mọi chương trình: <strong>(a) Đã xác thực</strong> — ẩn đăng ký, đặt hộp tìm &amp; mua vé dùng chung (<code>ProgramQuickBookingBox</code>) ngay đầu trang; <strong>(b) Chờ duyệt / Hết hạn / Từ chối</strong> — nêu lý do, cập nhật tại chỗ; <strong>(c) Chưa đăng ký</strong> — hiện quyền lợi &amp; đăng ký nhanh.</td>
-                  <td>Xóa bỏ hoàn toàn cảnh <em>"đã đăng ký rồi vẫn không tìm ra chỗ mua"</em>.</td>
-                  <td>Cần đồng bộ trạng thái hồ sơ thời gian thực khi mở trang.</td>
-                </tr>
-                <tr>
-                  <td class="num">3</td>
-                  <td><strong>Đăng ký nhanh 5 mục chuẩn IATA</strong></td>
-                  <td>Rút <code>/enroll-new</code> từ 15 → 5 mục (<code>Họ</code>, <code>Đệm &amp; Tên</code> tách 2 ô kèm xem trước tên in thẻ ≤ 25 ký tự, <code>Ngày sinh</code>, <code>SĐT</code>, <code>Email</code>); tự gán mặc định trường phụ khi gọi API cũ.</td>
-                  <td>Giảm 66,7% số mục nhập; chống đảo họ/tên ghép Việt Nam khi đối chiếu OCR.</td>
-                  <td>Thiếu tỉnh/thành ban đầu; chỉ hỏi bổ sung khi cần đổi quà vật lý.</td>
-                </tr>
-                <tr>
-                  <td class="num">4</td>
-                  <td><strong>Ngăn kéo xác thực tại chỗ &amp; lọc ảnh mờ sớm</strong></td>
-                  <td>Mở <code>FastTrackEnrollDrawer</code> trượt ngay trên trang chuyến bay (không rời luồng). Kiểm tra độ phân giải/tương phản ảnh bằng HTML5 Canvas (&lt; 0,5s, cảnh báo mềm). Nhận thêm Thẻ SV điện tử &amp; VNeID mức 2.</td>
-                  <td>OCR đạt tự mở giá ngay trên chuyến đang xem; giảm gửi ảnh rác/mờ lên máy chủ.</td>
-                  <td>Cảnh báo mềm vẫn cho gửi để tránh chặn oan camera điện thoại cũ.</td>
-                </tr>
-                <tr>
-                  <td class="num">5</td>
-                  <td><strong>Chuông thông báo (UseInsider) &amp; SSO 1 chạm</strong></td>
-                  <td>Chuông gọn góc phải thanh tiện ích; lưu chặng bay khi hồ sơ chờ duyệt để duyệt xong gửi link mở lại đúng chặng. Lưu tạm hành trình trên <code>sessionStorage</code> để bấm làm mới SSO 1 chạm.</td>
-                  <td>Theo dõi hồ sơ 5 → 2 thao tác; khôi phục lỗi SSO 7 → 1 chạm.</td>
-                  <td>Chưa khóa ghế khi chờ duyệt tay (được xử lý dứt điểm ở Bản 2).</td>
-                </tr>
-                <tr>
-                  <td class="num">6</td>
-                  <td><strong>Mời bạn đi cùng &amp; thanh toán trực tiếp qua ví</strong></td>
-                  <td>Chỉ hiện thanh giải thích + sao chép link mời bạn khi chọn ≥ 2 khách ở gói chính chủ. Hiện ưu đãi VietQR / ví điện tử trực tiếp ở bước thanh toán và mã mua lại -20% sau bay.</td>
-                  <td>Giữ khách mua trực tiếp thay vì sang đại lý; minh bạch quy định chính chủ.</td>
-                  <td>Nhóm bạn đi cùng tách mã PNR riêng, chủ động chọn ghế cạnh nhau.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 id="sec-2-steps">2.3. Đặc tả tuần tự 9 bước (OPT1-01 đến OPT1-09)</h3>
-          <ul>
-            <li><span class="step-code">OPT1-01</span> Vào Trang chủ (mở sẵn ngày bay &amp; khách, tick chọn <em>Áp dụng ưu đãi theo nhóm khách hàng</em>) hoặc vào thẳng <code>/lotusociety/:slug</code> (hội viên <code>VERIFIED</code> thấy ngay hộp đặt vé).</li>
-            <li><span class="step-code">OPT1-02</span> Chưa có tài khoản BSV: tạo nhanh <strong>5 mục chuẩn IATA</strong> tại <code>/enroll-new</code> (chưa bắt chụp thẻ ngay).</li>
-            <li><span class="step-code">OPT1-03</span> Tại <code>/booking/flights</code>: bảng <strong>3 khoang ngang chuẩn VNA</strong>, tối đa 01 thanh ngữ cảnh phẳng; tự khôi phục lỗi SSO 1 chạm nếu hết phiên.</li>
-            <li><span class="step-code">OPT1-04</span> Chưa xác thực: mở <code>FastTrackEnrollDrawer</code> tại chỗ; kiểm tra độ nét ảnh Canvas (&lt; 0,5s) trước khi gửi.</li>
-            <li><span class="step-code">OPT1-05</span> OCR + Người duyệt chạy 3 nhánh: <code>OCR1-A</code> (tự duyệt ~1p mở giá tại chỗ); <code>OCR1-B</code> (duyệt tay ≤ 24h lưu chặng bay); <code>OCR1-C</code> (lỗi ảnh/từ chối chụp lại tại chỗ).</li>
-            <li><span class="step-code">OPT1-06</span> Nhân viên duyệt đạt nhánh <code>OCR1-B</code>: UseInsider đẩy thông báo qua Chuông + Email/Web Push kèm link quay lại đúng chặng đã tìm.</li>
-            <li><span class="step-code">OPT1-07</span> Chọn chuyến đã áp -10% và +01 kiện 23kg → <code>/booking/cart</code>.</li>
-            <li><span class="step-code">OPT1-08</span> Xác nhận hành khách khóa chính chủ → <code>/booking/extras</code> (hiển thị giảm đến 50% hành lý/ghế mua thêm) → <code>/booking/review</code>.</li>
-            <li><span class="step-code">OPT1-09</span> Thanh toán VietQR / Ví điện tử trực tiếp / Thẻ → xuất PNR &amp; cấp mã mua lại <code>LOTUS20-&lt;PNR&gt;</code>.</li>
-          </ul>
-
-          <h3 id="sec-2-flow">2.4. Sơ đồ 2 — Bản Tối ưu 1</h3>
-          <div class="flow-diagram">
-            <div class="flow-caption">Sơ đồ 2 · Bản Tối ưu 1 (khớp 1:1 OPT1-01 đến OPT1-09)</div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Lớp giao diện nhanh &amp; khôi phục phiên (SYS-1 / SYS-2)</div>
-              <div class="flow-row-seq">
-                <div class="flow-node strong">
-                  <div class="fn-id">OPT1-01</div>
-                  <div class="fn-title">Điểm vào dùng chung</div>
-                  <div class="fn-desc">Tick chọn nhóm hoặc /lotusociety/:slug thích ứng</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">OPT1-02</div>
-                  <div class="fn-title">Đăng ký 5 mục IATA</div>
-                  <div class="fn-desc">Tách Họ / Đệm &amp; Tên, preview ≤ 25 ký tự</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">OPT1-03</div>
-                  <div class="fn-title">Bảng 3 khoang VNA</div>
-                  <div class="fn-desc">Khôi phục SSO 1 chạm nếu hết phiên</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>Chưa xác thực → mở OPT1-04 tại chỗ (không rời trang)</span></div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Ngăn kéo xác thực &amp; UseInsider (SYS-3 / SYS-6)</div>
-              <div class="flow-row">
-                <div class="flow-node">
-                  <div class="fn-id">OPT1-04</div>
-                  <div class="fn-title">FastTrackEnrollDrawer</div>
-                  <div class="fn-desc">Canvas lọc mờ &lt; 0,5s · VNeID · Thẻ SV điện tử</div>
-                </div>
-                <div class="flow-node strong">
-                  <div class="fn-id">OCR1-A (~1 phút)</div>
-                  <div class="fn-title">Mở giá ngay tại chỗ</div>
-                  <div class="fn-desc">Áp ưu đãi ngay trên chuyến đang xem</div>
-                </div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">OCR1-B → OPT1-06</div>
-                  <div class="fn-title">Duyệt tay ≤ 24h</div>
-                  <div class="fn-desc">Chuông UseInsider dẫn link đúng chặng</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>Đã VERIFIED → hoàn tất đặt vé trực tiếp</span></div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Đặt vé &amp; thanh toán trực tiếp (SYS-5)</div>
-              <div class="flow-row-seq">
-                <div class="flow-node">
-                  <div class="fn-id">OPT1-07</div>
-                  <div class="fn-title">Giỏ hàng ưu đãi</div>
-                  <div class="fn-desc">-10% + 01 kiện 23kg</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">OPT1-08</div>
-                  <div class="fn-title">Hành khách &amp; Bổ trợ</div>
-                  <div class="fn-desc">Giảm đến 50% hành lý/ghế</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node strong">
-                  <div class="fn-id">OPT1-09</div>
-                  <div class="fn-title">Thanh toán &amp; PNR</div>
-                  <div class="fn-desc">VietQR/Ví + mã mua lại -20%</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <details class="mermaid-src">
-            <summary><span>Xem mã nguồn Mermaid — Sơ đồ 2 (Bản Tối ưu 1)</span><span>Nhấn để mở</span></summary>
-            <div class="mermaid-head">
-              <span>Dùng để dán vào Confluence / Notion / GitLab / Draw.io</span>
-              <button type="button" class="copy-btn" onclick="copyCode(this)">Sao chép</button>
-            </div>
-            <pre>flowchart TD
-    O1_01["OPT1-01: Trang chủ (Tick chọn nhóm) hoặc /lotusociety/:slug thích ứng 3 trạng thái"]
-    O1_02["OPT1-02: /enroll-new 5 mục chuẩn IATA (xem trước <= 25 ký tự)"]
-    O1_03["OPT1-03: /booking/flights (3 khoang chuẩn VNA + Khôi phục SSO 1 chạm)"]
-    O1_04["OPT1-04: FastTrackEnrollDrawer + Lọc ảnh mờ Canvas (< 0,5s)"]
-    O1_05{"OPT1-05: OCR Tầng 1"}
-    O1_A["OCR1-A: Tự duyệt ~1p -> Mở giá tại chỗ"]
-    O1_B["OCR1-B: Duyệt tay <= 24h -> Lưu chặng bay"]
-    O1_C["OCR1-C: Ảnh mờ/Từ chối -> Chụp lại tại chỗ"]
-    O1_06["OPT1-06: Duyệt đạt -> Chuông UseInsider dẫn lại đúng chặng"]
-    O1_07["OPT1-07: Giỏ hàng (-10% + 23kg)"]
-    O1_08["OPT1-08: Hành khách -> Bổ trợ (-50% HL/ghế) -> Review"]
-    O1_09["OPT1-09: Thanh toán trực tiếp -> Xuất PNR + Mã -20%"]
-
-    O1_01 -->|"Chưa có BSV"| O1_02 --> O1_03
-    O1_01 -->|"Đã VERIFIED (mua ngay)"| O1_03
-    O1_03 -->|"Chưa xác thực"| O1_04 --> O1_05
-    O1_05 -->|"Đạt"| O1_A --> O1_07
-    O1_05 -->|"Duyệt tay"| O1_B --> O1_06 --> O1_07
-    O1_05 -->|"Lỗi"| O1_C --> O1_04
-    O1_03 -->|"Đã VERIFIED"| O1_07 --> O1_08 --> O1_09</pre>
-          </details>
-        </section>
-
-        <!-- SECTION III: OPT 2 -->
-        <section id="sec-3">
-          <h2>III. Bản Tối ưu 2 — Bảng giá 3 Khoang Kép, Kích hoạt Tại chỗ, OCR Tự điền &amp; Giữ chỗ PNR 12–24h</h2>
-          <p><strong>Mục tiêu (ước tính 15–25 ngày công tầng điều phối + quản trị):</strong> Xóa bỏ hoàn toàn 2 ma sát còn lại sau Bản 1 — (1) không bắt khách xác thực ngay lúc dò giá trước khi chọn chuyến, và (2) giữ nguyên ghế giá rẻ cho hồ sơ chờ duyệt thủ công thay vì khóa đặt chỗ. Bản 2 đồng thời được tinh gọn sạch để áp dụng đồng đều cho <code>LotuStudents</code>, <code>LotusYouth</code> và <code>LotuSociates</code>.</p>
-
-          <h3 id="sec-3-imp">3.2. 5 nâng cấp trọng tâm &amp; 4 chốt chặn chống giữ ghế ảo</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="num">STT</th>
-                  <th style="width:185px">Nâng cấp Bản 2</th>
-                  <th>Cơ chế vận hành trên hệ thống hiện hữu</th>
-                  <th>Kiểm soát &amp; đánh đổi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="num">1</td>
-                  <td><strong>Bảng 3 khoang ngang chuẩn VNA kèm giá tham chiếu</strong></td>
-                  <td>Không gộp bảng chuyến bay về 1 cột nặng nề kèm 3 ảnh quảng cáo khoang bay. Khi bật ưu đãi nhóm, cả 3 khoang (<em>Phổ thông / PTĐB / Thương gia</em>) hiển thị trực tiếp giá gốc gạch ngang kèm nhãn <code>Giá ưu đãi</code> (đã duyệt) hoặc <code>Giá tham chiếu</code> (chưa duyệt). Thanh ngữ cảnh đầu trang gọn 1 dòng.</td>
-                  <td>Chỉ gọi giá ưu đãi khi khách chủ động bật ô nhóm để tránh tăng tải truy vấn vé thường.</td>
-                </tr>
-                <tr>
-                  <td class="num">2</td>
-                  <td><strong>Kích hoạt nhanh thẻ BSV ngay tại Hành khách #1</strong></td>
-                  <td>Khách chưa có tài khoản không bị đẩy sang <code>/register</code>: dùng chính 5 thông tin đã nhập trên trang (Họ, Đệm &amp; Tên, Ngày sinh, Email, SĐT) để cấp mã thẻ <code>90xxxxxxxx</code> và mở luôn khung xác thực OCR/OTP ngay bên dưới (kèm nút phụ <em>Đã có tài khoản? Đăng nhập</em>).</td>
-                  <td>Nếu email đã tồn tại trên hệ thống, hiện thông báo rõ và mở hộp đăng nhập ngay tại chỗ.</td>
-                </tr>
-                <tr>
-                  <td class="num">3</td>
-                  <td><strong>Tải ảnh trước, OCR tự điền cho cả SV &amp; Khách trẻ</strong></td>
-                  <td>Đảo ô tải ảnh lên trước biểu mẫu. <code>LotuStudents</code> tự điền Tên trường &amp; Hạn thẻ; <code>LotusYouth</code> tự trích xuất Số CCCD/Hộ chiếu và đồng bộ ngược vào Hành khách #1. Tách riêng dải tệp mẫu kiểm thử trung tính ở đầu khung, giữ sạch các trường nghiệp vụ thật.</td>
-                  <td>Nếu OCR chậm quá 5 giây, tự mở ô trống cho khách xác nhận thủ công.</td>
-                </tr>
-                <tr>
-                  <td class="num">4</td>
-                  <td><strong>Giữ chỗ PNR tạm thời 12–24 giờ (4 chốt chặn)</strong></td>
-                  <td>Tái sử dụng tính năng giữ chỗ trả sau (<code>TTL Hold</code>) trên Sabre để tạo mã <code>HOLD_PENDING_VERIFY</code> giữ nguyên ghế và giá nhưng <strong>khóa xuất vé ưu đãi tới khi duyệt đạt</strong>.</td>
-                  <td>4 chốt chặn bắt buộc bên dưới nhằm triệt tiêu giữ ghế ảo.</td>
-                </tr>
-                <tr>
-                  <td class="num">5</td>
-                  <td><strong>Hàng đợi duyệt P1 (1–2h) &amp; cứu đơn trên cùng PNR</strong></td>
-                  <td>Thêm 1 cột đánh dấu đơn đang giữ chỗ trên trang quản trị cũ để duyệt trước (P1: 1–2 giờ; P2 giữ suất chưa gắn PNR: ≤ 24 giờ). Duyệt <strong>Đạt</strong> mở thanh toán qua Chuông/Email; <strong>Từ chối</strong> giữ ghế cho nộp lại 01 lần hoặc đổi cùng PNR sang <code>LotusYouth (-10%)</code> / Giá phổ thông.</td>
-                  <td>Cần bố trí ca trực duyệt P1 mùa cao điểm (T5–T8 &amp; Tết); tự nhả ghế khi hết hạn TTL.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="note">
-            <div class="note-title">4 chốt chặn bắt buộc chống giữ ghế ảo trên Sabre (áp dụng cho HOLD_PENDING_VERIFY)</div>
-            (1) Tài khoản đã có Email và SĐT hợp lệ để nhận thông báo kết quả duyệt · (2) Tối đa <strong>01 mã giữ chỗ chờ duyệt</strong> đang hoạt động trên mỗi hội viên · (3) Ảnh giấy tờ vượt qua kiểm tra độ nét và lọc định dạng hợp lệ trước khi gọi giữ chỗ · (4) Chỉ mở cho chuyến bay khởi hành cách từ <strong>48 giờ trở lên</strong> (chuyến gấp &lt; 48 giờ hiển thị rõ để khách thanh toán ngay <code>LotusYouth -10%</code> hoặc giá Phổ thông).
-          </div>
-
-          <h3 id="sec-3-steps">3.3. Đặc tả tuần tự 10 bước (OPT2-01 đến OPT2-10)</h3>
-          <ul>
-            <li><span class="step-code">OPT2-01</span> Vào Trang chủ (tick chọn nhóm) hoặc <code>/lotusociety/:slug</code> (hội viên đã duyệt vào thẳng hộp đặt vé).</li>
-            <li><span class="step-code">OPT2-02</span> <code>/booking/flights</code>: giữ bảng 3 khoang ngang chuẩn VNA kèm giá gốc gạch ngang và nhãn <code>Giá tham chiếu</code> / <code>Giá ưu đãi</code>; tự khôi phục lỗi SSO 1 chạm.</li>
-            <li><span class="step-code">OPT2-03</span> <code>/booking/cart</code>: cho phép giữ chuyến đã chọn dù chưa xác thực, thông báo trung tính dẫn rõ sang bước Hành khách.</li>
-            <li><span class="step-code">OPT2-04</span> <code>/booking/passengers</code>: hội viên <code>VERIFIED</code> tự bỏ qua xác thực (0 giây). Khách chưa có BSV bấm kích hoạt nhanh từ 5 thông tin đã nhập ngay tại Hành khách #1. Hội viên đã đăng nhập tự điền sẵn Hành khách #1.</li>
-            <li><span class="step-code">OPT2-05</span> Tải ảnh trước → lọc mờ Canvas (&lt; 0,5s) → <strong>OCR tự điền ngược</strong> (SV: Tên trường &amp; Hạn thẻ; Khách trẻ: Số CCCD/Hộ chiếu đồng bộ lên Hành khách #1).</li>
-            <li><span class="step-code">OPT2-06</span> Đánh giá OCR &amp; điều kiện giữ chỗ: <code>OCR2-A</code> đạt tự động → <code>OPT2-08</code>; <code>OCR2-C</code> ảnh mờ/rác → chặn trước khi giữ chỗ; <code>OCR2-B</code> duyệt tay + bay ≥ 48h → <code>OPT2-07</code> (nếu bay gấp &lt; 48h gợi ý mua ngay).</li>
-            <li><span class="step-code">OPT2-07</span> <code>/booking/review</code>: đối chiếu 4 chốt chặn và tạo mã <code>HOLD_PENDING_VERIFY</code> (12–24 giờ), khóa xuất vé ưu đãi, đẩy lên hàng đợi ưu tiên <strong>P1 (1–2 giờ)</strong>.</li>
-            <li><span class="step-code">OPT2-08</span> Hoàn tất dịch vụ bổ trợ (<code>-50%</code> hành lý/ghế) → thanh toán trực tiếp → xuất vé điện tử &amp; cấp mã mua lại <code>-20%</code>.</li>
-            <li><span class="step-code">OPT2-09</span> Nhân viên duyệt <strong>APPROVE</strong> → mở khóa thanh toán trên cùng PNR → báo qua Chuông/Email để khách thanh toán xuất vé trong 30 giây.</li>
-            <li><span class="step-code">OPT2-10</span> Nhân viên duyệt <strong>REJECT</strong> → giữ nguyên ghế để khách nộp bổ sung 01 lần (quay lại P1) hoặc chuyển cùng PNR sang <code>LotusYouth (-10%)</code> / Giá phổ thông. Quá hạn TTL không thao tác → tự nhả ghế.</li>
-          </ul>
-
-          <h3 id="sec-3-flow">3.4. Sơ đồ 3 — Bản Tối ưu 2</h3>
-          <div class="flow-diagram">
-            <div class="flow-caption">Sơ đồ 3 · Bản Tối ưu 2 (khớp 1:1 OPT2-01 đến OPT2-10)</div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Làn 1 — Chọn chuyến giá kép &amp; Kích hoạt tại chỗ (SYS-1 / SYS-2 / BFF)</div>
-              <div class="flow-row-seq">
-                <div class="flow-node">
-                  <div class="fn-id">OPT2-01</div>
-                  <div class="fn-title">Điểm vào dùng chung</div>
-                  <div class="fn-desc">Tick chọn nhóm / trang thích ứng</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node strong">
-                  <div class="fn-id">OPT2-02</div>
-                  <div class="fn-title">3 khoang ngang + Giá kép</div>
-                  <div class="fn-desc">Gạch ngang giá gốc cạnh tham chiếu</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node">
-                  <div class="fn-id">OPT2-03</div>
-                  <div class="fn-title">Giỏ hàng trung tính</div>
-                  <div class="fn-desc">Chưa duyệt vẫn giữ được chuyến</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node strong">
-                  <div class="fn-id">OPT2-04</div>
-                  <div class="fn-title">Hành khách #1 (1 cửa)</div>
-                  <div class="fn-desc">Kích hoạt BSV tại chỗ không rời trang</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>OPT2-05: Tải ảnh trước → OCR tự điền ngược (SV &amp; Khách trẻ)</span></div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Làn 2 — Phân luồng OCR &amp; 4 chốt chặn (SYS-3)</div>
-              <div class="flow-row">
-                <div class="flow-node strong">
-                  <div class="fn-id">OCR2-A (Tự duyệt)</div>
-                  <div class="fn-title">Xuất vé ngay 1 phiên</div>
-                  <div class="fn-desc">Đi thẳng OPT2-08 thanh toán</div>
-                </div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">OCR2-C (Ảnh mờ/rác)</div>
-                  <div class="fn-title">Chặn trước khi giữ chỗ</div>
-                  <div class="fn-desc">Yêu cầu chụp lại ảnh rõ nét</div>
-                </div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">Bay gấp &lt; 48 giờ</div>
-                  <div class="fn-title">Gợi ý mua ngay</div>
-                  <div class="fn-desc">LotusYouth (-10%) / Phổ thông</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>OCR2-B (Cần duyệt tay + chuyến cách ≥ 48h + đủ 4 chốt chặn)</span></div>
-            <div class="flow-stage">
-              <div class="flow-stage-label">Làn 3 — Giữ chỗ song hành &amp; Duyệt ưu tiên P1 (SYS-3 Admin / SYS-5 Sabre / SYS-6)</div>
-              <div class="flow-row-seq">
-                <div class="flow-node strong">
-                  <div class="fn-id">OPT2-07</div>
-                  <div class="fn-title">Giữ PNR 12–24 giờ</div>
-                  <div class="fn-desc">Khóa xuất vé · Hàng đợi P1 (1–2h)</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node strong">
-                  <div class="fn-id">OPT2-09 (APPROVE)</div>
-                  <div class="fn-title">Mở thanh toán PNR</div>
-                  <div class="fn-desc">Báo Chuông/Email → OPT2-08</div>
-                </div>
-                <div class="flow-arrow-h">→</div>
-                <div class="flow-node dashed">
-                  <div class="fn-id">OPT2-10 (REJECT)</div>
-                  <div class="fn-title">Cứu đơn cùng PNR</div>
-                  <div class="fn-desc">Bổ sung 1 lần hoặc đổi loại giá</div>
-                </div>
-              </div>
-            </div>
-            <div class="flow-arrow-v">↓ <span>OPT2-08: Dịch vụ bổ trợ (-50% HL/ghế) → Thanh toán trực tiếp → Xuất vé điện tử &amp; mã mua lại -20%</span></div>
-          </div>
-
-          <details class="mermaid-src">
-            <summary><span>Xem mã nguồn Mermaid — Sơ đồ 3 (Bản Tối ưu 2)</span><span>Nhấn để mở</span></summary>
-            <div class="mermaid-head">
-              <span>Dùng để dán vào Confluence / Notion / GitLab / Draw.io</span>
-              <button type="button" class="copy-btn" onclick="copyCode(this)">Sao chép</button>
-            </div>
-            <pre>flowchart TD
-    O2_01["OPT2-01: Trang chủ / /lotusociety/:slug (thích ứng trạng thái)"]
-    O2_02["OPT2-02: /booking/flights (3 khoang ngang + Giá gốc gạch ngang / tham chiếu)"]
-    O2_03["OPT2-03: /booking/cart (Chưa duyệt vẫn chọn chuyến)"]
-    O2_04["OPT2-04: /booking/passengers (Kích hoạt nhanh BSV tại chỗ nếu chưa có TK)"]
-    O2_05["OPT2-05: Tải ảnh trước -> OCR tự điền ngược (SV & Khách trẻ)"]
-    O2_06{"OPT2-06: Đánh giá OCR & 4 chốt chặn"}
-    O2_A["OCR2-A: Tự duyệt đạt -> VERIFIED"]
-    O2_C["OCR2-C: Ảnh mờ/rác -> Chặn trước khi gọi giữ chỗ"]
-    O2_FAST["Bay gấp < 48h -> Gợi ý mua ngay LotusYouth / Phổ thông"]
-    O2_07["OPT2-07: Giữ PNR 12-24h + Hàng đợi P1 (1-2h)"]
-    O2_DEC{"Nhân viên kiểm duyệt"}
-    O2_09["OPT2-09: Duyệt đạt -> Mở thanh toán & Chuông thông báo"]
-    O2_10["OPT2-10: Từ chối -> Bổ sung 1 lần HOẶC đổi loại giá cùng PNR"]
-    O2_08["OPT2-08: Dịch vụ bổ trợ -> Thanh toán -> Xuất vé điện tử"]
-
-    O2_01 --> O2_02 --> O2_03 --> O2_04
-    O2_04 -->|"Đã VERIFIED (0s)"| O2_08
-    O2_04 -->|"Chưa xác thực"| O2_05 --> O2_06
-    O2_06 -->|"Đạt"| O2_A --> O2_08
-    O2_06 -->|"Mờ/rác"| O2_C --> O2_05
-    O2_06 -->|"Duyệt tay + >= 48h"| O2_07 --> O2_DEC
-    O2_06 -->|"Duyệt tay + < 48h"| O2_FAST --> O2_08
-    O2_DEC -->|"APPROVE"| O2_09 --> O2_08
-    O2_DEC -->|"REJECT"| O2_10
-    O2_10 -->|"Nộp bổ sung"| O2_07
-    O2_10 -->|"Đổi loại giá"| O2_08</pre>
-          </details>
-        </section>
-
-        <!-- SECTION IV: MATRIX & ROADMAP -->
-        <section id="sec-4">
-          <h2>IV. Ma trận Đối chiếu &amp; Lộ trình Triển khai 2 Pha</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th class="num">STT</th>
-                  <th style="width:185px">Tiêu chí</th>
-                  <th>Hiện tại (AS-IS)</th>
-                  <th>Bản Tối ưu 1</th>
-                  <th>Bản Tối ưu 2</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td class="num">1</td><td><strong>Lối vào &amp; menu</strong></td><td>Ẩn 3 tầng menu; dễ thiên vị 1 nhóm nếu treo banner cứng</td><td>Tick chọn nhóm dùng chung + menu gọn không thiên vị</td><td>Tick chọn nhóm dùng chung + nút bật xem giá trực tiếp</td></tr>
-                <tr><td class="num">2</td><td><strong>Trang chương trình khi đã xác thực</strong></td><td>Vẫn hiện nút kêu gọi đăng ký tĩnh</td><td>Thích ứng 3 trạng thái: ẩn đăng ký, mở hộp đặt vé ngay</td><td>Thích ứng 3 trạng thái: ẩn đăng ký, mở hộp đặt vé ngay</td></tr>
-                <tr><td class="num">3</td><td><strong>Bảng chuyến bay</strong></td><td>Cổng phụ 1 cột + 3 ảnh khoang nặng</td><td>3 khoang ngang chuẩn VNA</td><td>3 khoang ngang chuẩn VNA + giá gốc gạch ngang &amp; nhãn tham chiếu/ưu đãi</td></tr>
-                <tr><td class="num">4</td><td><strong>Tạo thẻ Bông Sen Vàng</strong></td><td>15 mục tại trang <code>/enroll-new</code> riêng</td><td>5 mục chuẩn IATA tại <code>/enroll-new</code></td><td>Kích hoạt nhanh ngay từ 5 thông tin ở Hành khách #1 (không rời trang)</td></tr>
-                <tr><td class="num">5</td><td><strong>Tải giấy tờ &amp; OCR tự điền</strong></td><td>Gõ tay trước khi tải ảnh; không lọc ảnh mờ</td><td>Lọc ảnh mờ &lt; 0,5s trong ngăn kéo trượt tại trang vé</td><td>Tải ảnh trước, OCR tự điền ngược cho cả Sinh viên &amp; Khách trẻ</td></tr>
-                <tr><td class="num">6</td><td><strong>Tách biệt form nghiệp vụ</strong></td><td>Dễ lẫn hướng dẫn phức tạp</td><td>Đủ trường nghiệp vụ thật, bỏ nhãn rối</td><td>Dải tệp mẫu kiểm thử tách riêng, gỡ ô chọn kịch bản giả lập khỏi form</td></tr>
-                <tr><td class="num">7</td><td><strong>Chờ nhân viên duyệt (≤ 24h)</strong></td><td>Khóa cứng nút mua vé</td><td>Chuông UseInsider + link quay lại đúng chặng</td><td>Giữ mã PNR 12–24h (4 chốt chặn) + duyệt ưu tiên P1 (1–2h)</td></tr>
-                <tr><td class="num">8</td><td><strong>Xử lý khi bị từ chối</strong></td><td>Phải tìm chuyến và làm lại từ đầu</td><td>Thông báo lý do, chụp lại tại chỗ</td><td>Giữ nguyên ghế cùng PNR: nộp lại 01 lần hoặc đổi LotusYouth / Phổ thông</td></tr>
-                <tr><td class="num">9</td><td><strong>Lỗi hết phiên SSO</strong></td><td>7 bước / báo sai gọi 1900 1100</td><td>Làm mới phiên 1 chạm giữ nguyên chuyến</td><td>Làm mới phiên 1 chạm giữ nguyên chuyến</td></tr>
-                <tr><td class="num">10</td><td><strong>Khối lượng &amp; lộ trình</strong></td><td>Nguyên trạng</td><td>Pha 1 (Q1/2027 · 5–8 ngày công)</td><td>Pha 2 (trước cao điểm Q2–Q3/2027 · 15–25 ngày công)</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="note">
-            <div class="note-title">Khuyến nghị triển khai nối tiếp 2 pha</div>
-            Triển khai <strong>Pha 1 (Bản Tối ưu 1)</strong> trước trong 30 ngày để đo thực tế tỷ lệ đăng ký nhanh 5 mục, tỷ lệ hồ sơ chuyển duyệt tay và hiệu quả lọc ảnh mờ &lt; 0,5 giây. Khi lưu lượng tăng mạnh trước mùa cao điểm nhập học (Tháng 5–8) và Tết, kích hoạt <strong>Pha 2 (Bản Tối ưu 2)</strong> để giữ trọn chuyển đổi nhóm chờ duyệt tay mà vẫn kiểm soát chặt rủi ro giữ ghế ảo bằng 4 chốt chặn.
-          </div>
-        </section>
-
-        <footer>
-          Tài liệu tham chiếu: Công văn 1905/TCTHK-TTBSP (17/12/2026), Kế hoạch triển khai LotuStudents 2027, nghiên cứu biểu mẫu Baymard Institute, thông lệ xác thực sinh viên kết hợp OCR + duyệt tay của Singapore Airlines và Lufthansa Group. Mã hóa UTF-8.
-        </footer>
-      </article>
-    </main>
-  </div>
-
-  <script>
-    function toggleMermaid(open) {
-      document.querySelectorAll('details.mermaid-src').forEach(function (el) {
-        el.open = open;
-      });
-    }
-
-    function copyCode(btn) {
-      var pre = btn.closest('details').querySelector('pre');
-      var text = pre ? pre.textContent : '';
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(text).then(function () {
-        var old = btn.textContent;
-        btn.textContent = 'Đã sao chép';
-        setTimeout(function () { btn.textContent = old; }, 1400);
-      });
-    }
-
-    (function () {
-      var links = Array.prototype.slice.call(document.querySelectorAll('#tocNav a[href^="#"]'));
-      var targets = links.map(function (a) {
-        return document.getElementById(a.getAttribute('href').slice(1));
-      });
-
-      function onScroll() {
-        var pos = window.scrollY + 80;
-        var current = 0;
-        for (var i = 0; i < targets.length; i++) {
-          if (targets[i] && targets[i].offsetTop <= pos) current = i;
-        }
-        links.forEach(function (a, idx) {
-          a.classList.toggle('active', idx === current);
-        });
-      }
-
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-    })();
-  </script>
+      <h3>Bảng tóm tắt đối chiếu nhanh</h3>
+      <table class="compact">
+        <thead>
+          <tr>
+            <th style="width: 22%;">Tiêu chí</th>
+            <th style="width: 26%;">Bản Cũ</th>
+            <th style="width: 26%;">Bản Mới 1</th>
+            <th style="width: 26%;">Bản Mới 2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tách 3 hệ thống mua vé</strong></td>
+            <td>Nút LotuSociety đẩy vòng về hồ sơ</td>
+            <td>Vé thường riêng; bấm LotuSociety sang thẳng Cổng</td>
+            <td>Như Bản Mới 1 + cho xem giá dự kiến trên Cổng</td>
+          </tr>
+          <tr>
+            <td><strong>Form đặt vé ưu đãi</strong></td>
+            <td>Chưa đồng bộ giữa các màn hình</td>
+            <td>Đồng bộ Form LotuSociates (có Hạng dịch vụ)</td>
+            <td>Đồng bộ Form LotuSociates + chế độ giữ chỗ 24h</td>
+          </tr>
+          <tr>
+            <td><strong>Tạo thẻ &amp; nộp giấy tờ</strong></td>
+            <td>15 mục riêng, tự gõ tay</td>
+            <td>5 mục gọn, đơn nhiệm, lọc ảnh mờ sớm</td>
+            <td>Kích hoạt tại chỗ, tải ảnh trước tự điền</td>
+          </tr>
+          <tr>
+            <td><strong>Khi hồ sơ chờ duyệt</strong></td>
+            <td>Khóa cứng nút mua vé</td>
+            <td>Theo dõi tiến độ qua Chuông thông báo</td>
+            <td>Giữ mã đặt chỗ 24h (4 điều kiện kiểm soát)</td>
+          </tr>
+          <tr>
+            <td><strong>Bảng chuyến bay Cổng</strong></td>
+            <td>1 cột hạng đơn lẻ + 3 ảnh nặng</td>
+            <td>3 khoang ngang đồng bộ giao diện mới</td>
+            <td>3 khoang ngang + giá gốc gạch ngang &amp; dự kiến</td>
+          </tr>
+          <tr>
+            <td><strong>Chuông &amp; Giỏ hàng</strong></td>
+            <td>Rời rạc, thiếu nhiều trang</td>
+            <td>Đồng bộ mọi màn hình, lưu đã đọc</td>
+            <td>Đồng bộ mọi màn hình + gom mã giữ chỗ 24h</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
 </body>
 </html>

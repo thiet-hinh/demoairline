@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import flowDocHtml from '../../../docs/Tai_Lieu_Mo_Ta_Luong_Va_2_Ban_Toi_Uu_LotuStudents.html?raw';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBooking } from '../../contexts/BookingContext';
@@ -31,20 +32,21 @@ export const DemoControlDrawer: React.FC = () => {
   const { bookings, updateSearchCriteria, reviewHeldBookingByStaff } = useBooking();
   const [tab, setTab] = useState<'CHECKS' | 'PERSONA' | 'VERIFY'>('CHECKS');
   const [hideFab, setHideFab] = useState(false);
+  const [isDocOpen, setIsDocOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isDocOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDocOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDocOpen]);
 
   const priorityHoldBookings = bookings.filter((b) => b.status === 'HOLD_PENDING_VERIFY');
 
   const handleSelectTier = (tier: 'OLD' | 'NEW_V1' | 'NEW_V2') => {
     selectVersionTier(tier);
-    pushToast({
-      type: 'info',
-      title:
-        tier === 'OLD'
-          ? 'Đã chuyển về: Bản Cũ (Hiện trạng)'
-          : tier === 'NEW_V1'
-            ? 'Đã bật: Bản Mới 1'
-            : 'Đã bật: Bản Mới 2',
-    });
   };
 
   const currentAccount = currentUser
@@ -101,6 +103,13 @@ export const DemoControlDrawer: React.FC = () => {
               </button>
               <button
                 type="button"
+                onClick={() => setIsDocOpen(true)}
+                className="px-3 py-2 text-[11px] font-bold hover:bg-[#005066] transition whitespace-nowrap border-l border-white/15"
+              >
+                Tài liệu
+              </button>
+              <button
+                type="button"
                 onClick={() => setHideFab(true)}
                 className="px-2.5 py-2 text-[11px] text-white/75 hover:text-white border-l border-white/15"
               >
@@ -108,13 +117,22 @@ export const DemoControlDrawer: React.FC = () => {
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setHideFab(false)}
-              className="rounded-full bg-[#003240]/85 hover:bg-[#003240] text-white px-3 py-1.5 text-[11px] font-bold shadow-md"
-            >
-              Tùy chỉnh
-            </button>
+            <div className="inline-flex items-center rounded-full bg-[#003240]/85 text-white shadow-md overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setHideFab(false)}
+                className="hover:bg-[#003240] px-3 py-1.5 text-[11px] font-bold whitespace-nowrap"
+              >
+                Tùy chỉnh
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsDocOpen(true)}
+                className="hover:bg-[#003240] px-3 py-1.5 text-[11px] font-bold border-l border-white/20 whitespace-nowrap"
+              >
+                Tài liệu
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -128,16 +146,25 @@ export const DemoControlDrawer: React.FC = () => {
             className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#005066] text-white px-5 py-3.5 flex items-center justify-between">
-              <h2 className="font-bold text-base">Tùy chỉnh Cải tiến &amp; Kiểm thử</h2>
-              <button
-                type="button"
-                onClick={() => setDemoDrawerOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10"
-                aria-label="Đóng bảng tùy chỉnh"
-              >
-                <X className="h-5 w-5" />
-              </button>
+            <div className="bg-[#005066] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <h2 className="font-bold text-base truncate">Tùy chỉnh Cải tiến &amp; Kiểm thử</h2>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsDocOpen(true)}
+                  className="rounded-lg border border-white/30 px-2.5 py-1 text-[11px] font-bold hover:bg-white/10 transition whitespace-nowrap"
+                >
+                  Tài liệu luồng
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoDrawerOpen(false)}
+                  className="p-1.5 rounded-lg hover:bg-white/10"
+                  aria-label="Đóng bảng tùy chỉnh"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             <div className="bg-[#f8fbfc] border-b border-slate-200 px-4 py-2.5">
@@ -248,7 +275,7 @@ export const DemoControlDrawer: React.FC = () => {
                         },
                         {
                           key: 'lotuSocietyInlineToggle' as const,
-                          label: 'Tích chọn "Ưu đãi theo nhóm khách hàng" ngay trong khung tìm vé',
+                          label: 'Liên thông nút "LotuSociety" từ khung tìm vé sang thẳng Cổng đặt vé LotuSociety (giữ chặng bay)',
                         },
                         {
                           key: 'enableUnifiedDualPrice' as const,
@@ -450,8 +477,9 @@ export const DemoControlDrawer: React.FC = () => {
                       <div className="grid grid-cols-2 gap-1.5 text-[11px]">
                         {[
                           { label: 'Trang chủ', to: ROUTES.HOME, lotu: null },
+                          { label: 'Cổng đặt vé LotuSociety', to: ROUTES.LOTUSOCIETY_PORTAL, lotu: true },
+                          { label: 'Kết quả vé thường', to: ROUTES.BOOKING_AVAILABILITY, lotu: false },
                           { label: 'Đăng ký BSV', to: ROUTES.REGISTER, lotu: null },
-                          { label: 'Kết quả chuyến bay', to: ROUTES.BOOKING_FLIGHTS, lotu: true },
                           { label: 'Trang LotuSociety', to: ROUTES.LOTUSOCIETY_HUB, lotu: null },
                           { label: 'Người cao tuổi 60+', to: ROUTES.SENIOR_OFFER, lotu: false },
                           { label: 'Tài khoản hội viên', to: ROUTES.ACCOUNT_OVERVIEW, lotu: null },
@@ -732,6 +760,38 @@ export const DemoControlDrawer: React.FC = () => {
                 Đặt lại dữ liệu mặc định
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {isDocOpen && (
+        <div
+          className="fixed inset-0 z-[85] bg-black/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
+          onClick={() => setIsDocOpen(false)}
+        >
+          <div
+            className="w-full max-w-[1120px] h-[92vh] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden border border-slate-300"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#003240] text-white px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+              <span className="text-xs sm:text-sm font-bold truncate">
+                Tài liệu Tối ưu Luồng — Bản Cũ · Bản Mới 1 · Bản Mới 2
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsDocOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-white/10 shrink-0"
+                aria-label="Đóng tài liệu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <iframe
+              title="Tài liệu tối ưu luồng LotuStudents"
+              srcDoc={flowDocHtml}
+              sandbox=""
+              className="w-full flex-1 border-0 bg-white"
+            />
           </div>
         </div>
       )}

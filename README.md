@@ -5,23 +5,28 @@
 > **Tài liệu lưu ngữ cảnh kỹ thuật:** Xem [DSM_HANDOFF_CONTEXT.md](./DSM_HANDOFF_CONTEXT.md).
 
 ## Công nghệ sử dụng
-- **React 18 + TypeScript + Vite 6**
+- **React 18 + TypeScript + Vite 7**
 - **Tailwind CSS** (Brand Palette: Mallard Teal `#006885`, Lotus Gold `#dba410`, Font `Open Sans`)
 - **React Router DOM v6**
 - **Lucide React Icons**
 - **LocalStorage Persistence** (Namespace `vna_sim_v1_*`)
 
-## Chạy dự án
-```bash
-npm install
-npm run dev
-```
+> **Cập nhật 20/12/2026 (chuẩn hóa 3 hệ thống mua vé VNA, Form LotuSociates đồng bộ, tài liệu HTML đọc thuần & `start.bat`/`stop.bat`)**
+>
+> ## Chạy dự án
+> - Khởi chạy nhanh trên Windows: bấm **`start.bat`** (tự động kiểm tra `pnpm`/`npm`, khóa cổng `5178` với `--strictPort`) và tắt sạch bằng **`stop.bat`**.
+> - Hoặc chạy thủ công:
+> ```bash
+> pnpm install
+> pnpm run dev --port 5178
+> ```
 
 ## Kịch bản kiểm thử nhanh
-1. **Chuyển chế độ & tài khoản mẫu** qua thanh nổi góc dưới-phải **`Bản Cũ | Bản Mới 1 | Bản Mới 2 | Tùy chỉnh | Ẩn`** (trong bảng **Tùy chỉnh** có 3 tab phẳng: `Tick chọn cải tiến` | `Tài khoản` | `Duyệt hồ sơ`):
+1. **Chuyển chế độ & xem tài liệu** qua thanh nổi góc dưới-phải **`Bản Cũ | Bản Mới 1 | Bản Mới 2 | Tùy chỉnh | Tài liệu | Ẩn`** (nút **Tài liệu** mở trực tiếp file HTML đọc thuần duy nhất trong `docs/`; chuyển bản không hiện toast; bảng **Tùy chỉnh** có 3 tab phẳng: `Tick chọn cải tiến` | `Tài khoản` | `Duyệt hồ sơ`):
+   - **Tách đúng 3 hệ thống mua vé VNA:** Form Trang chủ & trang Mua vé (`/booking/availability/0`) chỉ phục vụ vé thường và Người cao tuổi 60+; nút **`LotuSociety`** (Bản Mới 1 & 2) chuyển thẳng sang **Cổng đặt vé LotuSociety** (`/lotusociety-portal` → `/booking/flights`) dùng chung Form **LotuSociates** và bảng 3 khoang ngang mới; mục `Dặm bay` tách riêng.
    - **Tài khoản thường chưa đăng ký LotuSociety:** `usr_reg_sv_01` (20 tuổi), `usr_std_01` (28 tuổi, Bạc), `usr_reg_corp_01` (33 tuổi), `usr_reg_parent_01` (48 tuổi, Vàng).
    - **Tài khoản chương trình / trạng thái:**
-     - `usr_stu_01` — `LotuStudents` Đã xác thực (`VERIFIED`: mở trang `/lotusociety/lotustudents` hiện thẳng hộp tìm & mua vé ngay).
+     - `usr_stu_01` — `LotuStudents` Đã xác thực (`VERIFIED`: mở trang `/lotusociety/lotustudents` hiện hộp đặt vé nhanh ngay đầu trang và vẫn giữ đầy đủ 4 mục chi tiết chương trình).
      - `usr_stu_pending_01` — `LotuStudents` đang chờ duyệt (`PENDING`: thử giữ chỗ PNR 12–24 giờ).
      - `usr_stu_expired_01` — `LotuStudents` hết hạn (`EXPIRED`: cập nhật giấy tờ tại chỗ).
      - `usr_yth_verified_01` — `LotusYouth` Đã xác thực (`VERIFIED`).

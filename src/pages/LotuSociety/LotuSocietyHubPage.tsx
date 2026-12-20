@@ -164,61 +164,65 @@ export const LotuSocietyHubPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="px-5 pb-5 pt-2 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!isEnhanced) {
-                        if (!currentUser) {
-                          openLoginModal(`/account/lotusociety/${program.slug}`);
-                        } else if (isVerified) {
-                          updateSearchCriteria({
-                            useLotuSociety: true,
-                            selectedProgramCode: program.code,
-                            passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
-                          });
-                          navigate(ROUTES.LOTUSOCIETY_PORTAL);
-                        } else {
-                          navigate(`/account/lotusociety/${program.slug}`);
+                <div className="px-5 pb-5 pt-2 space-y-2.5">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!isEnhanced) {
+                          if (!currentUser) {
+                            openLoginModal(`/account/lotusociety/${program.slug}`);
+                          } else if (isVerified) {
+                            updateSearchCriteria({
+                              useLotuSociety: true,
+                              selectedProgramCode: program.code,
+                              passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
+                            });
+                            navigate(ROUTES.LOTUSOCIETY_PORTAL);
+                          } else {
+                            navigate(`/account/lotusociety/${program.slug}`);
+                          }
+                          return;
                         }
-                        return;
-                      }
 
-                      if (isVerified) {
-                        navigate(`/lotusociety/${program.slug}`);
-                      } else if (!currentUser) {
-                        openLoginModal(`/lotusociety/${program.slug}`);
-                      } else {
-                        setEnrollDrawerCode(program.code);
+                        if (isVerified) {
+                          navigate(`/lotusociety/${program.slug}`);
+                        } else if (!currentUser) {
+                          openLoginModal(`/lotusociety/${program.slug}?enroll=1`);
+                        } else {
+                          setEnrollDrawerCode(program.code);
+                        }
+                      }}
+                      className="flex-1 rounded-full bg-[#dba410] hover:bg-[#c3820b] py-2 px-4 text-[13px] font-semibold text-[#292929] transition"
+                    >
+                      {isVerified ? 'Mua vé ngay' : 'Đăng ký'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(
+                          isEnhanced && isVerified
+                            ? `/lotusociety/${program.slug}#chi-tiet`
+                            : `/lotusociety/${program.slug}`
+                        )
                       }
-                    }}
-                    className="flex-1 rounded-full bg-[#dba410] hover:bg-[#c3820b] py-2 px-4 text-[13px] font-semibold text-[#292929] transition"
-                  >
-                    {isEnhanced
-                      ? isVerified
-                        ? 'Mua vé ngay'
-                        : 'Đăng ký'
-                      : isVerified
-                        ? 'Mua vé'
-                        : 'Đăng ký'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        isEnhanced && isVerified
-                          ? `/account/lotusociety/${program.slug}`
-                          : `/lotusociety/${program.slug}`
-                      )
-                    }
-                    className="flex-1 rounded-full bg-[#006885] hover:bg-[#005066] py-2 px-4 text-[13px] font-semibold text-white transition"
-                  >
-                    {isEnhanced
-                      ? isVerified
-                        ? 'Quản lý hồ sơ'
-                        : 'Xem chi tiết & Giá vé'
-                      : 'Xem chi tiết'}
-                  </button>
+                      className="flex-1 rounded-full bg-[#006885] hover:bg-[#005066] py-2 px-4 text-[13px] font-semibold text-white transition"
+                    >
+                      Xem chi tiết
+                    </button>
+                  </div>
+
+                  {isEnhanced && reg && reg.status !== 'NOT_ENROLLED' && (
+                    <div className="text-right">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/account/lotusociety/${program.slug}`)}
+                        className="text-[12px] font-semibold text-[#006885] hover:underline"
+                      >
+                        Quản lý hồ sơ ›
+                      </button>
+                    </div>
+                  )}
                 </div>
               </section>
             );
@@ -232,7 +236,7 @@ export const LotuSocietyHubPage: React.FC = () => {
               Đang tìm ưu đãi cho Người cao tuổi (Từ 60 tuổi)?
             </div>
             <p className="text-slate-600">
-              Chính sách giảm 15% nội địa áp dụng trực tiếp khi chọn loại khách Người cao tuổi lúc tìm vé (không nằm trong form đăng ký LotuSociety).
+              Chính sách giảm 15% nội địa áp dụng trực tiếp khi chọn loại khách Người cao tuổi lúc tìm vé, không cần đăng ký trước.
             </p>
           </div>
           <div className="flex gap-2">
@@ -279,6 +283,7 @@ export const LotuSocietyHubPage: React.FC = () => {
       <FastTrackEnrollDrawer
         open={enrollDrawerCode !== null}
         initialProgram={enrollDrawerCode || undefined}
+        sourceContext="PROGRAM"
         onClose={() => setEnrollDrawerCode(null)}
         onSuccess={(code) => {
           pushToast({

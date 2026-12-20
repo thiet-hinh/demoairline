@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   BOOKING_DRAFT: 'vna_sim_v1_booking_draft',
   UX_MODE: 'vna_sim_v1_ux_mode',
   DSM_LAYOUT: 'vna_sim_v1_dsm_layout',
+  READ_NOTIFICATIONS: 'vna_sim_v1_read_notifs',
 } as const;
 
 export function readStorage<T>(key: string, fallback: T): T {

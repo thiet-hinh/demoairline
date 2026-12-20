@@ -163,89 +163,17 @@ export const FlightSearchWidget: React.FC = () => {
 
   const handleClickLotuSociety = () => {
     dismissFocus();
-    if (dsmLayout.placements.enableUnifiedDualPrice) {
-      const nextUse = !sc.useLotuSociety;
-      updateSearchCriteria({
-        useLotuSociety: nextUse,
-        selectedProgramCode: nextUse
-          ? sc.selectedProgramCode || activeReg?.programCode || 'LOTUSTUDENTS'
-          : sc.selectedProgramCode,
-      });
-      return;
-    }
-
-    if (uxMode === 'ORIGINAL') {
+    if (!dsmLayout.placements.lotuSocietyInlineToggle) {
       if (!currentUser) openLoginModal(ROUTES.ACCOUNT_LOTUSOCIETY);
       else navigate(ROUTES.ACCOUNT_LOTUSOCIETY);
       return;
     }
 
-    const nextUse = !sc.useLotuSociety;
-    updateSearchCriteria({
-      useLotuSociety: nextUse,
-      selectedProgramCode: nextUse
-        ? sc.selectedProgramCode || activeReg?.programCode || 'LOTUSTUDENTS'
-        : sc.selectedProgramCode,
-    });
-  };
-
-  const isGroupDiscountChecked = sc.useLotuSociety || sc.passengers.SENIOR > 0;
-  const selectedGroupKey: 'LOTUSTUDENTS' | 'LOTUSYOUTH' | 'LOTUSOCIATES' | 'SENIOR_60' =
-    sc.useLotuSociety
-      ? sc.selectedProgramCode || activeReg?.programCode || 'LOTUSTUDENTS'
-      : 'SENIOR_60';
-
-  const handleToggleGroupDiscount = (checked: boolean) => {
-    if (checked) {
-      updateSearchCriteria({
-        useLotuSociety: true,
-        selectedProgramCode: sc.selectedProgramCode || activeReg?.programCode || 'LOTUSTUDENTS',
-      });
-    } else {
-      updateSearchCriteria({
-        useLotuSociety: false,
-        selectedProgramCode: activeReg?.programCode || null,
-        passengers:
-          sc.passengers.SENIOR > 0
-            ? {
-                ...sc.passengers,
-                ADULT: Math.max(1, sc.passengers.ADULT + sc.passengers.SENIOR),
-                SENIOR: 0,
-              }
-            : sc.passengers,
-      });
-    }
-  };
-
-  const handlePickGroup = (
-    group: 'LOTUSTUDENTS' | 'LOTUSYOUTH' | 'LOTUSOCIATES' | 'SENIOR_60'
-  ) => {
-    if (group === 'SENIOR_60') {
-      updateSearchCriteria({
-        useLotuSociety: false,
-        passengers: {
-          ...sc.passengers,
-          SENIOR: Math.max(1, sc.passengers.SENIOR || 1),
-          ADULT:
-            sc.passengers.SENIOR > 0
-              ? sc.passengers.ADULT
-              : Math.max(0, sc.passengers.ADULT - 1),
-        },
-      });
-      return;
-    }
     updateSearchCriteria({
       useLotuSociety: true,
-      selectedProgramCode: group,
-      passengers:
-        sc.passengers.SENIOR > 0
-          ? {
-              ...sc.passengers,
-              ADULT: Math.max(1, sc.passengers.ADULT + sc.passengers.SENIOR),
-              SENIOR: 0,
-            }
-          : sc.passengers,
+      selectedProgramCode: activeReg?.programCode || sc.selectedProgramCode || 'LOTUSTUDENTS',
     });
+    navigate(ROUTES.LOTUSOCIETY_PORTAL);
   };
 
   const handleSearchFlights = () => {
@@ -260,12 +188,8 @@ export const FlightSearchWidget: React.FC = () => {
       retDate: sc.tripType === 'ROUND_TRIP' ? sc.returnDate : null,
     });
     dismissFocus();
-    if (uxMode === 'ORIGINAL') {
-      updateSearchCriteria({ useLotuSociety: false });
-      navigate(ROUTES.BOOKING_AVAILABILITY);
-      return;
-    }
-    navigate(ROUTES.BOOKING_FLIGHTS);
+    updateSearchCriteria({ useLotuSociety: false });
+    navigate(ROUTES.BOOKING_AVAILABILITY);
   };
 
   const handleQuickManage = (e?: React.FormEvent, featureHint?: string) => {
@@ -277,7 +201,7 @@ export const FlightSearchWidget: React.FC = () => {
       pushToast({
         type: 'error',
         title: 'Không tìm thấy mã đặt chỗ',
-        description: 'Gợi ý mã demo: VN8K2P (NGUYEN), VN4FPT (LE), VN60SR (PHAM).',
+        description: 'Vui lòng kiểm tra lại mã đặt chỗ và họ hành khách (không dấu).',
       });
       return;
     }
@@ -456,16 +380,8 @@ export const FlightSearchWidget: React.FC = () => {
                       onClick={() => updateSearchCriteria({ useLotuSociety: false })}
                       className="inline-flex items-center gap-2 cursor-pointer"
                     >
-                      <span
-                        className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                          !sc.useLotuSociety || !activeReg
-                            ? 'border-[#006885]'
-                            : 'border-[#8e9599]'
-                        }`}
-                      >
-                        {(!sc.useLotuSociety || !activeReg) && (
-                          <span className="h-2 w-2 rounded-full bg-[#006885]" />
-                        )}
+                      <span className="h-4 w-4 rounded-full border border-[#006885] flex items-center justify-center">
+                        <span className="h-2 w-2 rounded-full bg-[#006885]" />
                       </span>
                       <span className="font-medium text-[#292929]">Tiền</span>
                     </button>
@@ -476,7 +392,7 @@ export const FlightSearchWidget: React.FC = () => {
                         pushToast({
                           type: 'info',
                           title: 'Tiền và dặm',
-                          description: 'Chọn "Tiền" hoặc "LotuSociety" để tiếp tục luồng đặt vé Demo.',
+                          description: 'Chọn "Tiền" cho vé thường hoặc "LotuSociety" để sang cổng ưu đãi.',
                         })
                       }
                       className="inline-flex items-center gap-2 text-[#525252] hover:text-[#006885]"
@@ -488,16 +404,15 @@ export const FlightSearchWidget: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleClickLotuSociety}
-                      className={`inline-flex items-center gap-1 font-medium transition ${
-                        uxMode === 'ENHANCED' && activeReg && sc.useLotuSociety
-                          ? 'rounded-full bg-[#fcf5c5] border border-[#dba410] px-3 py-1 text-[#003240] font-semibold'
-                          : 'text-[#006885] underline underline-offset-4 hover:text-[#004457]'
-                      }`}
+                      className="inline-flex items-center gap-1 font-medium text-[#006885] hover:text-[#004457] transition underline underline-offset-4"
                     >
                       <span>
-                        {activeReg && uxMode === 'ENHANCED'
-                          ? `LotuSociety (${activeReg.programCode})`
-                          : 'LotuSociety'}
+                        LotuSociety
+                        {dsmLayout.placements.lotuSocietyInlineToggle &&
+                        currentUser &&
+                        activeReg?.status === 'VERIFIED'
+                          ? ` (${LOTUS_PROGRAMS[activeReg.programCode].name})`
+                          : ''}
                       </span>
                     </button>
 
@@ -516,83 +431,6 @@ export const FlightSearchWidget: React.FC = () => {
                 )}
               </div>
             </div>
-
-            {/* Khung chọn 4 nhóm khách hàng dùng chung (chỉ hiện khi tích chọn ô Áp dụng ưu đãi theo nhóm khách hàng) */}
-            {isFormExpanded &&
-              dsmLayout.placements.lotuSocietyInlineToggle &&
-              isGroupDiscountChecked && (
-                <div className="rounded-[12px] bg-[#f8fbfc] border border-[#dbe6ea] px-4 py-3 space-y-2.5 text-[12.5px]">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                    {(
-                      [
-                        { key: 'LOTUSTUDENTS' as const, label: 'Sinh viên (15–31 tuổi)' },
-                        { key: 'LOTUSYOUTH' as const, label: 'Khách trẻ (12–25 tuổi)' },
-                        { key: 'LOTUSOCIATES' as const, label: 'Doanh nghiệp & Đối tác' },
-                        { key: 'SENIOR_60' as const, label: 'Người cao tuổi (Từ 60 tuổi)' },
-                      ]
-                    ).map((opt) => (
-                      <label
-                        key={opt.key}
-                        className="inline-flex items-center gap-2 cursor-pointer text-[#292929]"
-                      >
-                        <input
-                          type="radio"
-                          name="widgetGroupDiscount"
-                          checked={selectedGroupKey === opt.key}
-                          onChange={() => handlePickGroup(opt.key)}
-                          className="accent-[#006885]"
-                        />
-                        <span
-                          className={
-                            selectedGroupKey === opt.key ? 'font-bold text-[#006885]' : ''
-                          }
-                        >
-                          {opt.label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-
-                  {(selectedGroupKey === 'LOTUSTUDENTS' || selectedGroupKey === 'LOTUSYOUTH') &&
-                    totalPax > 1 && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#dbe6ea] text-[12px] text-[#555555]">
-                        <span>
-                          Lưu ý: Ưu đãi Sinh viên / Khách trẻ áp dụng 01 khách chính chủ trên mỗi mã đặt chỗ.
-                        </span>
-                        <div className="flex flex-wrap items-center gap-3 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateSearchCriteria({
-                                passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
-                              })
-                            }
-                            className="font-semibold text-[#006885] underline hover:text-[#004c62]"
-                          >
-                            Đặt về 01 khách
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const shareUrl = `${window.location.origin}${ROUTES.REGISTER}`;
-                              if (navigator.clipboard?.writeText) {
-                                navigator.clipboard.writeText(shareUrl).catch(() => {});
-                              }
-                              pushToast({
-                                type: 'success',
-                                title: 'Đã sao chép đường dẫn mời bạn đi cùng',
-                                description: shareUrl,
-                              });
-                            }}
-                            className="font-semibold text-[#006885] underline hover:text-[#004c62]"
-                          >
-                            Sao chép link mời bạn đi cùng
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                </div>
-              )}
 
             {/* Hàng 2: Từ -> Đến (Gạch chân mảnh border-b border-[#dcdcdc] chuẩn 1:1) */}
             <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
@@ -782,23 +620,6 @@ export const FlightSearchWidget: React.FC = () => {
                       <span>Xem giá vé các ngày lân cận</span>
                     </label>
                   )}
-
-                  {isFormExpanded && dsmLayout.placements.lotuSocietyInlineToggle && (
-                    <label className="inline-flex items-center gap-2 text-[13px] text-[#006885] font-semibold cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={isGroupDiscountChecked}
-                        onChange={(e) => handleToggleGroupDiscount(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 accent-[#006885]"
-                      />
-                      <span>
-                        Áp dụng ưu đãi theo nhóm khách hàng
-                        {currentUser && activeReg?.status === 'VERIFIED'
-                          ? ` (Đã kích hoạt ${LOTUS_PROGRAMS[activeReg.programCode].name})`
-                          : ''}
-                      </span>
-                    </label>
-                  )}
                 </div>
 
                 {/* Right Side: Mã khuyến mại + Compact Tìm chuyến bay */}
@@ -913,28 +734,23 @@ export const FlightSearchWidget: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[13px] font-medium text-[#006885]">
-                {[
-                  'Giữ giá tốt',
-                  'Chọn chỗ ngồi',
-                  'Thêm dịch vụ bổ trợ',
-                  'Thông tin hành lý',
-                  'Thay đổi chuyến bay',
-                ].map((label) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => handleQuickManage(undefined, label)}
-                    className="hover:underline"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <span className="text-[11.5px] text-[#757575]">
-                Mã mẫu Demo: <strong>VN8K2P</strong> (NGUYEN) • <strong>VN4FPT</strong> (LE)
-              </span>
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-[13px] font-medium text-[#006885] pt-1">
+              {[
+                'Giữ giá tốt',
+                'Chọn chỗ ngồi',
+                'Thêm dịch vụ bổ trợ',
+                'Thông tin hành lý',
+                'Thay đổi chuyến bay',
+              ].map((label) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => handleQuickManage(undefined, label)}
+                  className="hover:underline"
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </form>
         )}

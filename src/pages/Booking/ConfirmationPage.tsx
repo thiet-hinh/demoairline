@@ -15,7 +15,6 @@ export const ConfirmationPage: React.FC = () => {
   const navigate = useNavigate();
   const {
     bookings,
-    reviewHeldBookingByStaff,
     resubmitHeldBookingDocument,
     settleHeldBookingPayment,
   } = useBooking();
@@ -109,51 +108,9 @@ export const ConfirmationPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="rounded-[10px] bg-[#f8fbfc] border border-[#dbe6ea] p-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[12.5px] text-[#334155]">
-                  <div className="font-bold text-[#003240]">
-                    Thao tác kiểm duyệt (hàng đợi ưu tiên 1–2 giờ)
-                  </div>
-                  <p className="mt-0.5">
-                    Chọn kết quả duyệt tại đây hoặc trong tab <strong>Duyệt hồ sơ</strong> của mục Tùy chỉnh:
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      reviewHeldBookingByStaff(booking.pnrCode, 'APPROVE');
-                      pushToast({
-                        type: 'success',
-                        title: `Đã duyệt đạt hồ sơ ${holdProgramName} cho mã ${booking.pnrCode}`,
-                        description: 'Đã mở khóa thanh toán và gửi thông báo vào Chuông góc trên phải.',
-                      });
-                    }}
-                    className="rounded-lg bg-[#006885] hover:bg-[#005066] text-white px-4 py-2 text-xs font-bold transition"
-                  >
-                    Duyệt đạt (Mở thanh toán)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      reviewHeldBookingByStaff(
-                        booking.pnrCode,
-                        'REJECT',
-                        isHoldStudent
-                          ? 'Giấy tờ chưa thể hiện thời gian khóa học chính quy ≥ 3 tháng.'
-                          : 'Ảnh giấy tờ chưa rõ số định danh hoặc ngày sinh.'
-                      );
-                      pushToast({
-                        type: 'warning',
-                        title: `Đã từ chối hồ sơ cho mã ${booking.pnrCode}`,
-                        description: 'Ghế vẫn đang được giữ — Quý khách có thể nộp lại 01 lần hoặc đổi loại giá.',
-                      });
-                    }}
-                    className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-2 text-xs font-semibold transition"
-                  >
-                    Từ chối (Thử cứu đơn)
-                  </button>
-                </div>
+              <div className="rounded-[10px] bg-[#f8fbfc] border border-[#dbe6ea] p-4 text-[12.5px] text-[#334155]">
+                Quý khách sẽ nhận thông báo qua <strong>Chuông thông báo</strong> và email{' '}
+                <strong className="text-[#003240]">{booking.contactInfo.email}</strong> ngay khi hồ sơ được xét duyệt xong để hoàn tất thanh toán.
               </div>
             </div>
           </section>

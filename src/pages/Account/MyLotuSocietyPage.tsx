@@ -166,14 +166,23 @@ export const MyLotuSocietyPage: React.FC = () => {
                       onClick={() =>
                         navigate(
                           isEnhanced && isVerified
-                            ? `/account/lotusociety/${program.slug}`
+                            ? `/lotusociety/${program.slug}#chi-tiet`
                             : `/lotusociety/${program.slug}`
                         )
                       }
                       className="w-full h-[38px] rounded-[12px] bg-[#0c799d] hover:bg-[#006885] text-white font-semibold text-[14px] transition"
                     >
-                      {isEnhanced && isVerified ? 'Quản lý hồ sơ' : 'Xem chi tiết'}
+                      Xem chi tiết
                     </button>
+                    {isEnhanced && reg && reg.status !== 'NOT_ENROLLED' && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/account/lotusociety/${program.slug}`)}
+                        className="w-full text-center text-[12px] font-semibold text-[#006885] hover:underline pt-0.5"
+                      >
+                        Quản lý hồ sơ ›
+                      </button>
+                    )}
                   </div>
                 </section>
               );
@@ -230,7 +239,7 @@ export const MyLotuSocietyPage: React.FC = () => {
               'Nhân viên doanh nghiệp đối tác xác thực Email công ty theo đúng tên miền đối tác qua mã OTP.',
             col2Title: 'Hành trình áp dụng',
             col2Body:
-              'Các hành trình nội địa và quốc tế do Vietnam Airlines Group khai thác (tối đa 10 vé ưu đãi/năm).',
+              'Các hành trình nội địa và quốc tế do Vietnam Airlines Group khai thác (tối đa 09 khách/lần đặt).',
             col3Title: 'Loại giá vé',
             col3Body: 'Phổ thông Đặc biệt Tiêu chuẩn, Phổ thông Tiêu chuẩn và Phổ thông Tiết kiệm.',
             offerUrl: 'https://www.vietnamairlines.com/plan-book/LotuSociety/lotusociates-offers',
@@ -272,7 +281,7 @@ export const MyLotuSocietyPage: React.FC = () => {
                 </span>
               ) : currentReg?.status === 'PENDING' ? (
                 <span>
-                  Hồ sơ đăng ký <strong>{selectedProgram.name}</strong> của Quý hội viên đang được hệ thống kiểm duyệt (OCR đang xử lý...).
+                  Hồ sơ đăng ký <strong>{selectedProgram.name}</strong> của Quý hội viên đang được xét duyệt.
                 </span>
               ) : currentReg && currentReg.rejectionReason ? (
                 <span className="text-rose-700 font-medium">{currentReg.rejectionReason}</span>
@@ -337,13 +346,12 @@ export const MyLotuSocietyPage: React.FC = () => {
               </button>
             </p>
             <p>
-              Xem chi tiết tại:{' '}
               <button
                 type="button"
-                onClick={() => navigate(`/lotusociety/${selectedProgram.slug}`)}
-                className="text-[#006885] underline break-all text-left"
+                onClick={() => navigate(`/lotusociety/${selectedProgram.slug}#chi-tiet`)}
+                className="text-[#006885] font-semibold underline hover:text-[#004c62]"
               >
-                {requestCopy.offerUrl}
+                Xem đầy đủ quyền lợi &amp; điều kiện chương trình {selectedProgram.name} ›
               </button>
             </p>
           </div>

@@ -514,7 +514,7 @@ export const DSM_PRESETS: Record<Exclude<DsmPresetId, 'CUSTOM'>, DsmLayoutState>
       showTopPromoStrip: false,
       showHeroValueBanner: false,
       enableQuickReserveRegister: false,
-      showNotificationCenter: false,
+      showNotificationCenter: true,
       enableSmartSessionRecovery: false,
       enableClientImageCheck: false,
       enableUnifiedDualPrice: false,

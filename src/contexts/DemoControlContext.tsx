@@ -42,6 +42,9 @@ interface DemoControlContextValue {
   toasts: ToastMessage[];
   pushToast: (toast: Omit<ToastMessage, 'id'>) => void;
   dismissToast: (id: string) => void;
+  readNotificationIds: Record<string, boolean>;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: (ids: string[]) => void;
   resetAllDemo: () => void;
 }
 
@@ -111,6 +114,29 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isLoginModalOpen, setLoginModalOpen] = useState(false);
   const [loginReturnPath, setLoginReturnPath] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>(() =>
+    readStorage<Record<string, boolean>>(STORAGE_KEYS.READ_NOTIFICATIONS, {})
+  );
+
+  const markNotificationRead = (id: string) => {
+    setReadNotificationIds((prev) => {
+      if (prev[id]) return prev;
+      const next = { ...prev, [id]: true };
+      writeStorage(STORAGE_KEYS.READ_NOTIFICATIONS, next);
+      return next;
+    });
+  };
+
+  const markAllNotificationsRead = (ids: string[]) => {
+    setReadNotificationIds((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => {
+        next[id] = true;
+      });
+      writeStorage(STORAGE_KEYS.READ_NOTIFICATIONS, next);
+      return next;
+    });
+  };
 
   const persistLayout = (next: DsmLayoutState) => {
     setDsmLayout(next);
@@ -256,6 +282,9 @@ export const DemoControlProvider: React.FC<{ children: React.ReactNode }> = ({ c
         toasts,
         pushToast,
         dismissToast,
+        readNotificationIds,
+        markNotificationRead,
+        markAllNotificationsRead,
         resetAllDemo,
       }}
     >

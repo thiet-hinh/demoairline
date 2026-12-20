@@ -676,7 +676,7 @@ export const HomePage: React.FC = () => {
             <div className="mt-5 mb-5 flex flex-wrap items-center justify-between gap-4">
               <button
                 type="button"
-                onClick={() => navigate(ROUTES.BOOKING_FLIGHTS)}
+                onClick={() => navigate(ROUTES.BOOK_TICKETS)}
                 className="text-[16px] sm:text-[17.5px] font-normal text-[#006885] hover:underline inline-flex items-center gap-2"
               >
                 <span>Xem tất cả các dịch vụ</span>

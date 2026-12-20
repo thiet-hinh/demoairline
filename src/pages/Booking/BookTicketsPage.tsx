@@ -89,19 +89,13 @@ export const BookTicketsPage: React.FC = () => {
   const [selectedGuide, setSelectedGuide] = useState<(typeof LEARN_MORE_CARDS)[number] | null>(null);
 
   const isExpanded = dsmLayout.placements.bookingAlwaysExpanded || destinationPicked;
-  const isGroupDiscountChecked = sc.useLotuSociety || sc.passengers.SENIOR > 0;
-  const selectedGroupKey: 'LOTUSTUDENTS' | 'LOTUSYOUTH' | 'LOTUSOCIATES' | 'SENIOR_60' =
-    sc.useLotuSociety ? sc.selectedProgramCode || 'LOTUSTUDENTS' : 'SENIOR_60';
 
   const handleSearch = () => {
     if (!isExpanded) {
       setAirportPicker('DESTINATION');
       return;
     }
-    if (sc.useLotuSociety) {
-      navigate(ROUTES.BOOKING_FLIGHTS);
-      return;
-    }
+    updateSearchCriteria({ useLotuSociety: false });
     navigate(ROUTES.BOOKING_AVAILABILITY);
   };
 
@@ -249,12 +243,26 @@ export const BookTicketsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      if (dsmLayout.placements.lotuSocietyInlineToggle) {
+                        updateSearchCriteria({
+                          useLotuSociety: true,
+                          selectedProgramCode:
+                            activeReg?.programCode || sc.selectedProgramCode || 'LOTUSTUDENTS',
+                        });
+                        navigate(ROUTES.LOTUSOCIETY_PORTAL);
+                        return;
+                      }
                       if (!currentUser) openLoginModal(ROUTES.ACCOUNT_LOTUSOCIETY);
                       else navigate(ROUTES.ACCOUNT_LOTUSOCIETY);
                     }}
-                    className="text-[#006885] font-semibold underline hover:text-[#004c62]"
+                    className="underline text-[#006885] font-semibold hover:text-[#004c62] transition"
                   >
                     LotuSociety
+                    {dsmLayout.placements.lotuSocietyInlineToggle &&
+                    currentUser &&
+                    activeReg?.status === 'VERIFIED'
+                      ? ` (${LOTUS_PROGRAMS[activeReg.programCode].name})`
+                      : ''}
                   </button>
                   <button
                     type="button"
@@ -389,59 +397,6 @@ export const BookTicketsPage: React.FC = () => {
                   </button>
                 </div>
 
-                {dsmLayout.placements.lotuSocietyInlineToggle && isGroupDiscountChecked && (
-                  <div className="rounded-[12px] bg-[#f8fbfc] border border-[#dbe6ea] px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
-                    {(
-                      [
-                        { key: 'LOTUSTUDENTS' as const, label: 'Sinh viên (15–31 tuổi)' },
-                        { key: 'LOTUSYOUTH' as const, label: 'Khách trẻ (12–25 tuổi)' },
-                        { key: 'LOTUSOCIATES' as const, label: 'Doanh nghiệp & Đối tác' },
-                        { key: 'SENIOR_60' as const, label: 'Người cao tuổi (Từ 60 tuổi)' },
-                      ]
-                    ).map((opt) => (
-                      <label key={opt.key} className="inline-flex items-center gap-2 cursor-pointer text-[#292929]">
-                        <input
-                          type="radio"
-                          name="bookPageGroupDiscount"
-                          checked={selectedGroupKey === opt.key}
-                          onChange={() => {
-                            if (opt.key === 'SENIOR_60') {
-                              updateSearchCriteria({
-                                useLotuSociety: false,
-                                passengers: {
-                                  ...sc.passengers,
-                                  SENIOR: Math.max(1, sc.passengers.SENIOR || 1),
-                                  ADULT:
-                                    sc.passengers.SENIOR > 0
-                                      ? sc.passengers.ADULT
-                                      : Math.max(0, sc.passengers.ADULT - 1),
-                                },
-                              });
-                            } else {
-                              updateSearchCriteria({
-                                useLotuSociety: true,
-                                selectedProgramCode: opt.key,
-                                passengers:
-                                  sc.passengers.SENIOR > 0
-                                    ? {
-                                        ...sc.passengers,
-                                        ADULT: Math.max(1, sc.passengers.ADULT + sc.passengers.SENIOR),
-                                        SENIOR: 0,
-                                      }
-                                    : sc.passengers,
-                              });
-                            }
-                          }}
-                          className="accent-[#006885]"
-                        />
-                        <span className={selectedGroupKey === opt.key ? 'font-bold text-[#006885]' : ''}>
-                          {opt.label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-
                 <div className="flex flex-wrap items-center justify-end gap-5 pt-1">
                   <label className="inline-flex items-center gap-2 text-[13px] text-[#292929] cursor-pointer">
                     <input
@@ -452,42 +407,6 @@ export const BookTicketsPage: React.FC = () => {
                     />
                     <span>Xem giá vé các ngày lân cận</span>
                   </label>
-
-                  {dsmLayout.placements.lotuSocietyInlineToggle && (
-                    <label className="inline-flex items-center gap-2 text-[13px] text-[#006885] font-semibold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={isGroupDiscountChecked}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            updateSearchCriteria({
-                              useLotuSociety: true,
-                              selectedProgramCode: sc.selectedProgramCode || 'LOTUSTUDENTS',
-                            });
-                          } else {
-                            updateSearchCriteria({
-                              useLotuSociety: false,
-                              passengers:
-                                sc.passengers.SENIOR > 0
-                                  ? {
-                                      ...sc.passengers,
-                                      ADULT: Math.max(1, sc.passengers.ADULT + sc.passengers.SENIOR),
-                                      SENIOR: 0,
-                                    }
-                                  : sc.passengers,
-                            });
-                          }
-                        }}
-                        className="rounded accent-[#006885]"
-                      />
-                      <span>
-                        Áp dụng ưu đãi theo nhóm khách hàng
-                        {currentUser && activeReg?.status === 'VERIFIED'
-                          ? ` (Đã kích hoạt ${LOTUS_PROGRAMS[activeReg.programCode].name})`
-                          : ''}
-                      </span>
-                    </label>
-                  )}
 
                   {showPromo ? (
                     <input

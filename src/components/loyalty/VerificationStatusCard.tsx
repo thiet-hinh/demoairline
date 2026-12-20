@@ -32,12 +32,12 @@ export const VerificationStatusCard: React.FC<VerificationStatusCardProps> = ({
           <Clock className="h-6 w-6 text-amber-600 shrink-0 animate-pulse" />
           <div>
             <div className="text-sm font-extrabold text-amber-950">
-              Hồ sơ {program.name} đang được xử lý xác minh (PENDING)
+              Hồ sơ {program.name} đang được xử lý xác minh
             </div>
             <p className="text-xs text-amber-900 mt-1 leading-relaxed">
-              Ảnh giấy tờ đạt chuẩn sẽ được AI OCR xác thực tự động trong ~3 giây (mô phỏng 1 phút thực tế).
-              Nếu cần kiểm tra thủ công, thời gian xử lý tối đa 24 giờ.{' '}
-              <strong>Quyền lợi ưu đãi tạm khóa cho đến khi hồ sơ được duyệt.</strong>
+              Ảnh giấy tờ rõ nét sẽ được hệ thống xác thực tự động trong vài phút.
+              Nếu cần kiểm tra thêm, thời gian xử lý tối đa 24 giờ.{' '}
+              <strong>Quyền lợi ưu đãi sẽ kích hoạt ngay sau khi hồ sơ được duyệt.</strong>
             </p>
           </div>
         </div>
@@ -52,7 +52,7 @@ export const VerificationStatusCard: React.FC<VerificationStatusCardProps> = ({
           <AlertTriangle className="h-6 w-6 text-orange-600 shrink-0" />
           <div>
             <div className="text-sm font-extrabold text-orange-950">
-              Giấy tờ chưa hợp lệ hoặc AI không nhận diện được (UPLOAD_UNKNOWN)
+              Giấy tờ chưa hợp lệ hoặc hình ảnh chưa rõ nét
             </div>
             <p className="text-xs text-orange-900 mt-1">
               {registration.rejectionReason ||
@@ -79,7 +79,7 @@ export const VerificationStatusCard: React.FC<VerificationStatusCardProps> = ({
           <ShieldX className="h-6 w-6 text-rose-600 shrink-0" />
           <div>
             <div className="text-sm font-extrabold text-rose-950">
-              Hồ sơ chưa đủ điều kiện tham gia {program.name} (REJECTED)
+              Hồ sơ chưa đủ điều kiện tham gia {program.name}
             </div>
             <p className="text-xs text-rose-900 mt-1">
               {registration.rejectionReason ||
@@ -106,7 +106,7 @@ export const VerificationStatusCard: React.FC<VerificationStatusCardProps> = ({
           <AlertTriangle className="h-6 w-6 text-slate-600 shrink-0" />
           <div>
             <div className="text-sm font-extrabold text-slate-900">
-              Hồ sơ ưu đãi {program.name} đã hết hạn (EXPIRED)
+              Hồ sơ ưu đãi {program.name} đã hết hạn
             </div>
             <p className="text-xs text-slate-600 mt-1">
               Hiệu lực xác minh đã kết thúc. Vui lòng cập nhật giấy tờ mới hoặc xác thực lại OTP doanh nghiệp để tiếp tục hưởng ưu đãi.

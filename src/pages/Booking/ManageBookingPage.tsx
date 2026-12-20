@@ -13,6 +13,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useBooking } from '../../contexts/BookingContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
 import { MainLayout } from '../../layouts/MainLayout';
+import { TopUtilityOverlay } from '../../components/layout/TopUtilityOverlay';
 import { generateFlightsForRoute } from '../../services/flightGenerator';
 import { Booking } from '../../types';
 import { addDays, formatDateVN } from '../../utils/dateUtils';
@@ -179,6 +180,7 @@ export const ManageBookingPage: React.FC = () => {
 
   return (
     <MainLayout>
+      <TopUtilityOverlay variant="inline" />
       <div className="bg-vna-800 text-white py-10 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-2xl sm:text-3xl font-extrabold">Quản lý Đặt chỗ &amp; Đổi vé</h1>
@@ -241,12 +243,18 @@ export const ManageBookingPage: React.FC = () => {
                 }`}
               >
                 {activeBooking.status === 'HOLD_PENDING_VERIFY'
-                  ? 'GIỮ CHỖ CHỜ DUYỆT'
+                  ? 'Giữ chỗ chờ xác minh'
                   : activeBooking.status === 'HOLD_READY_TO_PAY'
-                    ? 'ĐÃ DUYỆT - CHỜ TT'
+                    ? 'Đã duyệt — Chờ thanh toán'
                     : activeBooking.status === 'HOLD_REJECTED'
-                      ? 'CẦN XỬ LÝ HỒ SƠ'
-                      : activeBooking.status}
+                      ? 'Cần bổ sung hồ sơ'
+                      : activeBooking.status === 'CONFIRMED'
+                        ? 'Đã xác nhận'
+                        : activeBooking.status === 'CHANGED'
+                          ? 'Đã thay đổi'
+                          : activeBooking.status === 'CANCELLED'
+                            ? 'Đã hủy'
+                            : activeBooking.status}
               </span>
             </div>
 

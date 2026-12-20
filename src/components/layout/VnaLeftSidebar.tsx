@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Bell,
   ChevronRight,
   CreditCard,
   Eye,
@@ -9,7 +8,6 @@ import {
   Menu,
   Phone,
   Send,
-  ShoppingCart,
   X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -19,6 +17,7 @@ import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDemoControl } from '../../contexts/DemoControlContext';
 import { InfoModalContent, InfoPreviewModal } from '../common/InfoPreviewModal';
+import { UtilityActionCluster } from './UtilityActionCluster';
 
 export const VnaLeftSidebar: React.FC = () => {
   const navigate = useNavigate();
@@ -119,38 +118,7 @@ export const VnaLeftSidebar: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {dsmLayout.placements.showNotificationCenter && (
-            <button
-              type="button"
-              onClick={() => {
-                pushToast({
-                  type: 'info',
-                  title: currentUser
-                    ? 'Hộp thông báo VNA'
-                    : 'Đăng nhập để mở thông báo cá nhân',
-                  description: currentUser
-                    ? 'Theo dõi trạng thái hồ sơ và hành trình đặt vé tập trung.'
-                    : 'Đăng ký nhanh hoặc đăng nhập để nhận thông báo hành trình.',
-                });
-              }}
-              aria-label="Thông báo VNA"
-              className="relative h-8 w-8 rounded-full bg-[#005066] hover:bg-[#004052] flex items-center justify-center"
-            >
-              <Bell className="h-4 w-4 text-white" />
-              <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[#dba410] text-[#003240] text-[9.5px] font-extrabold flex items-center justify-center">
-                {currentUser ? 3 : 2}
-              </span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.BOOKING_FLIGHTS)}
-            aria-label="Tìm & Mua vé"
-            className="h-8 w-8 rounded-full bg-[#005066] hover:bg-[#004052] flex items-center justify-center"
-          >
-            <ShoppingCart className="h-4 w-4 text-white" />
-          </button>
+          <UtilityActionCluster compact showFlag={false} showCart />
 
           {currentUser ? (
             <button
@@ -636,7 +604,7 @@ export const VnaLeftSidebar: React.FC = () => {
                   referrerPolicy="no-referrer"
                   className="w-7 h-7 rounded-full"
                 />
-                <div className="font-bold text-sm">Trợ lý ảo NEO (Demo)</div>
+                <div className="font-bold text-sm">Trợ lý ảo NEO</div>
               </div>
               <button type="button" onClick={() => setNeoOpen(false)}>
                 <X className="h-4 w-4" />

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Eye, EyeOff } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { VNA_ASSETS } from '../../config/dsmLayoutConfig';
 import { ROUTES } from '../../constants/routes';
 import { useAuth } from '../../contexts/AuthContext';
@@ -29,6 +29,8 @@ function buildAbbreviatedCardName(lastName: string, firstName: string): string {
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnUrl = searchParams.get('returnUrl');
   const { registerNewMember } = useAuth();
   const { dsmLayout, pushToast } = useDemoControl();
 
@@ -167,11 +169,11 @@ export const RegisterPage: React.FC = () => {
     pushToast({
       type: 'success',
       title: quickMode
-        ? 'Đã tạo tài khoản Giữ suất ưu đãi thành công!'
+        ? 'Đăng ký hội viên Bông Sen Vàng thành công!'
         : 'Đăng ký Hội viên Bông Sen Vàng thành công!',
-      description: `Số thẻ ${res.cardNumber} đã kích hoạt (+1.000 dặm thưởng). Bạn có thể bổ sung thẻ SV hoặc đặt vé ngay.`,
+      description: `Số thẻ ${res.cardNumber} đã kích hoạt (+1.000 dặm thưởng).`,
     });
-    navigate(ROUTES.VNA_LOTUSOCIETY);
+    navigate(returnUrl || ROUTES.VNA_LOTUSOCIETY);
   };
 
   const inputClass =
@@ -268,15 +270,10 @@ export const RegisterPage: React.FC = () => {
                 </h2>
                 <p className="text-[12.5px] text-[#656565] mt-0.5">
                   {quickMode
-                    ? 'Chỉ 5 thông tin cốt lõi chuẩn vé máy bay để giữ suất & nhận +1.000 dặm. Thẻ SV tải sau khi đặt vé.'
+                    ? 'Chỉ 5 thông tin cốt lõi để kích hoạt tài khoản và nhận ngay +1.000 dặm thưởng.'
                     : 'Nhập thông tin đăng ký theo đúng giấy tờ tùy thân do chính phủ cấp.'}
                 </p>
               </div>
-              {quickMode && (
-                <span className="rounded-full bg-[#fcf5c5] border border-[#dba410] px-3 py-1 text-[11px] font-bold text-[#6d3d16]">
-                  5/15 trường • Chuẩn IATA
-                </span>
-              )}
             </div>
 
             {quickMode ? (
@@ -414,21 +411,15 @@ export const RegisterPage: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <label className={labelClass}>Mật khẩu đăng nhập Demo</label>
+                        <label className={labelClass}>Thiết lập mật khẩu</label>
                         <input
-                          type="text"
+                          type="password"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Tối thiểu 8 ký tự"
                           className={inputClass}
                         />
                       </div>
-                    </div>
-                  )}
-
-                  {!showOptionalQuick && (
-                    <div className="mt-2.5 rounded-[10px] bg-[#f9f9f9] border border-[#e5e7eb] px-3.5 py-2 text-[12px] text-[#525252]">
-                      Hệ thống tự gán mật khẩu demo <strong className="font-mono">Demo@123</strong>, Quốc
-                      tịch/Quốc gia <strong>Việt Nam</strong> &amp; Ngôn ngữ <strong>Tiếng Việt</strong>.
                     </div>
                   )}
                 </div>
@@ -758,8 +749,8 @@ export const RegisterPage: React.FC = () => {
                 Tôi đồng ý với{' '}
                 <strong className="text-[#006885]">Điều kiện và điều khoản</strong> của Chương trình
                 Bông Sen Vàng và chấp thuận{' '}
-                <strong className="text-[#006885]">Chính sách bảo mật</strong> của Vietnam Airlines (bản mô
-                phỏng UX lưu trên LocalStorage). <span className="text-[#a62c2a]">*</span>
+                <strong className="text-[#006885]">Chính sách bảo mật</strong> của Vietnam Airlines.{' '}
+                <span className="text-[#a62c2a]">*</span>
               </span>
             </label>
 
@@ -785,7 +776,14 @@ export const RegisterPage: React.FC = () => {
             <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2">
               <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#525252]">
                 <span>Đã có tài khoản?</span>
-                <Link to={ROUTES.LOGIN} className="font-bold text-[#006885] hover:underline">
+                <Link
+                  to={
+                    returnUrl
+                      ? `${ROUTES.LOGIN}?returnUrl=${encodeURIComponent(returnUrl)}`
+                      : ROUTES.LOGIN
+                  }
+                  className="font-bold text-[#006885] hover:underline"
+                >
                   Đăng nhập ngay
                 </Link>
               </div>

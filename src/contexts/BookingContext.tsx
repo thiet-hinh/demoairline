@@ -422,7 +422,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         amountVND: totals.grandTotalVND,
         currency: 'VND',
         status: 'SUCCESS',
-        transactionRef: `SIM-VNA-${Date.now().toString().slice(-6)}`,
+        transactionRef: `VNA-${Date.now().toString().slice(-6)}`,
         processedAt: new Date().toISOString(),
         failureReason: null,
       },
@@ -457,13 +457,13 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!currentAccount || !currentUser) {
       return {
         ok: false,
-        error: 'Chốt chặn 1: Vui lòng đăng nhập tài khoản Bông Sen Vàng đã xác thực Email/SĐT để giữ chỗ.',
+        error: 'Vui lòng đăng nhập tài khoản Bông Sen Vàng đã xác thực Email/SĐT để giữ chỗ.',
       };
     }
     if (!draft.contactInfo.email.includes('@') || draft.contactInfo.phoneNumber.trim().length < 9) {
       return {
         ok: false,
-        error: 'Chốt chặn 1: Tài khoản chưa có Email hoặc SĐT hợp lệ để nhận thông báo duyệt.',
+        error: 'Tài khoản chưa có Email hoặc SĐT hợp lệ để nhận thông báo kết quả xét duyệt.',
       };
     }
 
@@ -474,7 +474,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return {
         ok: false,
         error:
-          'Chốt chặn 2: Mỗi hội viên chỉ được giữ tối đa 01 mã đặt chỗ chờ duyệt tại một thời điểm.',
+          'Mỗi hội viên chỉ được giữ tối đa 01 mã đặt chỗ chờ duyệt tại một thời điểm.',
       };
     }
 
@@ -485,7 +485,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return {
         ok: false,
         error:
-          'Chốt chặn 3: Chỉ hỗ trợ giữ chỗ chờ duyệt khi ảnh giấy tờ đã qua lọc cơ bản và đang chờ nhân viên duyệt.',
+          'Chỉ hỗ trợ giữ chỗ 24 giờ khi hồ sơ xác nhận đang trong trạng thái chờ xét duyệt.',
       };
     }
 
@@ -497,7 +497,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return {
         ok: false,
         error:
-          'Chốt chặn 4: Chỉ mở giữ chỗ 24 giờ cho chuyến bay khởi hành cách từ 48 giờ trở lên.',
+          'Chỉ mở giữ chỗ 24 giờ cho chuyến bay khởi hành cách từ 48 giờ trở lên.',
       };
     }
 
@@ -510,7 +510,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const appliedPriv = totals.outboundEval?.appliedPrivilege || {
       type: 'LOTUSOCIETY' as const,
       programCode: holdProg,
-      label: `${holdProgMeta.name} — Giá tham chiếu (Mở thanh toán sau khi duyệt đạt)`,
+      label: `${holdProgMeta.name} — Giá ưu đãi dự kiến (Mở thanh toán sau khi duyệt đạt)`,
       discountPercentApplied: holdProgMeta.discountPercent,
       discountAmountVND: totals.discountTotalVND,
       bonusBaggagePieces: totals.bonusBaggagePieces,
@@ -525,7 +525,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const extraPieces = (anc?.extraBaggageOutboundKg || 0) > 0 ? 1 : 0;
       return {
         ...p,
-        eTicketNumber: 'CHƯA XUẤT VÉ (KHÓA CHỜ DUYỆT)',
+        eTicketNumber: 'Đang giữ chỗ — Chờ xuất vé',
         checkedBaggageTotalPieces: basePieces + appliedPriv.bonusBaggagePieces + extraPieces,
         selectedSeatOutbound: anc?.outboundSeat || null,
         selectedSeatInbound: anc?.inboundSeat || null,
@@ -746,7 +746,7 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         method,
         amountVND: nextGrand,
         status: 'SUCCESS',
-        transactionRef: `SIM-VNA-${Date.now().toString().slice(-6)}`,
+        transactionRef: `VNA-${Date.now().toString().slice(-6)}`,
         processedAt: new Date().toISOString(),
         failureReason: null,
       },

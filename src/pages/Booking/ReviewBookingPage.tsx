@@ -25,7 +25,6 @@ export const ReviewBookingPage: React.FC = () => {
   const { dsmLayout, pushToast } = useDemoControl();
 
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [simulateCloseFlight, setSimulateCloseFlight] = useState(false);
   const totals = computeDraftTotals();
   const hasSenior = draft.passengers.some((p) => p.passengerType === 'SENIOR');
 
@@ -52,7 +51,7 @@ export const ReviewBookingPage: React.FC = () => {
   const daysAhead =
     (new Date(`${depDate}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) /
     (1000 * 60 * 60 * 24);
-  const isDepartureFarEnough = !simulateCloseFlight && daysAhead >= 2;
+  const isDepartureFarEnough = daysAhead >= 2;
   const canCreateHold =
     hasValidContact && withinHoldQuota && docPassedBasicCheck && isDepartureFarEnough;
 
@@ -236,27 +235,16 @@ export const ReviewBookingPage: React.FC = () => {
         {/* Khối giữ chỗ PNR tạm thời 12–24 giờ & 4 điều kiện kiểm soát */}
         {isV2HoldFlow && (
           <section className="rounded-[15px] bg-[#f8fbfc] border border-[#b8d7e0] p-6 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#006885]">
-                  Giữ chỗ song song với nhân viên kiểm duyệt
-                </div>
-                <h3 className="text-[17px] font-bold text-[#003240]">
-                  Hồ sơ {holdProgName} đang chờ duyệt thủ công — giữ giá 24 giờ
-                </h3>
-                <p className="text-[12.5px] text-[#334155]">
-                  Hệ thống giữ nguyên ghế &amp; giá ưu đãi nhưng <strong>khóa xuất vé ưu đãi cho tới khi duyệt đạt</strong> (ưu tiên xử lý trong 1–2 giờ).
-                </p>
+            <div className="space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#006885]">
+                Giữ chỗ trong thời gian xác minh hồ sơ
               </div>
-              <button
-                type="button"
-                onClick={() => setSimulateCloseFlight((v) => !v)}
-                className="shrink-0 rounded-lg border border-[#b8d7e0] bg-white hover:border-[#006885] px-3 py-1.5 text-[11.5px] font-semibold text-[#005066]"
-              >
-                {simulateCloseFlight
-                  ? 'Đang thử bay gấp (< 48h) — Đổi về ≥ 48h'
-                  : 'Thử kịch bản bay gấp (< 48h)'}
-              </button>
+              <h3 className="text-[17px] font-bold text-[#003240]">
+                Hồ sơ {holdProgName} đang được xét duyệt — giữ giá trong 24 giờ
+              </h3>
+              <p className="text-[12.5px] text-[#334155]">
+                Hệ thống giữ nguyên ghế &amp; giá ưu đãi và <strong>mở khóa thanh toán ngay khi hồ sơ được duyệt</strong> (dự kiến 1–2 giờ).
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12px]">
@@ -275,7 +263,7 @@ export const ReviewBookingPage: React.FC = () => {
                 },
                 {
                   ok: isDepartureFarEnough,
-                  text: `4. Khởi hành cách từ 48 giờ trở lên (${simulateCloseFlight ? 'Giả lập: 18 giờ' : `${Math.round(daysAhead)} ngày`})`,
+                  text: `4. Khởi hành cách từ 48 giờ trở lên (còn ${Math.round(daysAhead)} ngày)`,
                 },
               ].map((chk) => (
                 <div
@@ -301,7 +289,7 @@ export const ReviewBookingPage: React.FC = () => {
             {!isDepartureFarEnough && (
               <div className="rounded-lg bg-[#fdf8e6] border border-[#ecd590] p-4 space-y-2.5 text-[12.5px] text-[#4a3b14]">
                 <div className="font-bold">
-                  Chuyến bay khởi hành dưới 48 giờ nên không mở giữ chỗ chờ duyệt tay
+                  Chuyến bay khởi hành dưới 48 giờ nên chưa thể áp dụng giữ chỗ chờ xác minh
                 </div>
                 <p>Để kịp giờ bay, vui lòng chọn thanh toán ngay bằng một trong các phương án sau:</p>
                 <div className="flex flex-wrap gap-2">

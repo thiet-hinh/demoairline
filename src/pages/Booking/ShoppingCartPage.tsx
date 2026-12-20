@@ -90,9 +90,9 @@ const FlightSegmentCard: React.FC<{
 export const ShoppingCartPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { draft, computeDraftTotals } = useBooking();
+  const { draft, computeDraftTotals, updateSearchCriteria } = useBooking();
   const { dsmLayout } = useDemoControl();
-  const { getPrimaryActiveRegistration } = useLotuSociety();
+  const { getPrimaryActiveRegistration, getRegistrationForProgram } = useLotuSociety();
 
   const [showPriceDetail, setShowPriceDetail] = useState(false);
 
@@ -100,8 +100,24 @@ export const ShoppingCartPage: React.FC = () => {
   const totals = computeDraftTotals();
   const totalPax = getTotalPassengers(sc.passengers);
   const activeReg = getPrimaryActiveRegistration();
+  const targetProgCode = sc.selectedProgramCode || activeReg?.programCode || 'LOTUSTUDENTS';
+  const targetProg = LOTUS_PROGRAMS[targetProgCode];
+  const targetReg = getRegistrationForProgram(targetProgCode);
+  const isIndividualProg =
+    targetProgCode === 'LOTUSTUDENTS' || targetProgCode === 'LOTUSYOUTH';
+  const isOverSinglePax = sc.useLotuSociety && isIndividualProg && totalPax > 1;
+  const isTargetVerified = targetReg?.status === 'VERIFIED';
   const isV2PreviewUnverified =
-    dsmLayout.placements.enableUnifiedDualPrice && sc.useLotuSociety && !activeReg;
+    dsmLayout.placements.enableUnifiedDualPrice &&
+    sc.useLotuSociety &&
+    !isTargetVerified &&
+    !isOverSinglePax;
+  const isV1Unverified =
+    dsmLayout.activePreset !== 'VNA_CURRENT' &&
+    !dsmLayout.placements.enableUnifiedDualPrice &&
+    sc.useLotuSociety &&
+    !isTargetVerified &&
+    !isOverSinglePax;
 
   if (!draft.outboundFlight || !draft.outboundFare) return null;
 
@@ -139,16 +155,42 @@ export const ShoppingCartPage: React.FC = () => {
             </div>
           )}
 
+          {isOverSinglePax && (
+            <div className="rounded-[10px] bg-[#fdf8e6] border border-[#ecd590] px-4 py-3 text-[13px] text-[#4a3b14] flex flex-wrap items-center justify-between gap-3">
+              <span>
+                Ưu đãi <strong>{targetProg.name}</strong> chỉ áp dụng cho <strong>01 hành khách chính chủ</strong>. Đặt chỗ {totalPax} khách hiện đang tính theo giá phổ thông.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  updateSearchCriteria({
+                    passengers: { ADULT: 1, SENIOR: 0, CHILD: 0, INFANT: 0 },
+                  });
+                  navigate(ROUTES.BOOKING_FLIGHTS);
+                }}
+                className="shrink-0 rounded-lg bg-[#006885] hover:bg-[#005066] text-white px-3.5 py-1.5 text-xs font-bold"
+              >
+                Đặt về 01 hành khách
+              </button>
+            </div>
+          )}
+
+          {isV1Unverified && (
+            <div className="rounded-[10px] bg-[#f8fbfc] border border-[#b8d7e0] px-4 py-3 text-[13px] text-[#003240]">
+              Tài khoản chưa hoàn tất xác thực <strong>{targetProg.name}</strong> nên chuyến bay này đang tính theo giá phổ thông. Quý khách có thể quay lại chọn chuyến để xác thực tại chỗ hoặc tiếp tục đặt vé.
+            </div>
+          )}
+
           {isV2PreviewUnverified && (() => {
-            const targetProg = LOTUS_PROGRAMS[sc.selectedProgramCode || 'LOTUSTUDENTS'];
             const isStudent = targetProg.code === 'LOTUSTUDENTS';
             const isCorp = targetProg.code === 'LOTUSOCIATES';
             return (
               <div className="rounded-[10px] bg-[#f8fbfc] border border-[#b8d7e0] px-4 py-3 text-[13px] text-[#003240] space-y-0.5">
                 <div className="font-bold">
-                  Đang xem trước mức giá ưu đãi {targetProg.name} (tiết kiệm{' '}
-                  {totals.discountTotalVND.toLocaleString('vi-VN')} VND
-                  {isStudent ? ' + tặng 01 kiện 23kg' : ''})
+                  Đang xem trước mức giá ưu đãi dự kiến {targetProg.name}
+                  {totals.discountTotalVND > 0 && (
+                    <> (tiết kiệm {totals.discountTotalVND.toLocaleString('vi-VN')} VND{isStudent && totals.bonusBaggagePieces > 0 ? ' + tặng 01 kiện 23kg' : ''})</>
+                  )}
                 </div>
                 <p className="text-[12px] text-[#334155]">
                   {!currentUser ? (
@@ -164,7 +206,7 @@ export const ShoppingCartPage: React.FC = () => {
                   ) : (
                     <>
                       Quý khách sẽ tải giấy tờ xác thực {targetProg.name} ngay tại thẻ{' '}
-                      <strong>Hành khách #1</strong> ở bước tiếp theo — nếu giấy tờ cần nhân viên duyệt tay, vẫn có thể tạo mã giữ chỗ 12–24 giờ.
+                      <strong>Hành khách #1</strong> ở bước tiếp theo — trong thời gian xác minh hồ sơ, Quý khách vẫn có thể tạo mã giữ chỗ 12–24 giờ.
                     </>
                   )}
                 </p>

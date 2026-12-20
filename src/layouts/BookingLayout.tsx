@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeftRight, ChevronDown, ChevronUp, Plane, Users, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getVnaDestinationImageUrl, VNA_ASSETS } from '../config/dsmLayoutConfig';
 import { LOTUS_PROGRAMS } from '../constants/lotusPrograms';
 import { ROUTES } from '../constants/routes';
@@ -10,6 +10,7 @@ import { useDemoControl } from '../contexts/DemoControlContext';
 import { useLotuSociety } from '../contexts/LotuSocietyContext';
 import { BookingPortalFooter } from '../components/booking/BookingPortalFooter';
 import { StickyPriceSummary } from '../components/booking/StickyPriceSummary';
+import { UtilityActionCluster } from '../components/layout/UtilityActionCluster';
 import { getAirportByCode } from '../mocks/airports';
 import { getTotalPassengers } from '../services/flightPricingEngine';
 import { formatWeekdayVN } from '../utils/dateUtils';
@@ -35,13 +36,15 @@ function formatShortSubheaderDate(isoDate?: string | null): string {
 }
 
 export const BookingLayout: React.FC<BookingLayoutProps> = ({
+  currentStep,
   title,
   subtitle,
   children,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser, currentAccount } = useAuth();
-  const { openLoginModal } = useDemoControl();
+  const { dsmLayout, openLoginModal } = useDemoControl();
   const { getPrimaryActiveRegistration } = useLotuSociety();
   const { draft, computeDraftTotals, updateSearchCriteria } = useBooking();
 
@@ -53,14 +56,19 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
   const dest = getAirportByCode(sc.destinationCode);
   const totalPax = getTotalPassengers(sc.passengers);
   const activeReg = getPrimaryActiveRegistration();
+  const effectiveProgramCode = sc.selectedProgramCode || activeReg?.programCode || null;
   const totals = computeDraftTotals();
 
-  const isLotuSocietyFlow = sc.useLotuSociety && !!activeReg;
-  const privilegeBadge = isLotuSocietyFlow
-    ? LOTUS_PROGRAMS[activeReg.programCode].name
-    : sc.passengers.SENIOR > 0
-      ? 'Người cao tuổi 60+'
-      : null;
+  const isLotuSocietyFlow =
+    sc.useLotuSociety && location.pathname !== ROUTES.BOOKING_AVAILABILITY;
+  const privilegeBadge =
+    sc.useLotuSociety && effectiveProgramCode
+      ? LOTUS_PROGRAMS[effectiveProgramCode].name
+      : sc.passengers.SENIOR > 0
+        ? 'Người cao tuổi 60+'
+        : null;
+  const showUtilityInHeader =
+    dsmLayout.placements.showNotificationCenter || currentStep === undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8f8f8]">
@@ -104,6 +112,14 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {showUtilityInHeader && (
+              <UtilityActionCluster
+                compact
+                showFlag={false}
+                showCart={currentStep === undefined}
+              />
+            )}
+
             {currentUser ? (
               <button
                 type="button"
@@ -142,7 +158,8 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
         </div>
       </header>
 
-      {/* Sticky 78px #f4f9f5 Sabre VNDX SubHeader */}
+      {/* Sticky 78px #f4f9f5 Sabre VNDX SubHeader (hidden on ConfirmationPage where currentStep is undefined) */}
+      {currentStep !== undefined && (
       <div className="sticky top-0 z-30 bg-[#f4f9f5] border-b border-[#d6e4e0] shadow-xs">
         <div className="max-w-[1248px] mx-auto pl-3 sm:pl-6 flex items-stretch justify-between min-h-[68px] sm:min-h-[78px] relative">
           {/* Left Trip Summary Strip */}
@@ -202,7 +219,7 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
             <button
               type="button"
               onClick={() => setModifyOpen((v) => !v)}
-              className="md:hidden text-[11px] font-bold text-[#005f6e] underline pl-1"
+              className="lg:hidden text-[11px] font-bold text-[#005f6e] underline pl-1"
             >
               {modifyOpen ? 'Đóng' : 'Thay đổi'}
             </button>
@@ -212,7 +229,7 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
           <button
             type="button"
             onClick={() => setModifyOpen((v) => !v)}
-            className="hidden md:inline-flex items-center gap-1 absolute left-1/2 -translate-x-1/2 -bottom-4 z-10 bg-white border border-[#cfe0e6] shadow-xs rounded-b-2xl px-5 py-1 text-[12px] font-semibold text-[#005f6e] hover:bg-[#f2f7f9] transition"
+            className="hidden lg:inline-flex items-center gap-1 absolute left-1/2 -translate-x-1/2 -bottom-4 z-10 bg-white border border-[#cfe0e6] shadow-xs rounded-b-2xl px-5 py-1 text-[12px] font-semibold text-[#005f6e] hover:bg-[#f2f7f9] transition"
           >
             <span>Thay đổi</span>
             {modifyOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -300,6 +317,7 @@ export const BookingLayout: React.FC<BookingLayoutProps> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* Hero Banner + Centered White Floating Title Card (SGN Night Skyline in Normal Flow vs Sky in LotuSociety) */}
       <div className="relative h-[135px] sm:h-[160px] flex items-center justify-center px-4 overflow-hidden">

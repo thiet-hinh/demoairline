@@ -18,6 +18,13 @@ interface DocumentUploadVerifierProps {
   blockBlurryWhenHold?: boolean;
 }
 
+const STANDARD_AUTO_DOCS = new Set([
+  'STUDENT_CARD',
+  'E_STUDENT_CARD',
+  'CITIZEN_ID',
+  'VNEID_LEVEL2',
+]);
+
 export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
   programCode,
   onSubmitted,
@@ -30,53 +37,58 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
   const { dsmLayout, pushToast } = useDemoControl();
 
   const clientCheckEnabled = dsmLayout.placements.enableClientImageCheck;
-  const ocrPrefillEnabled = dsmLayout.placements.enableInlinePassengerVerify;
+  const autoFillEnabled = dsmLayout.placements.enableInlinePassengerVerify;
 
-  const [docType, setDocType] = useState(prog.acceptedDocuments[0].code);
-  const [institutionName, setInstitutionName] = useState(
-    ocrPrefillEnabled ? '' : 'Đại học Bách khoa Hà Nội'
-  );
-  const [expiryDate, setExpiryDate] = useState(ocrPrefillEnabled ? '' : '2027-06-30');
-  const [extractedDocNumber, setExtractedDocNumber] = useState<string>('');
-  const [frontFile, setFrontFile] = useState<{ name: string; sizeKB: number } | null>(null);
-  const [backFile, setBackFile] = useState<{ name: string; sizeKB: number } | null>(null);
-  const [referralCode, setReferralCode] = useState<string>(() => {
+  const initialUrlRef = (() => {
     try {
       const ref = new URLSearchParams(window.location.search).get('ref');
       return ref ? ref.toUpperCase() : '';
     } catch {
       return '';
     }
-  });
-  const [simulateMode, setSimulateMode] = useState<'AUTO_APPROVE' | 'MANUAL_24H' | 'BLURRY_ERROR'>(
-    'AUTO_APPROVE'
-  );
+  })();
+
+  const [docType, setDocType] = useState(prog.acceptedDocuments[0].code);
+  const [institutionName, setInstitutionName] = useState('');
+  const [expiryDate, setExpiryDate] = useState('');
+  const [extractedDocNumber, setExtractedDocNumber] = useState<string>('');
+  const [frontFile, setFrontFile] = useState<{ name: string; sizeKB: number } | null>(null);
+  const [backFile, setBackFile] = useState<{ name: string; sizeKB: number } | null>(null);
+  const [referralCode, setReferralCode] = useState<string>(initialUrlRef);
+  const [showReferralInput, setShowReferralInput] = useState<boolean>(Boolean(initialUrlRef));
   const [qualityWarning, setQualityWarning] = useState<string | null>(null);
   const [overrideBlurry, setOverrideBlurry] = useState(false);
-  const [ocrScanning, setOcrScanning] = useState(false);
-  const [ocrAutoFilled, setOcrAutoFilled] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [autoFilled, setAutoFilled] = useState(false);
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!ocrPrefillEnabled && !institutionName) {
-      setInstitutionName('Đại học Bách khoa Hà Nội');
-      setExpiryDate('2027-06-30');
-    }
-  }, [ocrPrefillEnabled, institutionName]);
+    setDocType(prog.acceptedDocuments[0].code);
+    setFrontFile(null);
+    setBackFile(null);
+    setQualityWarning(null);
+    setOverrideBlurry(false);
+    setExtracting(false);
+    setAutoFilled(false);
+    setInstitutionName('');
+    setExpiryDate('');
+    setExtractedDocNumber('');
+    setError(null);
+  }, [programCode, prog.acceptedDocuments]);
 
-  const runOcrReversePrefill = (targetDocType: string) => {
-    if (!ocrPrefillEnabled) return;
-    setOcrScanning(true);
-    setOcrAutoFilled(false);
+  const runDocumentAutoFill = (targetDocType: string) => {
+    if (!autoFillEnabled) return;
+    setExtracting(true);
+    setAutoFilled(false);
     setExtractedDocNumber('');
 
     window.setTimeout(() => {
       if (programCode === 'LOTUSTUDENTS') {
         const school =
           targetDocType === 'ADMISSION_LETTER'
-            ? 'TRƯỜNG ĐẠI HỌC KINH TẾ QUỐC DÂN'
-            : 'TRƯỜNG ĐẠI HỌC BÁCH KHOA HÀ NỘI';
+            ? 'Đại học Kinh tế Quốc dân'
+            : 'Đại học Bách khoa Hà Nội';
         const exp = '2027-06-30';
         setInstitutionName(school);
         setExpiryDate(exp);
@@ -88,8 +100,8 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
         setExpiryDate(exp);
         onOcrExtracted?.({ docNumber: docNo, expiryDate: exp });
       }
-      setOcrScanning(false);
-      setOcrAutoFilled(true);
+      setExtracting(false);
+      setAutoFilled(true);
     }, 850);
   };
 
@@ -129,7 +141,7 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
       URL.revokeObjectURL(url);
       if (tooSmall || lowContrast) {
         setQualityWarning(
-          'Kiểm tra nhanh trên trình duyệt (< 0,4 giây): Ảnh có độ phân giải thấp hoặc thiếu tương phản (có thể bị mờ/lóa). Khuyến nghị chụp lại rõ 4 góc để OCR duyệt tự động trong 1 phút.'
+          'Ảnh chụp có độ phân giải thấp hoặc chưa rõ nét. Quý khách nên chọn lại ảnh rõ đủ 4 góc để hồ sơ được xét duyệt nhanh hơn.'
         );
       } else {
         setQualityWarning(null);
@@ -165,79 +177,9 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
     if (side === 'FRONT') {
       setFrontFile({ name: file.name, sizeKB: Math.max(1, sizeKB) });
       inspectClientImageQuality(file);
-      if (simulateMode !== 'BLURRY_ERROR') {
-        runOcrReversePrefill(docType);
-      }
+      runDocumentAutoFill(docType);
     } else {
       setBackFile({ name: file.name, sizeKB: Math.max(1, sizeKB) });
-    }
-  };
-
-  const applySamplePreset = (preset: 'VALID' | 'ESTUDENT' | 'ADMISSION' | 'BLURRY') => {
-    setError(null);
-    setOverrideBlurry(false);
-    if (preset === 'VALID') {
-      const nextDoc = programCode === 'LOTUSTUDENTS' ? 'STUDENT_CARD' : 'CITIZEN_ID';
-      setDocType(nextDoc);
-      setFrontFile({
-        name:
-          programCode === 'LOTUSTUDENTS'
-            ? 'the_sinh_vien_chinh_dien.jpg'
-            : 'cccd_mat_truoc_ro_net.jpg',
-        sizeKB: 845,
-      });
-      setBackFile({
-        name:
-          programCode === 'LOTUSTUDENTS'
-            ? 'the_sinh_vien_mat_sau.jpg'
-            : 'cccd_mat_sau_ro_net.jpg',
-        sizeKB: 790,
-      });
-      setSimulateMode('AUTO_APPROVE');
-      setQualityWarning(null);
-      runOcrReversePrefill(nextDoc);
-    } else if (preset === 'ESTUDENT') {
-      const nextDoc = programCode === 'LOTUSTUDENTS' ? 'E_STUDENT_CARD' : 'VNEID_LEVEL2';
-      setDocType(nextDoc);
-      setFrontFile({
-        name:
-          programCode === 'LOTUSTUDENTS'
-            ? 'the_sinh_vien_dien_tu_app_truong.jpg'
-            : 'vneid_muc2_dinh_danh_vn.jpg',
-        sizeKB: 640,
-      });
-      setBackFile(null);
-      setSimulateMode('AUTO_APPROVE');
-      setQualityWarning(null);
-      runOcrReversePrefill(nextDoc);
-    } else if (preset === 'ADMISSION') {
-      const nextDoc = programCode === 'LOTUSTUDENTS' ? 'ADMISSION_LETTER' : 'PASSPORT';
-      setDocType(nextDoc);
-      setFrontFile({
-        name:
-          programCode === 'LOTUSTUDENTS'
-            ? 'giay_bao_nhap_hoc_dau_do.jpg'
-            : 'ho_chieu_ca_nhan.jpg',
-        sizeKB: 920,
-      });
-      setBackFile(null);
-      setSimulateMode('MANUAL_24H');
-      setQualityWarning(null);
-      runOcrReversePrefill(nextDoc);
-    } else {
-      setFrontFile({ name: 'anh_chup_bi_mo_loa_sang.jpg', sizeKB: 320 });
-      setBackFile(null);
-      setSimulateMode('BLURRY_ERROR');
-      setOcrAutoFilled(false);
-      setOcrScanning(false);
-      setExtractedDocNumber('');
-      if (clientCheckEnabled) {
-        setQualityWarning(
-          'Kiểm tra nhanh trên trình duyệt (< 0,4 giây): Ảnh có dấu hiệu bị mờ hoặc lóa sáng. Khuyến nghị chụp lại rõ 4 góc để OCR duyệt tự động trong 1 phút.'
-        );
-      } else {
-        setQualityWarning(null);
-      }
     }
   };
 
@@ -246,7 +188,7 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
     setError(null);
 
     if (!frontFile) {
-      setError('Vui lòng tải lên mặt trước giấy tờ (hoặc chọn tệp mẫu ở dải kiểm thử phía trên).');
+      setError('Vui lòng tải lên hình ảnh hoặc tệp PDF mặt trước giấy tờ xác nhận.');
       return;
     }
 
@@ -259,15 +201,25 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
 
     if (qualityWarning && !overrideBlurry) {
       setError(
-        'Ảnh đang có cảnh báo mờ/lóa. Vui lòng chọn lại ảnh rõ nét hoặc tích xác nhận "Vẫn gửi ảnh này để nhân viên xem xét".'
+        'Ảnh đang có cảnh báo chưa rõ nét. Vui lòng chọn lại ảnh khác hoặc tích chọn "Vẫn gửi hình ảnh này để xét duyệt".'
       );
       return;
     }
 
-    if (!agree) {
-      setError('Vui lòng tích đồng ý chia sẻ giấy tờ theo quy định xác minh của chương trình.');
+    if (programCode === 'LOTUSTUDENTS' && !institutionName.trim()) {
+      setError('Vui lòng nhập tên trường hoặc cơ sở đào tạo.');
       return;
     }
+
+    if (!agree) {
+      setError('Vui lòng đồng ý chia sẻ hình ảnh giấy tờ theo quy định xác minh của chương trình.');
+      return;
+    }
+
+    const shouldAutoApprove = STANDARD_AUTO_DOCS.has(docType) && !overrideBlurry;
+    const submitMode: 'AUTO_APPROVE' | 'MANUAL_24H' = shouldAutoApprove
+      ? 'AUTO_APPROVE'
+      : 'MANUAL_24H';
 
     submitDocumentRegistration({
       programCode,
@@ -276,27 +228,26 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
       backFileName: backFile?.name,
       fileSizeKB: frontFile.sizeKB,
       institutionName:
-        programCode === 'LOTUSTUDENTS'
-          ? institutionName || 'Đại học Bách khoa Hà Nội'
-          : undefined,
+        programCode === 'LOTUSTUDENTS' ? institutionName.trim() : undefined,
       documentExpiryDate:
-        programCode === 'LOTUSTUDENTS' ? expiryDate || '2027-06-30' : expiryDate || '2030-12-31',
+        programCode === 'LOTUSTUDENTS'
+          ? expiryDate || '2027-06-30'
+          : expiryDate || '2030-12-31',
       referralSourceCode: referralCode.trim().toUpperCase() || undefined,
-      simulateAutoApprove: simulateMode !== 'MANUAL_24H',
-      simulateUploadError: simulateMode === 'BLURRY_ERROR',
+      simulateAutoApprove: shouldAutoApprove,
+      simulateUploadError: false,
     });
 
     pushToast({
-      type: simulateMode === 'BLURRY_ERROR' ? 'warning' : 'info',
-      title: 'Đã gửi hồ sơ xác thực',
-      description:
-        simulateMode === 'MANUAL_24H'
-          ? ocrPrefillEnabled
-            ? 'Hồ sơ chuyển sang nhân viên duyệt ưu tiên — Quý khách có thể đi tiếp để giữ mã đặt chỗ 12–24 giờ.'
-            : 'Hồ sơ đang ở trạng thái Chờ duyệt thủ công (≤ 24h) — đã lưu chặng bay vào Chuông thông báo.'
-          : 'Hệ thống OCR đang đọc và đối chiếu giấy tờ (khoảng 3 giây)...',
+      type: 'info',
+      title: 'Đã tiếp nhận hồ sơ xác nhận',
+      description: shouldAutoApprove
+        ? 'Hệ thống đang kiểm tra và đối chiếu giấy tờ của Quý khách.'
+        : autoFillEnabled
+          ? 'Hồ sơ sẽ được kiểm tra trong tối đa 24 giờ. Quý khách vẫn có thể tiếp tục giữ chỗ 12–24 giờ.'
+          : 'Hồ sơ đang chờ xét duyệt (tối đa 24 giờ). Kết quả sẽ được gửi qua Chuông thông báo và email.',
     });
-    onSubmitted?.(simulateMode);
+    onSubmitted?.(submitMode);
   };
 
   const uploadBlock = (
@@ -347,18 +298,20 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
         </label>
       </div>
 
-      {/* Cảnh báo sớm chất lượng ảnh ngay trên trình duyệt */}
+      {/* Cảnh báo chất lượng ảnh trên trình duyệt */}
       {qualityWarning && (
         <div className="rounded-xl bg-[#fdf8e6] border border-[#ecd590] p-3 text-xs text-[#4a3b14] space-y-2">
           <div>{qualityWarning}</div>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => applySamplePreset('VALID')}
-              className="rounded-lg bg-[#006885] hover:bg-[#005066] text-white px-3 py-1 text-[11px] font-bold"
-            >
-              Chọn lại ảnh rõ nét
-            </button>
+            <label className="cursor-pointer rounded-lg bg-[#006885] hover:bg-[#005066] text-white px-3 py-1 text-[11px] font-bold">
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                className="hidden"
+                onChange={(e) => handleRealFileChange(e, 'FRONT')}
+              />
+              Chọn lại ảnh khác
+            </label>
             {!blockBlurryWhenHold && (
               <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer">
                 <input
@@ -367,32 +320,38 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
                   onChange={(e) => setOverrideBlurry(e.target.checked)}
                   className="accent-[#006885]"
                 />
-                <span>Vẫn gửi ảnh này để nhân viên xem xét</span>
+                <span>Vẫn gửi hình ảnh này để xét duyệt</span>
               </label>
             )}
           </div>
         </div>
       )}
 
-      {/* Trạng thái OCR trích xuất ngược tự điền */}
-      {ocrPrefillEnabled && ocrScanning && (
+      {/* Trạng thái tự động điền thông tin từ hình ảnh */}
+      {autoFillEnabled && extracting && (
         <div className="rounded-xl bg-[#f8fbfc] border border-[#b8d7e0] p-3 flex items-center gap-2 text-xs text-[#005066] font-semibold">
           <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-          <span>Hệ thống OCR đang đọc và đối chiếu giấy tờ để tự điền thông tin...</span>
+          <span>Đang tự động điền thông tin từ hình ảnh giấy tờ...</span>
         </div>
       )}
 
-      {ocrPrefillEnabled && ocrAutoFilled && !ocrScanning && (
+      {autoFillEnabled && autoFilled && !extracting && (
         <div className="rounded-xl bg-[#f2f7f9] border border-[#b8d7e0] p-3 text-xs text-[#003240]">
           {programCode === 'LOTUSTUDENTS' ? (
             <span>
-              <strong>OCR đã tự điền &amp; đối khớp trùng Họ tên hội viên:</strong> Vui lòng rà soát tên trường và ngày hết hạn bên dưới trước khi gửi.
+              Đã tự động điền thông tin từ giấy tờ. Quý khách vui lòng kiểm tra lại tên trường và ngày hết hạn trước khi gửi.
             </span>
           ) : (
             <span>
-              <strong>OCR đã trích xuất &amp; đối khớp độ tuổi 12–25:</strong> Số giấy tờ{' '}
-              <span className="font-mono font-bold">{extractedDocNumber}</span> (hiệu lực đến{' '}
-              <strong>{expiryDate}</strong>). Đã tự điền vào thông tin Hành khách #1.
+              Đã tự động điền số giấy tờ{' '}
+              <span className="font-mono font-bold">{extractedDocNumber}</span>
+              {expiryDate ? (
+                <>
+                  {' '}
+                  (hiệu lực đến <strong>{expiryDate}</strong>)
+                </>
+              ) : null}
+              . Quý khách vui lòng kiểm tra lại trước khi gửi.
             </span>
           )}
         </div>
@@ -422,9 +381,9 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between gap-1">
               <span>Trường / Cơ sở đào tạo *</span>
-              {ocrAutoFilled && (
+              {autoFilled && (
                 <span className="text-[10.5px] font-semibold text-[#005066] bg-[#e6eff2] px-1.5 py-0.5 rounded">
-                  OCR tự điền
+                  Tự động điền
                 </span>
               )}
             </label>
@@ -432,18 +391,16 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
               type="text"
               value={institutionName}
               onChange={(e) => setInstitutionName(e.target.value)}
-              placeholder={
-                ocrPrefillEnabled ? 'Sẽ tự điền sau khi tải ảnh...' : 'Nhập tên trường'
-              }
+              placeholder="Nhập tên trường / cơ sở đào tạo"
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between gap-1">
               <span>Ngày hết hạn thẻ / khóa học *</span>
-              {ocrAutoFilled && (
+              {autoFilled && (
                 <span className="text-[10.5px] font-semibold text-[#005066] bg-[#e6eff2] px-1.5 py-0.5 rounded">
-                  OCR tự điền
+                  Tự động điền
                 </span>
               )}
             </label>
@@ -458,10 +415,10 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
       ) : (
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between gap-1">
-            <span>Số CCCD / Hộ chiếu (OCR đọc tự động)</span>
-            {ocrAutoFilled && (
+            <span>Số CCCD / Hộ chiếu</span>
+            {autoFilled && (
               <span className="text-[10.5px] font-semibold text-[#005066] bg-[#e6eff2] px-1.5 py-0.5 rounded">
-                OCR tự điền
+                Tự động điền
               </span>
             )}
           </label>
@@ -469,44 +426,50 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
             type="text"
             value={extractedDocNumber}
             onChange={(e) => setExtractedDocNumber(e.target.value)}
-            placeholder={
-              ocrPrefillEnabled ? 'Sẽ tự điền sau khi tải ảnh...' : 'Tự trích xuất từ ảnh'
-            }
+            placeholder="Nhập số giấy tờ"
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono"
           />
         </div>
       )}
 
       {dsmLayout.activePreset !== 'VNA_CURRENT' && (
-        <div className="sm:col-span-2 rounded-xl bg-[#f8fbfc] border border-[#dbe6ea] p-3 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-bold text-[#005066]">
-              Mã đơn vị / Đối tác giới thiệu (Không bắt buộc)
-            </label>
-            <div className="flex flex-wrap gap-1.5 text-[10.5px]">
-              {['SVUC2027', 'FTU2027', 'NEU2027'].map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setReferralCode(code)}
-                  className={`rounded-full px-2 py-0.5 font-mono font-bold border transition ${
-                    referralCode === code
-                      ? 'bg-[#006885] text-white border-[#006885]'
-                      : 'bg-white text-[#006885] border-[#b8d7e0] hover:bg-[#e6eff2]'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
+        <div className="sm:col-span-2">
+          {!showReferralInput ? (
+            <button
+              type="button"
+              onClick={() => setShowReferralInput(true)}
+              className="text-xs font-semibold text-[#006885] hover:underline"
+            >
+              + Nhập mã giới thiệu từ trường / đơn vị (nếu có)
+            </button>
+          ) : (
+            <div className="rounded-xl bg-[#f8fbfc] border border-[#dbe6ea] p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-bold text-[#005066]">
+                  Mã giới thiệu từ trường / đơn vị (Không bắt buộc)
+                </label>
+                {!initialUrlRef && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReferralCode('');
+                      setShowReferralInput(false);
+                    }}
+                    className="text-[11px] text-slate-500 hover:text-slate-800"
+                  >
+                    Ẩn
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                placeholder="Nhập mã giới thiệu"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono uppercase"
+              />
             </div>
-          </div>
-          <input
-            type="text"
-            value={referralCode}
-            onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-            placeholder="Tự điền nếu truy cập từ đường dẫn giới thiệu ?ref=..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono uppercase"
-          />
+          )}
         </div>
       )}
     </div>
@@ -519,61 +482,15 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
     >
       <div className="border-b border-slate-100 pb-3 space-y-1">
         <h3 className={`${compact ? 'text-sm' : 'text-base'} font-bold text-[#003240]`}>
-          {ocrPrefillEnabled
-            ? `Tải ảnh trước — OCR tự điền thông tin ${prog.name}`
-            : `Đăng ký & Tải lên tài liệu xác thực ${prog.name}`}
+          Tải giấy tờ xác nhận {prog.name}
         </h3>
         <p className="text-[11.5px] text-slate-500">
-          JPG, JPEG, PNG, PDF • Tối đa 5MB • Mẹo duyệt nhanh: chụp thẳng góc, đủ 4 góc rõ chữ
+          Định dạng JPG, PNG hoặc PDF (tối đa 5MB). Vui lòng chụp rõ nét, đầy đủ 4 góc giấy tờ.
         </p>
       </div>
 
-      {/* Dải chọn tệp mẫu kiểm thử phẳng, tách biệt khỏi form nghiệp vụ thật */}
-      <div className="rounded-xl bg-[#f8fbfc] border border-slate-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span className="font-semibold text-slate-600">Tệp mẫu kiểm thử nhanh:</span>
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            {
-              key: 'VALID' as const,
-              label: programCode === 'LOTUSTUDENTS' ? 'Thẻ SV chuẩn (tự duyệt)' : 'CCCD rõ nét (tự duyệt)',
-            },
-            ...(dsmLayout.activePreset !== 'VNA_CURRENT'
-              ? [
-                  {
-                    key: 'ESTUDENT' as const,
-                    label:
-                      programCode === 'LOTUSTUDENTS'
-                        ? 'Thẻ SV điện tử (tự duyệt)'
-                        : 'VNeID mức 2 (tự duyệt)',
-                  },
-                ]
-              : []),
-            {
-              key: 'ADMISSION' as const,
-              label:
-                programCode === 'LOTUSTUDENTS'
-                  ? 'Giấy báo nhập học (duyệt tay)'
-                  : 'Hộ chiếu (duyệt tay)',
-            },
-            {
-              key: 'BLURRY' as const,
-              label: 'Ảnh mờ / lóa',
-            },
-          ].map((preset) => (
-            <button
-              key={preset.key}
-              type="button"
-              onClick={() => applySamplePreset(preset.key)}
-              className="rounded-md border border-slate-300 bg-white hover:border-[#006885] hover:text-[#006885] px-2.5 py-1 font-medium text-slate-700 transition"
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Tải ảnh trước để OCR tự điền khi bật chế độ xác thực 1 cửa */}
-      {ocrPrefillEnabled ? (
+      {/* Tải ảnh trước để hỗ trợ tự điền thông tin ở Bản Mới 2 */}
+      {autoFillEnabled ? (
         <>
           {uploadBlock}
           {fieldsBlock}
@@ -586,10 +503,9 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
       )}
 
       {dsmLayout.activePreset !== 'VNA_CURRENT' && (
-        <div className="rounded-xl bg-[#f2f7f9] border border-[#b8d7e0] px-3.5 py-2.5 text-[11.5px] text-[#003240]">
-          <strong>Tự đăng ký trực tuyến chính thức, hoàn toàn miễn phí.</strong> Hệ thống đối chiếu tự động thứ tự{' '}
-          <strong>Họ / Đệm &amp; Tên</strong> (tránh lỗi đảo tên khi quét OCR); mỗi số giấy tờ định danh chỉ gắn duy nhất 01 tài khoản hội viên Bông Sen Vàng.
-        </div>
+        <p className="text-[11.5px] text-slate-600 leading-relaxed">
+          Lưu ý: Họ tên trên giấy tờ xác nhận cần trùng khớp với thông tin hội viên Bông Sen Vàng.
+        </p>
       )}
 
       <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
@@ -615,7 +531,7 @@ export const DocumentUploadVerifier: React.FC<DocumentUploadVerifierProps> = ({
         type="submit"
         className="w-full sm:w-auto rounded-xl bg-[#006885] hover:bg-[#005066] px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition"
       >
-        GỬI XÁC MINH {prog.name.toUpperCase()}
+        Gửi hồ sơ xác nhận
       </button>
     </form>
   );
