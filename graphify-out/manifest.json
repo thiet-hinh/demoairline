@@ -1,9 +1,9 @@
 {
   "package.json": {
-    "mtime": 1797601815.0825849,
-    "seen": 1797614232.4168024,
-    "ast_hash": "f0ead03d757483994e32350688a5d81f",
-    "semantic_hash": "f0ead03d757483994e32350688a5d81f"
+    "mtime": 1797761204.864846,
+    "seen": 1797766454.6434422,
+    "ast_hash": "23b8ab09511a0b10d662311df3f2c166",
+    "semantic_hash": ""
   },
   "postcss.config.js": {
     "mtime": 1797601816.2801073,
@@ -18,9 +18,9 @@
     "semantic_hash": "189febb8ee0b2ca2d3ffa31bc3d4a97b"
   },
   "src/components/auth/LoginModal.tsx": {
-    "mtime": 1797617104.845664,
-    "seen": 1797617439.482967,
-    "ast_hash": "7c7e9bf5661f84cbdc68cec32101b94b",
+    "mtime": 1797764184.1455307,
+    "seen": 1797766454.6439605,
+    "ast_hash": "57a9fbf93522482341550e799be43ccc",
     "semantic_hash": ""
   },
   "src/components/booking/BookingPortalFooter.tsx": {
@@ -30,15 +30,15 @@
     "semantic_hash": "50bc0c344b7e61a99f105f0ace6d9747"
   },
   "src/components/booking/FastTrackEnrollDrawer.tsx": {
-    "mtime": 1797706741.4381092,
-    "seen": 1797707673.4292667,
-    "ast_hash": "829b07bfee6d56f15fa3a17ed7982cae",
+    "mtime": 1797763477.4722843,
+    "seen": 1797766454.6439605,
+    "ast_hash": "ea8a45efea3cb8900956b5448d7407de",
     "semantic_hash": ""
   },
   "src/components/booking/StickyPriceSummary.tsx": {
-    "mtime": 1797706766.8377163,
-    "seen": 1797707673.4292667,
-    "ast_hash": "8e384a61f91805bcbc656eab2c2fac1e",
+    "mtime": 1797764211.4672244,
+    "seen": 1797766454.6439605,
+    "ast_hash": "5ab939a4751f5c5d1ddd6c539a6a11f6",
     "semantic_hash": ""
   },
   "src/components/common/BrandLogo.tsx": {
@@ -66,9 +66,9 @@
     "semantic_hash": "24fc17aca524875c7f316b50d76f1734"
   },
   "src/components/layout/DemoControlDrawer.tsx": {
-    "mtime": 1797706563.9296434,
-    "seen": 1797707673.4292667,
-    "ast_hash": "515c88eb76db081bb792886bacc2eaa2",
+    "mtime": 1797765999.5508666,
+    "seen": 1797766454.6439605,
+    "ast_hash": "1a532c92e6f86e77baad9f3c0dc0dfe0",
     "semantic_hash": ""
   },
   "src/components/layout/DemoDisclaimerBar.tsx": {
@@ -90,27 +90,27 @@
     "semantic_hash": ""
   },
   "src/components/layout/TopUtilityOverlay.tsx": {
-    "mtime": 1797707623.0449247,
-    "seen": 1797707673.4292667,
-    "ast_hash": "bc3f93041236ef68df76ed6ca61bf2ce",
+    "mtime": 1797764163.295445,
+    "seen": 1797766454.6439605,
+    "ast_hash": "e7f73e5d2b7ad7e9d0c0882d188fedeb",
     "semantic_hash": ""
   },
   "src/components/layout/VnaLeftSidebar.tsx": {
-    "mtime": 1797708568.2571008,
-    "seen": 1797708661.784338,
-    "ast_hash": "5d3e2452ff7b04120f9b1da8e66b727b",
+    "mtime": 1797764183.3510938,
+    "seen": 1797766454.6439605,
+    "ast_hash": "cbe2d35b68e28e4ac53ad6fc2402a571",
     "semantic_hash": ""
   },
   "src/components/loyalty/CorporateOtpVerifier.tsx": {
-    "mtime": 1797706742.0529633,
-    "seen": 1797707673.4292667,
-    "ast_hash": "f1e28ec67e9819d9b6d0fac1279e521e",
+    "mtime": 1797763477.9383454,
+    "seen": 1797766454.6439605,
+    "ast_hash": "f597349d104bd7912d52fc13892c0497",
     "semantic_hash": ""
   },
   "src/components/loyalty/DocumentUploadVerifier.tsx": {
-    "mtime": 1797709475.1865878,
-    "seen": 1797709884.4940872,
-    "ast_hash": "b2832bcddbe01881d99279c266d58d1f",
+    "mtime": 1797763477.7216463,
+    "seen": 1797766454.6439605,
+    "ast_hash": "558bab6c007ca6f67eb56a6110d8ca55",
     "semantic_hash": ""
   },
   "src/components/loyalty/EligibilityChecker.tsx": {
@@ -120,10 +120,10 @@
     "semantic_hash": ""
   },
   "src/components/loyalty/VerificationStatusCard.tsx": {
-    "mtime": 1797602203.1492472,
-    "seen": 1797614232.4168024,
-    "ast_hash": "95afcdb19067c63009ddc9f37f56df61",
-    "semantic_hash": "95afcdb19067c63009ddc9f37f56df61"
+    "mtime": 1797763563.1940112,
+    "seen": 1797766454.6439605,
+    "ast_hash": "2297161d9a3b53e9855f06ae7361f022",
+    "semantic_hash": ""
   },
   "src/components/search/AirportPopover.tsx": {
     "mtime": 1797615940.7268555,
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "src/components/search/FlightSearchWidget.tsx": {
-    "mtime": 1797708552.613403,
-    "seen": 1797708661.784338,
-    "ast_hash": "7e9e2e21b050aa957220e88482432cbf",
+    "mtime": 1797765451.0395648,
+    "seen": 1797766454.6439605,
+    "ast_hash": "1e648301642b7a8a27b3a451380003da",
     "semantic_hash": ""
   },
   "src/components/search/PassengerModal.tsx": {
@@ -150,21 +150,21 @@
     "semantic_hash": ""
   },
   "src/config/dsmLayoutConfig.ts": {
-    "mtime": 1797706528.1476164,
-    "seen": 1797707673.4292667,
-    "ast_hash": "f778ab12818ba4cdbf4e9e83998f2674",
+    "mtime": 1797764150.6539814,
+    "seen": 1797766454.6439605,
+    "ast_hash": "baa784694002e227ba76dd9906d2e3e5",
     "semantic_hash": ""
   },
   "src/config/vnaSidebarMenu.ts": {
-    "mtime": 1797707646.553347,
-    "seen": 1797707673.4292667,
-    "ast_hash": "b070187360916c742fb17b9ce68f028c",
+    "mtime": 1797765461.2707558,
+    "seen": 1797766454.6439605,
+    "ast_hash": "fd6c4334528bfe0e6edcec7d13aeb533",
     "semantic_hash": ""
   },
   "src/constants/lotusPrograms.ts": {
-    "mtime": 1797686040.8625195,
-    "seen": 1797707673.4292667,
-    "ast_hash": "abf231bf7595b988cda9cd747c4926a7",
+    "mtime": 1797763448.4805868,
+    "seen": 1797766454.6439605,
+    "ast_hash": "707f4fd3a2d7d2b2a6804208ca96208d",
     "semantic_hash": ""
   },
   "src/constants/routes.ts": {
@@ -180,21 +180,21 @@
     "semantic_hash": ""
   },
   "src/contexts/BookingContext.tsx": {
-    "mtime": 1797706529.0987751,
-    "seen": 1797707673.4292667,
-    "ast_hash": "245e787c0bca3ae2fb16cd2fe39f3f4d",
+    "mtime": 1797764211.2329621,
+    "seen": 1797766454.6439605,
+    "ast_hash": "2032e38efa090ddd8709da6064ab9fbc",
     "semantic_hash": ""
   },
   "src/contexts/DemoControlContext.tsx": {
-    "mtime": 1797686029.0093398,
-    "seen": 1797707673.4292667,
-    "ast_hash": "8b20bc1c7eef2c118b8edafe0d2b8406",
+    "mtime": 1797764150.4519439,
+    "seen": 1797766454.6439605,
+    "ast_hash": "083c6a46deb67e0c3c1e5f627337a910",
     "semantic_hash": ""
   },
   "src/contexts/LotuSocietyContext.tsx": {
-    "mtime": 1797686063.7113748,
-    "seen": 1797707673.4292667,
-    "ast_hash": "8d62b254ffdec377242205c4a4aee089",
+    "mtime": 1797764237.2404633,
+    "seen": 1797766454.6439605,
+    "ast_hash": "7f09a15facdc5e3a7f6ffeda6b8d6a56",
     "semantic_hash": ""
   },
   "src/layouts/AccountLayout.tsx": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "src/layouts/BookingLayout.tsx": {
-    "mtime": 1797615940.429065,
-    "seen": 1797617439.482967,
-    "ast_hash": "a80e64f4631168edcae202a1bb4b9ee5",
+    "mtime": 1797765531.8388095,
+    "seen": 1797766454.6439605,
+    "ast_hash": "d175301df903dfdf36ea7c4caf669325",
     "semantic_hash": ""
   },
   "src/layouts/MainLayout.tsx": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/pages/Account/MyLotuSocietyPage.tsx": {
-    "mtime": 1797708552.2631369,
-    "seen": 1797708661.784338,
-    "ast_hash": "6ac6b73f9b5e97253b6d437a465f6683",
+    "mtime": 1797763539.0193553,
+    "seen": 1797766454.6439605,
+    "ast_hash": "978ffc9a7f74540b039e93f1671ba6a0",
     "semantic_hash": ""
   },
   "src/pages/Account/ProfilePage.tsx": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "src/pages/Auth/RegisterPage.tsx": {
-    "mtime": 1797706741.118109,
-    "seen": 1797707673.4292667,
-    "ast_hash": "36c74ed50f2c8261951eb3bb5faf5d88",
+    "mtime": 1797764184.4433994,
+    "seen": 1797766454.6439605,
+    "ast_hash": "f513dcdf31e8592434f773128c1a7faa",
     "semantic_hash": ""
   },
   "src/pages/Booking/AncillariesPage.tsx": {
@@ -306,75 +306,75 @@
     "semantic_hash": ""
   },
   "src/pages/Booking/BookTicketsPage.tsx": {
-    "mtime": 1797708552.9473276,
-    "seen": 1797708661.784338,
-    "ast_hash": "acf5c3ace1bb100d6d9680a329e1e54a",
+    "mtime": 1797765451.3110218,
+    "seen": 1797766454.6439605,
+    "ast_hash": "7eab51febce37962fdfa5f8368ecbaea",
     "semantic_hash": ""
   },
   "src/pages/Booking/ConfirmationPage.tsx": {
-    "mtime": 1797709521.1440716,
-    "seen": 1797709884.4940872,
-    "ast_hash": "9aedde710999408811b03f427fdf087e",
+    "mtime": 1797763562.1665723,
+    "seen": 1797766454.6439605,
+    "ast_hash": "fa6e155f7f7c962416e703920db82986",
     "semantic_hash": ""
   },
   "src/pages/Booking/FlightResultsPage.tsx": {
-    "mtime": 1797709437.5035686,
-    "seen": 1797709884.4940872,
-    "ast_hash": "0fb4a3b9ec02d8e188af250cb2219043",
+    "mtime": 1797765562.3274076,
+    "seen": 1797766454.6439605,
+    "ast_hash": "d7a77195b7879db4579f530ea1cc68de",
     "semantic_hash": ""
   },
   "src/pages/Booking/ManageBookingPage.tsx": {
-    "mtime": 1797683150.2151184,
-    "seen": 1797707673.4292667,
-    "ast_hash": "059772727d17c223d9d4323e23847229",
+    "mtime": 1797763563.4132032,
+    "seen": 1797766454.6439605,
+    "ast_hash": "8ec0257bacdb3c5c57a4857df418fe3c",
     "semantic_hash": ""
   },
   "src/pages/Booking/PassengerInfoPage.tsx": {
-    "mtime": 1797709475.4515479,
-    "seen": 1797709884.4940872,
-    "ast_hash": "b55ee5da79abe6be7bc8b55066573ba7",
+    "mtime": 1797764252.9249058,
+    "seen": 1797766454.6439605,
+    "ast_hash": "d0f78be895ada063c65559e640312dd0",
     "semantic_hash": ""
   },
   "src/pages/Booking/PaymentSimPage.tsx": {
-    "mtime": 1797709520.79305,
-    "seen": 1797709884.4940872,
-    "ast_hash": "af0b3acc7c527a3ea50dbab6601e07cc",
+    "mtime": 1797763562.3706062,
+    "seen": 1797766454.6439605,
+    "ast_hash": "2f76892e21fa8cd69add69a781377f4d",
     "semantic_hash": ""
   },
   "src/pages/Booking/ReviewBookingPage.tsx": {
-    "mtime": 1797709520.497863,
-    "seen": 1797709884.4940872,
-    "ast_hash": "a7c6193ee7639d9518f50c37022a4c1c",
+    "mtime": 1797763561.9749007,
+    "seen": 1797766454.6439605,
+    "ast_hash": "4b8ec013c04712dbdbc4b6ee2b1ff62c",
     "semantic_hash": ""
   },
   "src/pages/Booking/ShoppingCartPage.tsx": {
-    "mtime": 1797709417.0307202,
-    "seen": 1797709884.4940872,
-    "ast_hash": "d60eeea0235b2c84d2b146843d05ceaf",
+    "mtime": 1797764237.6556056,
+    "seen": 1797766454.6439605,
+    "ast_hash": "a708c0839760b10f76042325367ce602",
     "semantic_hash": ""
   },
   "src/pages/Home/HomePage.tsx": {
-    "mtime": 1797706612.986214,
-    "seen": 1797707673.4292667,
-    "ast_hash": "523c6ddae118eb8af69d613ae84af3ec",
+    "mtime": 1797765451.8996246,
+    "seen": 1797766454.6439605,
+    "ast_hash": "02e2065035741961b9d9d1b6009b34b7",
     "semantic_hash": ""
   },
   "src/pages/LotuSociety/LotuSocietyHubPage.tsx": {
-    "mtime": 1797708535.2815459,
-    "seen": 1797708661.784338,
-    "ast_hash": "ed1b4d9d9f67623efe7079d09fddc4ef",
+    "mtime": 1797764183.8658223,
+    "seen": 1797766454.6439605,
+    "ast_hash": "c3f2b16449c9588a4fb2ed8c40ad1605",
     "semantic_hash": ""
   },
   "src/pages/LotuSociety/LotuSocietyPortalPage.tsx": {
-    "mtime": 1797610751.8607602,
-    "seen": 1797614232.4168024,
-    "ast_hash": "564376c3cd2b01fc0e55ab41e9d91cfb",
-    "semantic_hash": "564376c3cd2b01fc0e55ab41e9d91cfb"
+    "mtime": 1797765516.4867377,
+    "seen": 1797766454.6439605,
+    "ast_hash": "81f815b0d48119c85b14142b9ff45c39",
+    "semantic_hash": ""
   },
   "src/pages/LotuSociety/ProgramDetailPage.tsx": {
-    "mtime": 1797708534.721466,
-    "seen": 1797708661.784338,
-    "ast_hash": "eb578ce0cdd2c32114a606aa96cc7e85",
+    "mtime": 1797765516.8047898,
+    "seen": 1797766454.6439605,
+    "ast_hash": "bf7f9c89fec5119c2a06ac9d8a2a32c2",
     "semantic_hash": ""
   },
   "src/pages/LotuSociety/SeniorOfferPage.tsx": {
@@ -396,16 +396,16 @@
     "semantic_hash": "40d5d7935c2b6ef167014c4fa826b4e4"
   },
   "src/services/flightPricingEngine.ts": {
-    "mtime": 1797706528.7717597,
-    "seen": 1797707673.4292667,
-    "ast_hash": "7dd702f901c35faf1588903c16508f12",
+    "mtime": 1797764210.9888663,
+    "seen": 1797766454.6439605,
+    "ast_hash": "802cd2ed907fd4a6f3f5fe7079cd0c42",
     "semantic_hash": ""
   },
   "src/services/storageService.ts": {
-    "mtime": 1797603653.1230476,
-    "seen": 1797614232.4168024,
-    "ast_hash": "d1ae8004b873e8a06df1db60a85cb243",
-    "semantic_hash": "d1ae8004b873e8a06df1db60a85cb243"
+    "mtime": 1797764150.192567,
+    "seen": 1797766454.6439605,
+    "ast_hash": "fea31b5d616bb0b88733d5bdef2e8ce7",
+    "semantic_hash": ""
   },
   "src/types/index.ts": {
     "mtime": 1797686028.8729942,
@@ -444,15 +444,15 @@
     "semantic_hash": "f31c2c7735d334c4367a539580290783"
   },
   "DSM_HANDOFF_CONTEXT.md": {
-    "mtime": 1797710639.6775067,
-    "seen": 1797710735.3994706,
-    "ast_hash": "b75dba255eff6ca56105d5f98ef88803",
+    "mtime": 1797766413.0894992,
+    "seen": 1797766454.6439605,
+    "ast_hash": "52ad4ea3bbba47d5f493d7c2eb8ab5c8",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797708656.706356,
-    "seen": 1797708661.784338,
-    "ast_hash": "bf5b8f55e9b6c3c01d0ec8fc9c4127aa",
+    "mtime": 1797766413.4555807,
+    "seen": 1797766454.6439605,
+    "ast_hash": "66ead9e1f0cbf19515fb55baac22a6e7",
     "semantic_hash": ""
   },
   "index.html": {
@@ -461,82 +461,40 @@
     "ast_hash": "6e32a81f2d60a47159d58277388b8df0",
     "semantic_hash": "6e32a81f2d60a47159d58277388b8df0"
   },
-  "graphify-out/converted/De_Xuat_Toi_Uu_Luong_Dang_Ky_Va_Mua_Ve_LotuSociety_DSM_60ce505c.md": {
-    "mtime": 1797617433.4421651,
-    "seen": 1797617439.482967,
-    "ast_hash": "4295aa925935484723f0426b6cb913d9",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/Ma_Tran_So_Sanh_Luong_DSM_BanChot_ec2828a9.md": {
-    "mtime": 1797617434.3934083,
-    "seen": 1797617439.482967,
-    "ast_hash": "b37905e84b2f6d01a982f59a39c022bc",
-    "semantic_hash": ""
-  },
   "docs/Tai_Lieu_Mo_Ta_Luong_Va_2_Ban_Toi_Uu_LotuStudents.html": {
-    "mtime": 1797709618.4136243,
-    "seen": 1797709884.4940872,
-    "ast_hash": "d1dda0154599086bdb95ec5177e42876",
-    "semantic_hash": ""
-  },
-  "docs/Tai_Lieu_Mo_Ta_Luong_Va_2_Ban_Toi_Uu_LotuStudents.md": {
-    "mtime": 1797709617.9097261,
-    "seen": 1797709884.4940872,
-    "ast_hash": "5f1d172a237a7b2bba9a51540abe6b29",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/De_Xuat_Tinh_Gon_Luong_Tim_Dang_Ky_Va_Mua_Nhanh_VNA_1012558e.md": {
-    "mtime": 1797709880.8031158,
-    "seen": 1797709884.4940872,
-    "ast_hash": "a9767cdabb56ccdbe6d607f4cd48ef87",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/K\u1ebf ho\u1ea1ch tri\u1ec3n khai LotuStudents 2027_317cb663.md": {
-    "mtime": 1797707669.8912623,
-    "seen": 1797707673.4292667,
-    "ast_hash": "7d9e60da028711980a502c0d179e78b9",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/Tai_Lieu_De_Xuat_Cai_Tien_Cac_Chuong_Trinh_Dinh_Danh_Va_Luong_Mua_Ve_VNA_2027_6931b121.md": {
-    "mtime": 1797707669.4620392,
-    "seen": 1797707673.4292667,
-    "ast_hash": "4058ac1a755a102a6289b5796e2c26c6",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/Tai_Lieu_Trinh_Bay_Luong_Va_De_Xuat_Cai_Tien_LotuStudents_45bf419e.md": {
-    "mtime": 1797709881.1841857,
-    "seen": 1797709884.4940872,
-    "ast_hash": "c56c8ec1b05c45d5191eb05e2ade5052",
-    "semantic_hash": ""
-  },
-  "raw/C\u00f4ng v\u0103n ch\u00ednh s\u00e1ch s\u1ea3n ph\u1ea9m \u0111\u1ecbnh danh n\u0103m 2027_17Dec26.pdf": {
-    "mtime": 1797674816.8048165,
-    "seen": 1797707673.4292667,
-    "ast_hash": "7010c5cc3d75489ec13262d25690a1d2",
-    "semantic_hash": ""
-  },
-  "raw/Screenshot 2026-12-19 170819.png": {
-    "mtime": 1797674899.7842155,
-    "seen": 1797707673.4292667,
-    "ast_hash": "ab2e58dad1428827baa09dfea5bafc7d",
-    "semantic_hash": ""
-  },
-  "raw/Screenshot 2026-12-19 170855.png": {
-    "mtime": 1797674936.128338,
-    "seen": 1797707673.4292667,
-    "ast_hash": "a5bcaedd87e8de4ff6dfc2fa80d64be3",
+    "mtime": 1797765999.2839117,
+    "seen": 1797766454.6439605,
+    "ast_hash": "877b834e050577fd9a54854e4134f46d",
     "semantic_hash": ""
   },
   "src/components/booking/ProgramQuickBookingBox.tsx": {
-    "mtime": 1797708495.660563,
-    "seen": 1797708661.784338,
-    "ast_hash": "fd690d84895496b951c508e76fd35edc",
+    "mtime": 1797765516.2138646,
+    "seen": 1797766454.6439605,
+    "ast_hash": "ba30ea28eca4a2165529a8408f934109",
     "semantic_hash": ""
   },
-  "package-lock.json": {
-    "mtime": 1797601869.5022728,
-    "seen": 1797617439.482967,
-    "ast_hash": "ab1d6893bf56f5dd50661f3dd18d7e10",
+  "pnpm-workspace.yaml": {
+    "mtime": 1797761291.2326632,
+    "seen": 1797766454.6439605,
+    "ast_hash": "b742abf2d03aa9d79c3290767176eb41",
+    "semantic_hash": ""
+  },
+  "src/components/layout/UtilityActionCluster.tsx": {
+    "mtime": 1797764150.8814535,
+    "seen": 1797766454.6439605,
+    "ast_hash": "b2dc18392fe5dfc8f163d7c6c9492d30",
+    "semantic_hash": ""
+  },
+  "src/vite-env.d.ts": {
+    "mtime": 1797764743.1029463,
+    "seen": 1797766454.6439605,
+    "ast_hash": "0352474ba2918efe13895edbc3780d94",
+    "semantic_hash": ""
+  },
+  "pnpm-lock.yaml": {
+    "mtime": 1797761209.8145893,
+    "seen": 1797766454.6439605,
+    "ast_hash": "e9e82a2bc8c6b7471ab790c5d270e2d5",
     "semantic_hash": ""
   }
 }
