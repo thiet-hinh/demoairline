@@ -61,7 +61,10 @@ export const ReviewBookingPage: React.FC = () => {
       ? calculateAgeAtDate(currentUser.dateOfBirth, depDate)
       : 20;
   const eligibleYouthFallback =
-    paxAge >= 12 && paxAge <= 25 && holdProgCode === 'LOTUSTUDENTS';
+    paxAge >= 12 &&
+    paxAge <= 25 &&
+    holdProgCode === 'LOTUSTUDENTS' &&
+    getRegistrationForProgram('LOTUSYOUTH')?.status === 'VERIFIED';
 
   const handleProceedPayment = () => {
     if (!acceptedTerms) {
@@ -108,10 +111,13 @@ export const ReviewBookingPage: React.FC = () => {
     if (draft.outboundFlight && draft.outboundFare) {
       selectOutbound(draft.outboundFlight, draft.outboundFare);
     }
-    updateSearchCriteria({
-      useLotuSociety: mode === 'YOUTH',
-      selectedProgramCode: mode === 'YOUTH' ? 'LOTUSYOUTH' : null,
-    });
+    updateSearchCriteria(
+      {
+        useLotuSociety: mode === 'YOUTH',
+        selectedProgramCode: mode === 'YOUTH' ? 'LOTUSYOUTH' : null,
+      },
+      { preserveFlights: true }
+    );
     pushToast({
       type: 'info',
       title:

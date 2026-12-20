@@ -24,6 +24,7 @@ interface LotuSocietyContextValue {
   registrations: LotusRegistration[];
   getRegistrationForProgram: (programCode: LotusProgramCode) => LotusRegistration | null;
   getPrimaryActiveRegistration: () => LotusRegistration | null;
+  isProgramAutoVerifying: (programCode: LotusProgramCode) => boolean;
   checkAgeEligibility: (programCode: LotusProgramCode, dateOfBirth?: string) => {
     eligible: boolean;
     age: number;
@@ -60,6 +61,12 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
       SEED_REGISTRATIONS
     )
   );
+  const [autoVerifyingMap, setAutoVerifyingMap] = useState<Record<string, boolean>>({});
+
+  const isProgramAutoVerifying = (programCode: LotusProgramCode): boolean => {
+    if (!currentAccount) return false;
+    return !!autoVerifyingMap[`${currentAccount.id}_${programCode}`];
+  };
 
   const persist = (next: LotusRegistration[]) => {
     setRegistrations(next);
@@ -168,10 +175,12 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     upsertRegistration(initialReg);
 
-    // Mô phỏng AI OCR 3 giây trên hệ thống
+    // Mô phỏng AI OCR 2.8 giây trên hệ thống
     if (input.simulateAutoApprove !== false) {
       const targetAccountId = currentAccount.id;
       const targetProgram = input.programCode;
+      const autoKey = `${targetAccountId}_${targetProgram}`;
+      setAutoVerifyingMap((prev) => ({ ...prev, [autoKey]: true }));
       window.setTimeout(() => {
         setRegistrations((prev) => {
           const updated = prev.map((r) => {
@@ -197,6 +206,11 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
           });
           writeStorage(STORAGE_KEYS.REGISTRATIONS, updated);
           return updated;
+        });
+        setAutoVerifyingMap((prev) => {
+          const next = { ...prev };
+          delete next[autoKey];
+          return next;
         });
       }, 2800);
     }
@@ -262,6 +276,13 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
     rejectionReason: string | null = null
   ) => {
     if (!currentAccount) return;
+    const autoKey = `${currentAccount.id}_${programCode}`;
+    setAutoVerifyingMap((prev) => {
+      if (!prev[autoKey]) return prev;
+      const next = { ...prev };
+      delete next[autoKey];
+      return next;
+    });
     if (status === 'NOT_ENROLLED') {
       persist(
         registrations.filter(
@@ -353,6 +374,7 @@ export const LotuSocietyProvider: React.FC<{ children: React.ReactNode }> = ({ c
         registrations,
         getRegistrationForProgram,
         getPrimaryActiveRegistration,
+        isProgramAutoVerifying,
         checkAgeEligibility,
         submitDocumentRegistration,
         verifyCorporateEmailOtp,

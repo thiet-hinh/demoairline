@@ -51,7 +51,7 @@ export const LotuSocietyPortalPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentUser, currentAccount } = useAuth();
   const { dsmLayout, openLoginModal, pushToast } = useDemoControl();
-  const { getPrimaryActiveRegistration, getRegistrationForProgram, registrations } = useLotuSociety();
+  const { getPrimaryActiveRegistration, getRegistrationForProgram, isProgramAutoVerifying, registrations } = useLotuSociety();
   const { draft, updateSearchCriteria, findBookingByPnrAndLastName } = useBooking();
 
   const isEnhanced = dsmLayout.activePreset !== 'VNA_CURRENT';
@@ -100,8 +100,9 @@ export const LotuSocietyPortalPage: React.FC = () => {
   const selectedProgram = LOTUS_PROGRAMS[selectedProgramCode];
   const selectedReg = getRegistrationForProgram(selectedProgramCode);
   const selectedStatus: VerificationStatus = selectedReg?.status || 'NOT_ENROLLED';
+  const isSelectedAutoVerifying = !!currentUser && isProgramAutoVerifying(selectedProgramCode);
   const isSelectedVerified = !!currentUser && selectedStatus === 'VERIFIED';
-  const isSelectedPending = !!currentUser && selectedStatus === 'PENDING';
+  const isSelectedPending = !!currentUser && selectedStatus === 'PENDING' && !isSelectedAutoVerifying;
   const canHoldWhenPending =
     isEnhanced && isV2HoldEnabled && isSelectedPending && selectedProgramCode !== 'LOTUSOCIATES';
   const canBrowseFlightsNow =
@@ -208,7 +209,9 @@ export const LotuSocietyPortalPage: React.FC = () => {
 
   const submitBtnLabel = !isEnhanced
     ? 'Tìm chuyến bay'
-    : isSelectedVerified
+    : isSelectedAutoVerifying
+      ? 'Đang kích hoạt ưu đãi...'
+      : isSelectedVerified
       ? 'Tìm chuyến bay'
       : canHoldWhenPending
         ? 'Tìm chuyến & Giữ chỗ 24h'
@@ -368,6 +371,10 @@ export const LotuSocietyPortalPage: React.FC = () => {
                   >
                     Quản lý hồ sơ
                   </button>
+                </div>
+              ) : isSelectedAutoVerifying ? (
+                <div className="rounded-[8px] bg-white border border-[#b8d7e0] px-3.5 py-2 text-[12px] text-[#003240]">
+                  Đang kiểm tra và kích hoạt ưu đãi <strong>{selectedProgram.name}</strong>... Vui lòng đợi trong giây lát.
                 </div>
               ) : isSelectedPending ? (
                 <div className="rounded-[8px] bg-[#fcf5c5] border border-[#ecd590] px-3.5 py-2 text-[12px] text-[#6d3d16] flex flex-wrap items-center justify-between gap-2">

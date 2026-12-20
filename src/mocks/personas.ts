@@ -5,6 +5,23 @@ export const SEED_USERS: User[] = [
   // NHÓM 1: TÀI KHOẢN THƯỜNG (CHƯA ĐK LOTUSOCIETY) — TEST TỰ ĐĂNG KÝ & MUA VÉ THƯỜNG
   // =========================================================================
   {
+    id: 'usr_reg_hinh_01',
+    title: 'MR',
+    lastName: 'NGUYEN',
+    firstName: 'THIET HINH',
+    fullNameDisplay: 'NGUYEN THIET HINH',
+    dateOfBirth: '2005-06-15', // 21 tuổi: đủ cả LotuStudents (15–31) & LotusYouth (12–25)
+    email: 'thiethinh.nguyen@example.com',
+    phoneCountryCode: '84',
+    phoneNumber: '918210505',
+    nationality: 'VN',
+    identityNumber: '001205021505',
+    passwordDemo: 'Demo@123',
+    personaLabel: 'TK thường 21 tuổi — Chưa ĐK LotuStudents',
+    personaDescription: 'Chưa đăng ký LotuStudents; đủ điều kiện 21 tuổi để kiểm thử trọn luồng đăng ký mới, xem giá dự kiến & giữ chỗ 24h.',
+    personaGroup: 'REGULAR_TEST',
+  },
+  {
     id: 'usr_reg_sv_01',
     title: 'MR',
     lastName: 'PHAM',
@@ -198,6 +215,17 @@ export const SEED_USERS: User[] = [
 ];
 
 export const SEED_ACCOUNTS: Account[] = [
+  {
+    id: 'acc_9021052005',
+    userId: 'usr_reg_hinh_01',
+    cardNumber: '9021052005',
+    tier: 'REGISTER',
+    bonusMiles: 1000,
+    qualifyingMiles: 0,
+    qualifyingSegments: 0,
+    joinedAt: '2026-12-15T08:00:00Z',
+    status: 'ACTIVE',
+  },
   {
     id: 'acc_9011223344',
     userId: 'usr_reg_sv_01',

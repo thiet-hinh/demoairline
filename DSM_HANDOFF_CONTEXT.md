@@ -57,6 +57,7 @@ Thanh nổi góc dưới-phải gồm **`Bản Cũ | Bản Mới 1 | Bản Mới
 
 ### 3.2. Tài khoản kiểm thử (`src/mocks/personas.ts`, mật khẩu chung: `Demo@123`)
 - **Tài khoản thường chưa ĐK LotuSociety (`REGULAR_TEST`):**
+  - `usr_reg_hinh_01` — `NGUYEN THIET HINH` (21 tuổi, thẻ `9021052005`, `thiethinh.nguyen@example.com`, chưa ĐK `LotuStudents`)
   - `usr_reg_sv_01` — `PHAM MINH TUAN` (20 tuổi, `minhtuan.sv@example.com`)
   - `usr_std_01` — `NGUYEN VAN BAO` (28 tuổi, Bạc, `vanbao.demo@example.com`)
   - `usr_reg_corp_01` — `HOANG THU TRANG` (33 tuổi, `trang.hoang@vietcombank.com.vn`)

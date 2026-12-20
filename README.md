@@ -24,7 +24,7 @@
 ## Kịch bản kiểm thử nhanh
 1. **Chuyển chế độ & xem tài liệu** qua thanh nổi góc dưới-phải **`Bản Cũ | Bản Mới 1 | Bản Mới 2 | Tùy chỉnh | Tài liệu | Ẩn`** (nút **Tài liệu** mở trực tiếp file HTML đọc thuần duy nhất trong `docs/`; chuyển bản không hiện toast; bảng **Tùy chỉnh** có 3 tab phẳng: `Tick chọn cải tiến` | `Tài khoản` | `Duyệt hồ sơ`):
    - **Tách đúng 3 hệ thống mua vé VNA:** Form Trang chủ & trang Mua vé (`/booking/availability/0`) chỉ phục vụ vé thường và Người cao tuổi 60+; nút **`LotuSociety`** (Bản Mới 1 & 2) chuyển thẳng sang **Cổng đặt vé LotuSociety** (`/lotusociety-portal` → `/booking/flights`) dùng chung Form **LotuSociates** và bảng 3 khoang ngang mới; mục `Dặm bay` tách riêng.
-   - **Tài khoản thường chưa đăng ký LotuSociety:** `usr_reg_sv_01` (20 tuổi), `usr_std_01` (28 tuổi, Bạc), `usr_reg_corp_01` (33 tuổi), `usr_reg_parent_01` (48 tuổi, Vàng).
+   - **Tài khoản thường chưa đăng ký LotuSociety:** `usr_reg_hinh_01` (`NGUYEN THIET HINH`, 21 tuổi, thẻ `9021052005`), `usr_reg_sv_01` (20 tuổi), `usr_std_01` (28 tuổi, Bạc), `usr_reg_corp_01` (33 tuổi), `usr_reg_parent_01` (48 tuổi, Vàng).
    - **Tài khoản chương trình / trạng thái:**
      - `usr_stu_01` — `LotuStudents` Đã xác thực (`VERIFIED`: mở trang `/lotusociety/lotustudents` hiện hộp đặt vé nhanh ngay đầu trang và vẫn giữ đầy đủ 4 mục chi tiết chương trình).
      - `usr_stu_pending_01` — `LotuStudents` đang chờ duyệt (`PENDING`: thử giữ chỗ PNR 12–24 giờ).

@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "node -e \"if(process.env.CI||process.env.WORKERS_CI||process.env.CF_PAGES)require('fs').mkdirSync('dist',{recursive:true})\"",
+    "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

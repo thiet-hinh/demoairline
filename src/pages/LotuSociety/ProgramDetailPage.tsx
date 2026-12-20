@@ -95,7 +95,7 @@ export const ProgramDetailPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { updateSearchCriteria } = useBooking();
   const { dsmLayout, openLoginModal, pushToast } = useDemoControl();
-  const { getRegistrationForProgram } = useLotuSociety();
+  const { getRegistrationForProgram, isProgramAutoVerifying } = useLotuSociety();
 
   const programEntry = Object.values(LOTUS_PROGRAMS).find((p) => p.slug === slug);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -164,8 +164,9 @@ export const ProgramDetailPage: React.FC = () => {
   const programCode: LotusProgramCode = programEntry.code;
   const reg = getRegistrationForProgram(programCode);
   const status = reg?.status || 'NOT_ENROLLED';
+  const isAutoVerifying = isStateAware && isProgramAutoVerifying(programCode);
   const isVerified = isStateAware && status === 'VERIFIED';
-  const isPending = isStateAware && status === 'PENDING';
+  const isPending = isStateAware && status === 'PENDING' && !isAutoVerifying;
   const needsUpdate =
     isStateAware &&
     (status === 'REJECTED' || status === 'UPLOAD_UNKNOWN' || status === 'EXPIRED');
@@ -315,6 +316,15 @@ export const ProgramDetailPage: React.FC = () => {
                   >
                     Quản lý / Gia hạn hồ sơ
                   </button>
+                </div>
+              </div>
+            )}
+
+            {/* Trạng thái 2A-AUTO: ĐANG KIỂM TRA TỰ ĐỘNG */}
+            {isAutoVerifying && (
+              <div className="space-y-3 pt-1">
+                <div className="rounded-xl bg-white/15 border border-white/30 text-white px-4 py-2.5 text-xs font-semibold max-w-lg leading-relaxed">
+                  Đang kiểm tra và kích hoạt ưu đãi {programEntry.name}... Vui lòng đợi trong giây lát.
                 </div>
               </div>
             )}

@@ -161,15 +161,20 @@ export const BookingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const active = getPrimaryActiveRegistration();
 
     if (accountChanged) {
-      if (active && draft.searchCriteria.selectedProgramCode !== active.programCode) {
-        persistDraft({
-          ...draft,
-          searchCriteria: {
-            ...draft.searchCriteria,
-            selectedProgramCode: active.programCode,
-          },
-        });
-      }
+      persistDraft({
+        ...draft,
+        searchCriteria: {
+          ...draft.searchCriteria,
+          selectedProgramCode: active ? active.programCode : 'LOTUSTUDENTS',
+        },
+        passengers: [],
+        contactInfo: {
+          email: currentUser?.email || '',
+          phoneCountryCode: currentUser?.phoneCountryCode || '84',
+          phoneNumber: currentUser?.phoneNumber || '',
+          vatInvoiceRequested: false,
+        },
+      });
       return;
     }
 

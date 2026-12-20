@@ -44,7 +44,7 @@ export const MyLotuSocietyPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { dsmLayout } = useDemoControl();
-  const { getRegistrationForProgram, checkAgeEligibility } = useLotuSociety();
+  const { getRegistrationForProgram, isProgramAutoVerifying, checkAgeEligibility } = useLotuSociety();
   const { updateSearchCriteria } = useBooking();
 
   const [forceShowForm, setForceShowForm] = useState(false);
@@ -196,6 +196,7 @@ export const MyLotuSocietyPage: React.FC = () => {
   // Mode B: 1:1 lotusociety-request?applicationCode=... detail & enrollment page — steps/916
   const selectedProgram = LOTUS_PROGRAMS[selectedCode];
   const currentReg = getRegistrationForProgram(selectedCode);
+  const isAutoVerifying = isProgramAutoVerifying(selectedCode);
   const ageCheck = checkAgeEligibility(selectedCode);
   const showForm = forceShowForm || !currentReg || currentReg.status !== 'VERIFIED';
 
@@ -278,6 +279,10 @@ export const MyLotuSocietyPage: React.FC = () => {
                 <span>
                   Quý hội viên đang sử dụng ưu đãi dành cho <strong>{selectedProgram.name}</strong>. Ngày hết hạn ưu đãi:{' '}
                   <strong>{formatDateVN(currentReg.expiresAt)}</strong>.
+                </span>
+              ) : isAutoVerifying ? (
+                <span>
+                  Đang kiểm tra và kích hoạt ưu đãi <strong>{selectedProgram.name}</strong>... Vui lòng đợi trong giây lát.
                 </span>
               ) : currentReg?.status === 'PENDING' ? (
                 <span>
@@ -517,6 +522,7 @@ export const MyLotuSocietyPage: React.FC = () => {
             const canHoldPending =
               isEnhanced &&
               currentReg?.status === 'PENDING' &&
+              !isAutoVerifying &&
               dsmLayout.placements.enableConditionalPnrHold &&
               selectedCode !== 'LOTUSOCIATES';
             const canBuy = currentReg?.status === 'VERIFIED' || canHoldPending;

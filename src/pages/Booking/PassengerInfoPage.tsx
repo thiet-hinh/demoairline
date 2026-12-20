@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { LOTUS_PROGRAMS } from '../../constants/lotusPrograms';
@@ -123,6 +123,62 @@ export const PassengerInfoPage: React.FC = () => {
   const [privacyAccepted, setPrivacyAccepted] = useState(true);
   const [marketingAccepted, setMarketingAccepted] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
+
+  // Đồng bộ và reset thông tin Hành khách #1 + liên lạc khi đổi tài khoản lúc đang mở trang
+  const prevUserIdRef = useRef<string | null>(currentUser?.id || null);
+  useEffect(() => {
+    const nextUserId = currentUser?.id || null;
+    if (prevUserIdRef.current === nextUserId) return;
+    prevUserIdRef.current = nextUserId;
+
+    setInlineEnrollError(null);
+    setInlineEnrollDupEmail(false);
+    setAutoVerifying(false);
+
+    if (currentUser) {
+      setPassengers((prev) =>
+        prev.map((p, idx) =>
+          idx === 0
+            ? {
+                ...p,
+                title: currentUser.title,
+                lastName: currentUser.lastName,
+                firstName: currentUser.firstName,
+                dateOfBirth: currentUser.dateOfBirth,
+                lotusmilesCard: currentAccount?.cardNumber || '',
+                isLockedToMember: isLockedToMember,
+              }
+            : { ...p, isLockedToMember: false }
+        )
+      );
+      setContact((prev) => ({
+        ...prev,
+        email: currentUser.email,
+        phoneCountryCode: currentUser.phoneCountryCode || '84',
+        phoneNumber: currentUser.phoneNumber,
+      }));
+    } else {
+      setPassengers((prev) =>
+        prev.map((p, idx) =>
+          idx === 0
+            ? {
+                ...p,
+                lastName: '',
+                firstName: '',
+                dateOfBirth: '',
+                lotusmilesCard: '',
+                isLockedToMember: false,
+              }
+            : { ...p, isLockedToMember: false }
+        )
+      );
+      setContact((prev) => ({
+        ...prev,
+        email: '',
+        phoneNumber: '',
+      }));
+    }
+  }, [currentUser, currentAccount, isLockedToMember]);
 
   // Đồng bộ contact từ currentUser khi là LotuStudents / LotusYouth chính chủ hoặc contact còn trống
   useEffect(() => {
@@ -704,7 +760,7 @@ export const PassengerInfoPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          updateSearchCriteria({ useLotuSociety: false });
+                          updateSearchCriteria({ useLotuSociety: false }, { preserveFlights: true });
                           pushToast({
                             type: 'info',
                             title: 'Đã chuyển về giá phổ thông tiêu chuẩn',

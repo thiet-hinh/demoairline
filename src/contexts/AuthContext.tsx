@@ -31,26 +31,39 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function mergeSeedById<T extends { id: string }>(saved: T[], seeds: T[]): T[] {
+function mergeSeedUsers(saved: User[], seeds: User[]): User[] {
   const safeSaved = Array.isArray(saved) ? saved : [];
-  const existingIds = new Set(safeSaved.map((item) => item.id));
-  const missingSeeds = seeds.filter((s) => !existingIds.has(s.id));
-  return missingSeeds.length > 0 ? [...safeSaved, ...missingSeeds] : safeSaved;
+  const savedMap = new Map(safeSaved.map((u) => [u.id, u]));
+  const seedIds = new Set(seeds.map((s) => s.id));
+  const orderedSeeds = seeds.map((s) => {
+    const existing = savedMap.get(s.id);
+    if (!existing) return s;
+    return {
+      ...existing,
+      personaLabel: s.personaLabel,
+      personaDescription: s.personaDescription,
+      personaGroup: s.personaGroup,
+    };
+  });
+  const customUsers = safeSaved.filter((u) => !seedIds.has(u.id));
+  return [...orderedSeeds, ...customUsers];
+}
+
+function mergeSeedAccounts(saved: Account[], seeds: Account[]): Account[] {
+  const safeSaved = Array.isArray(saved) ? saved : [];
+  const savedMap = new Map(safeSaved.map((a) => [a.id, a]));
+  const seedIds = new Set(seeds.map((s) => s.id));
+  const orderedSeeds = seeds.map((s) => savedMap.get(s.id) || s);
+  const customAccounts = safeSaved.filter((a) => !seedIds.has(a.id));
+  return [...orderedSeeds, ...customAccounts];
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [users, setUsers] = useState<User[]>(() => {
-    const merged = mergeSeedById(readStorage<User[]>(STORAGE_KEYS.USERS, SEED_USERS), SEED_USERS);
-    // Bổ sung personaGroup mới nếu bản lưu LocalStorage cũ chưa có
-    const seedMap = new Map(SEED_USERS.map((s) => [s.id, s]));
-    const hydrated = merged.map((u) => {
-      const seed = seedMap.get(u.id);
-      return seed && !u.personaGroup ? { ...u, personaGroup: seed.personaGroup } : u;
-    });
-    return hydrated;
-  });
+  const [users, setUsers] = useState<User[]>(() =>
+    mergeSeedUsers(readStorage<User[]>(STORAGE_KEYS.USERS, SEED_USERS), SEED_USERS)
+  );
   const [accounts, setAccounts] = useState<Account[]>(() =>
-    mergeSeedById(readStorage<Account[]>(STORAGE_KEYS.ACCOUNTS, SEED_ACCOUNTS), SEED_ACCOUNTS)
+    mergeSeedAccounts(readStorage<Account[]>(STORAGE_KEYS.ACCOUNTS, SEED_ACCOUNTS), SEED_ACCOUNTS)
   );
   const [activeUserId, setActiveUserId] = useState<string | null>(() =>
     readStorage<string | null>(STORAGE_KEYS.SESSION_USER_ID, null)
